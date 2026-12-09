@@ -5,7 +5,7 @@ in use and folds 140° back under the desk. 608ZZ bearings at the joints, topolo
 side plates, M3 + M6 hardware only. One mount per stick; print everything twice for two.
 
 - **Interactive 3D page** (hover parts, fold demo, assembly animation, analysis, plates, drawings):
-  https://dennisklein.github.io/farmstick-table-mount/
+  https://dennisklein.github.io/farmstick-table-mount/ (English; German: `?lang=de`)
 - **Ready to print:** `release/stl/` (oriented), `release/plates/*.3mf` (A1 layouts),
   `release/drawings/FarmStick_mount_drawings.pdf` (incl. a 1:1 drilling template)
 
