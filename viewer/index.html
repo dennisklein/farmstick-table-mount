@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fold-away FarmStick mount</title>
+<meta name="claude:search" content="Interactive 3D model of a 3D-printable, fold-away under-desk joystick mount with 608 bearing joints, a spring-loaded edge clip, index plungers and topology-optimised truss side plates. Hover parts in the model or the lists to highlight them, fold it with sliders, play the step-by-step assembly animation, and read the load analysis. Looks like an engineering datasheet with a blue title strip and a 3D viewport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, calm engineering datasheet
+   IDEA: a part drawing sheet with a live model as the main view
+   PICTURE: the 3D assembly under a table edge, foldable, with hover-linked parts list
+   COLOUR and TYPE: cobalt strip, white sheet, black ink, pale blue zones; Space Grotesk + Inter
+   LAYOUT: title strip, big viewport with controls, then parts and hardware side by side, assembly, analysis */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf6);--mut:light-dark(#4a5263,#9aa4b8);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf0,#243055);--co:#1240e0;--co2:light-dark(#1240e0,#7f9bff);--hi:light-dark(#dce5ff,#1d2b5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.strip{background:var(--co);color:#fff;padding:18px max(4vw,16px)}
+.strip h1{font-size:clamp(26px,4vw,40px);text-wrap:balance}
+.strip p{margin:6px 0 0;color:#dfe6ff;max-width:78ch}
+</style>
+<header class="strip"><div class="wrap">
+<h1>Fold-away FarmStick mount</h1>
+<p>Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge. A spring-loaded cap clips over the table edge when you use it. Plungers lock the frame in use and folded 140° under the desk. 608ZZ bearings at both joints. Truss parts come from a topology optimisation. Hardware is M3 heat-set inserts and M6 only.</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+.view{position:relative;height:min(64vh,580px);min-height:340px;background:var(--zone);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.view canvas{display:block;width:100%;height:100%;touch-action:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);pointer-events:none}
+.tip{position:absolute;max-width:260px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tip b{display:block;font-size:14px;margin-bottom:2px}
+.ctl{display:grid;gap:14px}
+.ctl label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.ctl .v{font-variant-numeric:tabular-nums;color:var(--co2);font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--co)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent;color:var(--co2);border-color:var(--line)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid #7f9bff;outline-offset:2px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}
+.chk{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.chk label{display:flex;gap:6px;align-items:center;font-weight:400;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--co)}
+.state{font-size:14px;color:var(--mut);border-left:3px solid var(--co);padding:4px 0 4px 10px;border-radius:0;margin:0}
+.stepno{margin:0;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.steph{font-size:20px;margin:2px 0 6px}
+.stept{margin:0 0 12px;font-size:15px;min-height:6.2em}
+@media(max-width:880px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap stage">
+  <div class="view" id="view"><div class="load" id="load">Loading model…</div><div class="hint">Drag to orbit · scroll or pinch to zoom · hover a part</div><div class="tip" id="tip" hidden></div></div>
+  <div class="ctl">
+    <div class="tabs" role="tablist"><button id="tFold" role="tab" aria-selected="true">Fold demo</button><button id="tAsm" role="tab" aria-selected="false" class="ghost">Assembly steps</button></div>
+    <div id="asmBox" hidden>
+      <p class="stepno" id="stepNo">Step 1</p>
+      <h3 class="steph" id="stepH"></h3>
+      <p class="stept" id="stepT"></p>
+      <div class="btns"><button id="aPrev" class="ghost">Back</button><button id="aNext">Next step</button><button id="aPlay" class="ghost">Play all</button></div>
+    </div>
+    <div id="foldBox" class="ctl">
+      <div class="btns"><button id="bFold">Unclip and fold</button><button id="bDeploy" class="ghost">Deploy</button></div>
+      <label>Cap (clip) <span class="v" id="vCap">0°</span><input id="sCap" type="range" min="0" max="30" value="0"></label>
+      <label>Fold angle <span class="v" id="vFold">0°</span><input id="sFold" type="range" min="0" max="140" value="0"></label>
+      <p class="state" id="state">In use: the springs hold the cap on the tabletop, and the plungers are engaged.</p>
+    </div>
+    <div class="chk"><label><input type="checkbox" id="cTable" checked> Table</label><label><input type="checkbox" id="cStick" checked> Joystick</label><label><input type="checkbox" id="cCut"> Side view</label></div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media(max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:20px}
+.panel h2{font-size:22px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr[data-pid]{cursor:default}
+tr.hl td{background:var(--hi)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.small{font-size:14px;color:var(--mut)}
+ol{margin:0;padding-left:20px}li{margin:0 0 8px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel"><h2>Printed parts (per mount)</h2>
+  <table class="stack"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Size, mm</th><th>Print</th></tr></thead><tbody id="parts"></tbody></table>
+  <p class="small">Extrudr PLA NX2 matte, 5 walls, 5 top and bottom layers, 40% gyroid, 0.2 mm layers. Print the pad in TPU and glue it into the cap bridge. Every part fits the A1's bed and is already oriented, with no supports. Print one side plate first to test the 608 fit. Print everything twice for two sticks.</p></div>
+  <div class="panel"><h2>Hardware (per mount)</h2>
+  <table class="stack"><thead><tr><th>Item</th><th class="n">Qty</th><th>Where</th></tr></thead><tbody id="hw"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel"><h2>Assembly</h2><ol id="asmList"></ol></div>
+  <div class="panel"><h2>Using it</h2><ol>
+  <li><b>Fold:</b> Pull both plunger knobs and lift the cap, which stops at 30°. Swing the stick down and back, then release the knobs. They click in at 140°, and the springs pull the cap shut.</li>
+  <li><b>Deploy:</b> Pull the knobs and swing the stick up. The table edge pushes the cap about 10° open, and the cap snaps over. The plungers click into the in-use holes.</li>
+  </ol></div>
+</div></section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:16px}
+.figs figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.figs img{width:100%;height:auto;display:block}
+.figs figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px}
+.kpi .big{font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;color:var(--co2)}
+.kpi .lab{font-size:13px;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="panel"><h2>Structural analysis: the truss plate is 4–6× stiffer and 10% lighter</h2>
+  <p style="max-width:80ch;margin:0">I loaded the frame with the stick's weight, a 40 N push or pull at the grip, a 40 N side push, a 60 N hand resting on top, and a 300 N lean on the platform's front edge (misuse). A topology optimisation then placed material where those loads flow, inside the space the fold, the cap lug, the plank and the table leave free. The result is a truss of triangles, as you guessed, though not a uniform pattern: the chords and diagonals follow the load paths. The hanger was optimised the same way and became a stiff frame around one big window.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="big">1.2 mm</div><div class="lab">frame deflection at the grip with a 60 N hand (v2 layout: 7.4 mm)</div></div>
+    <div class="kpi"><div class="big">14.7 MPa</div><div class="lab">peak plate stress at the 300 N misuse load (v2: 59 MPa, would break)</div></div>
+    <div class="kpi"><div class="big">136 cm³</div><div class="lab">side plate volume (v2 layout: 151 cm³)</div></div>
+    <div class="kpi"><div class="big">55 mm</div><div class="lab">plunger distance from the pivot, up from 30 mm: half the pin force and half the play</div></div>
+  </div>
+  <div class="figs">
+    <figure><img src="topo.png" alt="Topology optimisation result of the side plate: a truss of chords and diagonals between pivot, plunger, cap hinge and platform bolts"><figcaption>Topology optimisation of the side plate. Red areas are kept free for the fold, the cap lug, the plank and the platform.</figcaption></figure>
+    <figure><img src="vm_compare.png" alt="Von Mises stress maps of the v2 plate and the optimised plate under a 60 N hand load"><figcaption>Stress with a 60 N hand resting on the stick. The v2 plate bends at the arm corner; the truss spreads the load.</figcaption></figure>
+  </div>
+  <h3 style="margin:20px 0 8px;font-size:18px">Side plate, per load case (each case includes the stick's weight)</h3>
+  <div class="scroll"><table><thead><tr><th>Load case</th><th class="n">Grip deflection v2</th><th class="n">Grip deflection, truss</th><th class="n">Peak stress v2</th><th class="n">Peak stress, truss</th><th class="n">Plunger force</th><th class="n">Pivot force</th></tr></thead><tbody id="cmp"></tbody></table></div>
+  <h3 style="margin:20px 0 8px;font-size:18px">Joints and other parts (operation max / 300 N misuse)</h3>
+  <div class="scroll"><table><thead><tr><th>Check</th><th class="n">Operation</th><th class="n">Misuse</th><th>Basis</th><th>Margin at misuse</th></tr></thead><tbody id="joints"></tbody></table></div>
+  <p class="small" style="margin-top:12px">Method: 2D plane-stress finite elements on 1 mm grids. The material is PLA NX2 at a 2.2 GPa modulus within 2.2 mm of an edge (5 walls) and 0.7 GPa in the infilled core. Allowable stress is about 40 MPa short-term; keep it under about 10 MPa for constant loads because PLA creeps. Stresses are the 99.8th percentile, which ignores single-pixel spikes at stair-stepped edges. Not modelled: out-of-plane bending of the plates, bearing and hole play. Each plunger pin has about 0.05 mm of play with a 6.1 mm hole drilled to 6.0; at the grip that adds about 0.25 mm on top of the deflections above.</p>
+  </div>
+</div></section>
+
+<style>
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{flex:0 0 min(92%,760px);scroll-snap-align:start;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.gal img{width:100%;height:auto;display:block;background:#fff}
+.gal figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.navbtns{display:flex;gap:8px;margin:8px 0 0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="panel"><h2>Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount</h2>
+  <p style="max-width:80ch;margin:0 0 12px">Five PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
+  <div class="scroll"><table><thead><tr><th>Plate</th><th>Parts</th><th class="n">Mass</th><th class="n">Time</th></tr></thead><tbody id="plates"></tbody></table></div>
+  <div class="gal" id="plateGal" style="margin-top:14px"></div>
+  <div class="navbtns"><button class="ghost" data-gal="plateGal" data-d="-1">Previous</button><button class="ghost" data-gal="plateGal" data-d="1">Next</button></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="panel"><h2>Technical drawings</h2>
+  <p style="max-width:80ch;margin:0 0 12px">Six A4 sheets generated from the CAD. The drilling template prints at 1:1; check its 100 mm bar first. The PDF is in the zip.</p>
+  <div class="gal" id="dwgGal"></div>
+  <div class="navbtns"><button class="ghost" data-gal="dwgGal" data-d="-1">Previous</button><button class="ghost" data-gal="dwgGal" data-d="1">Next</button></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="panel"><h2>Checked, and still open</h2><ol>
+  <li>Fold clearance was checked every 10° from 0° to 140°, and the cap every 5° from 0° to 30°. Nothing touches the tabletop, the plank, the bridge, the hangers or the plungers.</li>
+  <li>Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.</li>
+  <li>With the springs pulling the cap shut, it clears the table everywhere except the first ~15° of the fold. Hold it up there.</li>
+  <li><b>Joystick holes:</b> The spacing isn't published, so the platform has a cross of M6 slots. If your holes don't fit, only the platform needs reprinting.</li>
+  <li>Use 8.8 steel bolts, not A2 stainless: the pivot bolt has only 1.5× margin in bending at the misuse load.</li>
+  </ol></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const COL={tpu_pad:'#23262d',bushing:'#23262d',plunger:'#3a3f4a',pin:'#b8bec9',spring:'#c9ced8',spool:'#9aa1ad',insert:'#c9a227',bearing:'#b8bec9',bolt:'#b8bec9',hanger:'#0F6E56',desk_bridge:'#085041',side_plate:'#1D9E75',tube:'#8a8f99',xbrace:'#5DCAA5',platform:'#5DCAA5',cap_leg:'#D85A30',cap_bridge:'#D85A30',table:'#BA7517',plank:'#9a6214',stick:'#7F77DD'};
+const INFO={
+ desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Two cheeks reach down outside the hangers; the hangers bolt to them from the side, 30 mm below the tabletop, so they are aligned and tied together.'],
+ hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into a captive M6 nut on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],
+ tpu_pad:['TPU pad','Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.'],
+ bushing:['TPU bushing (×2)','In the side plate\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],
+ plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release.'],
+ pin:['Plunger pin','An M6×50 bolt with a printed knob (slightly concave grip, dished top), a spring and two jammed nuts as a collar.'],
+ side_plate:['Side plate (L/R)','The main frame. Turns around the pivot on two 608s and carries the cap hinge and the platform. Its truss shape comes from the optimisation.'],
+ tube:['Spacer tube (×2)','Sits between the two bearings’ inner races at the pivot and at the cap hinge. The M6 axle runs through it.'],
+ xbrace:['X-brace','Ties the two side plates together under the arm. Its flanges follow the plate outline; printed upside down so nothing overhangs.'],
+ platform:['Platform','The joystick plate, with ribs underneath. Its slots fit the stick’s M6 holes.'],
+ cap_leg:['Cap leg (L/R)','Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open.'],
+ cap_bridge:['Cap bridge','Rests on the tabletop on a glued-in TPU pad and clips the frame to the table edge.'],
+ spool:['Spring spool','Anchors a spring hook on an M3 screw.'],
+ spring:['Extension spring (×2)','Pulls the cap shut onto the tabletop.'],
+ insert:['M3 heat-set insert','12 per mount: cap bridge 4, hangers 4, side plates 2, cap legs 2.'],
+ bearing:['608ZZ bearing','Four per mount, pressed into the side plates at the pivot and the cap hinge.'],
+ boltP:['Pivot axle','An M6×160 bolt or threaded rod, through hanger, bearing, tube, bearing, hanger.'],
+ boltH:['Cap hinge axle','An M6×150 through cap leg, bearing, tube, bearing, cap leg.'],
+ bbolt:['Bridge bolt (×4)','M6×25 from the side, through the bridge cheek and the hanger into a captive nut.'],
+ stick:['FarmStick','A rough 230 × 190 × 185 mm stand-in for the real shape.'],
+ table:['Table','A 40 mm tabletop.'],plank:['Front plank','48 mm behind the edge, 70 mm high, 26 mm thick.']
+};
+const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],['side_plate','side_plate_L / _R','1 + 1','186 × 170 × 12','Inner face down'],['cap_leg','cap_leg_L / _R','1 + 1','188 × 75 × 18','Outer face down'],['cap_bridge','cap_bridge','1','115 × 72 × 12','Top face down'],['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],['xbrace','xbrace','1','90 × 47 × 24','Panel down'],['platform','platform','1','240 × 200 × 44','Top face down'],['tube','tube','2','Ø26 × 88','Standing'],['tube','inner_spacer, race_spacer','4 + 4','Ø11.5','Stub up'],['plunger','plunger_housing','2','Ø40 × 30','Flange down'],['plunger','pin_knob','2','Ø26 × 14','Hex socket down'],['spool','spool_plate / spool_cap','2 + 2','Ø9 × 19 / 8','Standing']];
+const HW=[['bearing','608ZZ bearing','4','Side plates'],['boltP','M6 rod 160 mm or M6×160','1','Pivot'],['boltH','M6×150','1','Cap hinge'],['boltP','M6 nyloc + 2 washers','2 sets','Pivot, hinge'],['xbrace','M6×25 + nut','8','X-brace 4, platform 4'],['pin','M6×50 full thread + 2 nuts','2','Plunger pins'],['bbolt','M6×25 + nut','4','Bridge cheeks to hangers'],['desk_bridge','M6×30 countersunk + wood insert','6','Bridge to tabletop'],['stick','M6 countersunk','2','Joystick'],['insert','M3 heat-set insert','12','See hover'],['cap_bridge','M3×12','4','Cap legs to bridge'],['plunger','M3×8','4','Plunger housings'],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs'],['spring','Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm','2','Cap'],['plunger','Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm','2','Plungers']];
+const ASM=[
+ ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],
+ ['X-brace','Bolt the x-brace between the arms with 4× M6×25. The nuts drop into hex traps on its flanges.'],
+ ['Platform','Slide the platform’s ribs inside the plates’ lower ends and bolt it on with 4× M6×25 and captured nuts.'],
+ ['Cap: inserts, bridge, legs and pad','Melt 4 inserts into the cap bridge ends and 1 into each cap leg. Screw the legs to the bridge with M3×12. Push the TPU pad\u2019s flange in under the lip, with a little glue.'],
+ ['Cap hinge','Run the M6×150 through cap leg, race spacer, bearing, inner spacer, tube, and out the other side the same way. Snug the nyloc.'],
+ ['Spools and springs','Screw the spools on with M3 and hook a spring between cap leg and side plate on each side.'],
+ ['Hangers, pivot and plungers','Melt 2 inserts into each hanger. Run the pivot stack through both hangers on the M6 rod. Build each plunger (M6×50, knob, spring, two jammed nuts) and screw its housing to the hanger with M3×8.'],
+ ['Desk bridge onto the table','Set the moving unit aside. Push the bridge against the back of the plank, centred where you want the stick. Mark, drill, fit wood inserts and screw it on with 6× M6.'],
+ ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the captive nuts.'],
+ ['Joystick','Bolt the stick to the platform with two countersunk M6 through the slots.']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('parts').innerHTML=PARTS.map(r=>`<tr data-pid="${r[0]}" tabindex="0"><td data-l="Part"><span class="sw" style="background:${COL[r[0]]}"></span>${esc(r[1])}</td><td class="n" data-l="Qty">${esc(r[2])}</td><td class="n" data-l="Size, mm">${esc(r[3])}</td><td data-l="Print">${esc(r[4])}</td></tr>`).join('');
+document.getElementById('hw').innerHTML=HW.map(r=>`<tr data-pid="${r[0]}" tabindex="0"><td data-l="Item">${esc(r[1])}</td><td class="n" data-l="Qty">${esc(r[2])}</td><td data-l="Where">${esc(r[3])}</td></tr>`).join('');
+document.getElementById('asmList').innerHTML=ASM.map(a=>`<li><b>${esc(a[0])}.</b> ${esc(a[1])}</li>`).join('');
+fetch('analysis.json').then(r=>r.json()).then(d=>{
+  document.getElementById('cmp').innerHTML=d.cmp.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])} mm</td><td class="n"><b>${esc(r[2])} mm</b></td><td class="n">${esc(r[3])} MPa</td><td class="n"><b>${esc(r[4])} MPa</b></td><td class="n">${esc(r[5])} N</td><td class="n">${esc(r[6])} N</td></tr>`).join('');
+  const unit=['N','N','MPa','MPa','MPa','N','MPa'];
+  document.getElementById('joints').innerHTML=d.joints.map((r,i)=>`<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])} ${unit[i]||''}</td><td class="n">${esc(r[2])} ${unit[i]||''}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')+
+   d.hanger.filter(r=>/LC5|LC6/.test(r[0])).map(r=>`<tr><td>Hanger, ${esc(r[0].replace(/^LC\d /,''))}</td><td class="n" colspan="2">${esc(r[1])} MPa</td><td>bolt to bridge ${esc(r[2])} N</td><td>${(40/r[1]).toFixed(1)}x</td></tr>`).join('');
+}).catch(()=>{});
+
+const view=document.getElementById('view'),load=document.getElementById('load'),tip=document.getElementById('tip');
+const sCap=document.getElementById('sCap'),sFold=document.getElementById('sFold'),vCap=document.getElementById('vCap'),vFold=document.getElementById('vFold'),st=document.getElementById('state');
+let renderer,scene,camera,controls,frameP,capP,frameC,capC,springs=[],D,MS={},anim=0,mode='fold',hoverPid=null;
+const deg=Math.PI/180;
+const pidOf=k=>k.replace(/_(L|R)$/,'').replace(/^(pivot|hinge)_tube$/,'tube').replace(/^plunger$/,'plunger');
+function b64(s,T){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)}
+function mat(pid,ghost,op){return new THREE.MeshStandardMaterial({color:COL[pid]||'#888',flatShading:true,roughness:.65,metalness:/pin|bolt|bearing|spring|insert/.test(pid)?.6:.05,transparent:!!ghost,opacity:ghost?op:1,depthWrite:!ghost,emissive:0x1240e0,emissiveIntensity:0})}
+function mesh(k,d){
+  const p=b64(d.p,Int16Array),idx=b64(d.i,Uint32Array),f=new Float32Array(p.length);
+  for(let i=0;i<p.length;i++)f[i]=p[i]/10;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
+  const pid=pidOf(k),ghost=k==='table'||k==='plank'||k==='stick';
+  const m=new THREE.Mesh(g,mat(pid,ghost,k==='stick'?.55:.3));m.userData.pid=pid;return m;
+}
+function ycyl(r,y0,y1,x,z,parent,name,pid){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,Math.abs(y1-y0),20),mat(pid));m.position.set(x,(y0+y1)/2,z);m.userData.pid=pid;parent.add(m);MS[name]=m;return m}
+function init(data){
+  D=data;
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.insertBefore(renderer.domElement,view.firstChild);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(35,1,5,5000);camera.up.set(0,0,1);camera.position.set(560,-780,260);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(-60,0,-150);controls.enableDamping=true;controls.update();
+  scene.add(new THREE.HemisphereLight(0xffffff,0x445066,.9));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(300,-500,600);scene.add(dl);
+  const [Px,Pz]=D.P,[Hx,Hz]=D.H,[Kx,Kz]=D.K;
+  frameP=new THREE.Group();frameP.position.set(Px,0,Pz);scene.add(frameP);
+  frameC=new THREE.Group();frameC.position.set(-Px,0,-Pz);frameP.add(frameC);
+  capP=new THREE.Group();capP.position.set(Hx,0,Hz);frameC.add(capP);
+  capC=new THREE.Group();capC.position.set(-Hx,0,-Hz);capP.add(capC);
+  const fixed=['table','plank','desk_bridge','hanger_L','hanger_R','pivot_tube','plunger_L','plunger_R'],cap=['cap_leg_L','cap_leg_R','cap_bridge','hinge_tube','tpu_pad'];
+  for(const k in D.parts){const m=mesh(k,D.parts[k]);MS[k]=m;
+    if(fixed.includes(k))scene.add(m);else if(cap.includes(k))capC.add(m);else frameC.add(m);}
+  const Y=D.Y;
+  for(const sg of [1,-1]){const s=sg>0?'R':'L';
+    ycyl(11,sg*(Y.out-7),sg*Y.out,Px,Pz,frameC,'brgP'+s,'bearing');ycyl(11,sg*(Y.out-7),sg*Y.out,Hx,Hz,frameC,'brgH'+s,'bearing');
+    ycyl(3,sg*Y.in,sg*(Y.kn1+30),Kx,Kz,scene,'pin'+s,'pin');
+    ycyl(4.5,sg*Y.out,sg*(D.SY+3),D.S[0],D.S[1],frameC,'spoolS'+s,'spool');ycyl(4.5,sg*Y.cap1,sg*(D.SY+3),D.C[0],D.C[1],capC,'spoolC'+s,'spool');
+    ycyl(2.6,sg*(Y.out-6),sg*Y.out+sg*.4,D.S[0],D.S[1],frameC,'insS'+s,'insert');ycyl(2.6,sg*(Y.cap1-6),sg*Y.cap1+sg*.4,D.C[0],D.C[1],capC,'insC'+s,'insert');
+    D.INS.forEach((o,i)=>ycyl(2.6,sg*(Y.kn1-6),sg*Y.kn1+sg*.4,Kx+o[0],Kz+o[1],scene,'insK'+s+i,'insert'));
+    D.BRX.forEach((x,i)=>ycyl(2.6,sg*(Y.kn0-0.3-6),sg*(Y.kn0-0.3)+sg*.4,x,6,capC,'insB'+s+i,'insert'));
+    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.cheek-25),sg*(Y.cheek+4),b[0],b[1],scene,'bb'+s+i,'bbolt'));
+    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');
+  }
+  const g1=new THREE.Mesh(new THREE.CylinderGeometry(3,3,160,20),mat('bolt'));g1.position.set(Px,0,Pz);g1.userData.pid='boltP';scene.add(g1);MS.boltP=g1;
+  const g2=new THREE.Mesh(new THREE.CylinderGeometry(3,3,150,20),mat('bolt'));g2.position.set(Hx,0,Hz);g2.userData.pid='boltH';capC.add(g2);MS.boltH=g2;
+  springs=[1,-1].map(sg=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,1,12),mat('spring'));m.userData.pid='spring';scene.add(m);MS['spr'+(sg>0?'R':'L')]=m;return {sg,m}});
+  m3();load.remove();resize();new ResizeObserver(resize).observe(view);requestAnimationFrame(loop);
+}
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function updSprings(){scene.updateMatrixWorld(true);
+  for(const s of springs){const c=new THREE.Vector3(D.C[0],s.sg*D.SY,D.C[1]);capC.localToWorld(c);const p=new THREE.Vector3(D.S[0],s.sg*D.SY,D.S[1]);frameC.localToWorld(p);
+    const d=new THREE.Vector3().subVectors(p,c);s.m.position.copy(c).addScaledVector(d,.5);s.m.scale.set(1,Math.max(d.length(),.01),1);s.m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());}}
+function loop(now){controls.update();if(mode==='asm')asmTick(now);updSprings();applyHover();renderer.render(scene,camera);requestAnimationFrame(loop)}
+function m3(){
+  const cap=+sCap.value,fold=+sFold.value;vCap.textContent=cap+'°';vFold.textContent=fold+'°';
+  if(capP){capP.rotation.y=cap*deg;frameP.rotation.y=fold*deg}
+  st.textContent=fold>=140?'Folded: the plungers have clicked into the folded holes, and the springs keep the cap shut.':fold>0?'Plungers pulled, swinging down and back under the desk.':cap>0?'Cap lifted against the springs. It stops at 30°.':'In use: the springs hold the cap on the tabletop, and the plungers are engaged.';
+}
+sCap.addEventListener('input',m3);
+sFold.addEventListener('input',()=>{const f=+sFold.value;if(f>0&&f<20&&+sCap.value<30)sCap.value=30;m3()});
+function animate(steps){cancelAnimationFrame(anim);let i=0;const run=()=>{const s=steps[i];if(!s)return;const el=s[0],to=s[1],cur=+el.value;if(Math.abs(cur-to)<1.5){el.value=to;m3();i++}else{el.value=cur+Math.sign(to-cur)*1.5;m3()}anim=requestAnimationFrame(run)};run()}
+document.getElementById('bFold').addEventListener('click',()=>animate([[sCap,30],[sFold,20],[sCap,0],[sFold,140]]));
+document.getElementById('bDeploy').addEventListener('click',()=>animate([[sFold,14],[sCap,10],[sFold,0],[sCap,0]]));
+const tableOn=()=>document.getElementById('cTable').checked,stickOn=()=>document.getElementById('cStick').checked;
+function applyVis(){['table','plank'].forEach(k=>MS[k]&&(MS[k].visible=tableOn()));if(MS.stick)MS.stick.visible=stickOn()}
+document.getElementById('cTable').addEventListener('change',()=>{if(mode==='fold')applyVis()});
+document.getElementById('cStick').addEventListener('change',()=>{if(mode==='fold')applyVis()});
+document.getElementById('cCut').addEventListener('change',e=>{if(e.target.checked){camera.position.set(-60,-1150,-150)}else{camera.position.set(560,-780,260)}controls.target.set(-60,0,-150);controls.update()});
+
+/* ---------- hover highlight, both ways ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let rowHover=null;
+function setHover(pid,src,ev){hoverPid=pid;
+  document.querySelectorAll('tr[data-pid]').forEach(tr=>tr.classList.toggle('hl',!!pid&&tr.dataset.pid===pid));
+  if(pid&&INFO[pid]&&src==='3d'&&ev){tip.hidden=false;tip.innerHTML=`<b>${esc(INFO[pid][0])}</b>${esc(INFO[pid][1])}`;const r=view.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;if(x+270>r.width)x=Math.max(4,ev.clientX-r.left-274);if(y+110>r.height)y=Math.max(4,ev.clientY-r.top-110);tip.style.left=x+'px';tip.style.top=y+'px'}
+  else if(src!=='row')tip.hidden=true;
+}
+function applyHover(){for(const k in MS){const m=MS[k];if(!m.material)continue;const on=hoverPid&&m.userData.pid===hoverPid;if(on){m.material.emissive.setHex(0x1240e0);m.material.emissiveIntensity=.55;m.userData.hov=true}else if(m.userData.hov){m.material.emissiveIntensity=0;m.userData.hov=false}}}
+view.addEventListener('pointermove',ev=>{if(!renderer||ev.buttons)return;const r=renderer.domElement.getBoundingClientRect();mouse.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
+  const objs=Object.values(MS).filter(m=>m.visible&&m.isMesh&&visibleChain(m));const hit=ray.intersectObjects(objs,false).find(h=>!['table','plank'].includes(h.object.userData.pid));
+  setHover(hit?hit.object.userData.pid:null,'3d',ev)});
+view.addEventListener('pointerleave',()=>setHover(null,'3d'));
+function visibleChain(o){while(o){if(!o.visible)return false;o=o.parent}return true}
+document.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-pid]');if(tr){rowHover=tr;setHover(tr.dataset.pid,'row');tip.hidden=false;tip.innerHTML=`<b>${esc((INFO[tr.dataset.pid]||[''])[0])}</b>${esc((INFO[tr.dataset.pid]||['',''])[1])}`;tip.style.left='12px';tip.style.top='12px'}else if(rowHover&&!(ev.target.closest&&ev.target.closest('#view'))){rowHover=null;setHover(null,'row');tip.hidden=true}});
+document.addEventListener('focusin',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-pid]');if(tr)setHover(tr.dataset.pid,'row')});
+
+/* ---------- assembly steps ---------- */
+const all=(...ks)=>ks;
+const STEPS=[
+ [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],['bushL',[0,-70,0],.75],['bushR',[0,70,0],.75],['insSL',[0,-70,0],.45],['insSR',[0,70,0],.45],['brgPL',[0,-160,0],.55],['brgPR',[0,160,0],.55],['brgHL',[0,-160,0],.55],['brgHR',[0,160,0],.55]],
+ [['xbrace',[0,0,-110]]],
+ [['platform',[0,0,-150]]],
+ [['cap_bridge',[0,0,120]],['tpu_pad',[0,0,-40],.9],['insBR0',[0,60,0],.35],['insBR1',[0,60,0],.35],['insBL0',[0,-60,0],.35],['insBL1',[0,-60,0],.35],['cap_leg_L',[0,-120,0],.5],['cap_leg_R',[0,120,0],.5],['insCL',[0,-60,0],.75],['insCR',[0,60,0],.75]],
+ [['hinge_tube',[130,0,0]],['boltH',[0,280,0],.4]],
+ [['spoolSL',[0,-50,0]],['spoolSR',[0,50,0]],['spoolCL',[0,-50,0]],['spoolCR',[0,50,0]],['sprL',null,.5],['sprR',null,.5]],
+ [['hanger_L',[0,-120,0]],['hanger_R',[0,120,0]],['insKL0',[0,-60,0],.3],['insKL1',[0,-60,0],.3],['insKR0',[0,60,0],.3],['insKR1',[0,60,0],.3],['pivot_tube',[-130,0,0],.45],['boltP',[0,300,0],.55],['plunger_L',[0,-110,0],.7],['plunger_R',[0,110,0],.7],['pinL',[0,-150,0],.85],['pinR',[0,150,0],.85]],
+ [['table',[0,0,0],0,'fade'],['plank',[0,0,0],0,'fade'],['desk_bridge',[0,0,-160],.35]],
+ [['bbR0',[0,90,0],.7],['bbR1',[0,90,0],.7],['bbL0',[0,-90,0],.7],['bbL1',[0,-90,0],.7]],
+ [['stick',[0,0,260]]]];
+const LOWER_STEP=7,LIFT_STEP=8,LOWER=-230;
+const MOVING=['tpu_pad','bushL','bushR','side_plate_L','side_plate_R','xbrace','platform','cap_bridge','cap_leg_L','cap_leg_R','hinge_tube','hanger_L','hanger_R','pivot_tube','plunger_L','plunger_R','boltP','boltH','pinL','pinR','brgPL','brgPR','brgHL','brgHR','spoolSL','spoolSR','spoolCL','spoolCR','insSL','insSR','insCL','insCR','insKL0','insKL1','insKR0','insKR1','insBL0','insBL1','insBR0','insBR1'];
+let step=0,t0=0,playing=false;
+const stepNo=document.getElementById('stepNo'),stepH=document.getElementById('stepH'),stepT=document.getElementById('stepT');
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+function home(m){if(!m.userData.home)m.userData.home=m.position.clone();return m.userData.home}
+function stepOf(name){for(let i=0;i<STEPS.length;i++)if(STEPS[i].some(e=>e[0]===name))return i;return -1}
+function showStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));t0=performance.now();
+  stepNo.textContent=`Step ${step+1} of ${STEPS.length}`;stepH.textContent=ASM[step][0];stepT.textContent=ASM[step][1];
+  document.getElementById('aPrev').disabled=step===0;document.getElementById('aNext').disabled=step===STEPS.length-1;}
+function asmTick(now){
+  const el=(now-t0)/1000;
+  const lower=step===LOWER_STEP?ease(el/0.6):step===LIFT_STEP?1-ease(el/0.9):0;
+  for(let i=0;i<STEPS.length;i++)for(const [n,off,delay=0,kind] of STEPS[i]){const m=MS[n];if(!m)continue;
+    m.visible=i<=step;if(!m.visible)continue;
+    const t=i===step?ease((el-delay)/0.9):1;
+    if(n.startsWith('spr')||kind==='fade'){m.material.transparent=true;m.material.opacity=(kind==='fade'?.3:1)*t;continue}
+    const h=home(m),k=1-t,dz=MOVING.includes(n)?LOWER*lower:0;
+    m.position.set(h.x+off[0]*k,h.y+off[1]*k,h.z+off[2]*k+dz);
+    if(!m.userData.hov){m.material.emissiveIntensity=i===step?.35*(1-t):0}}
+  for(const s of springs){s.m.visible=step>=5&&!(step===LOWER_STEP||(step===LIFT_STEP&&el<.9))}
+  if(playing&&el>2.3){if(step<STEPS.length-1)showStep(step+1);else playing=false}
+}
+function setMode(md){mode=md;const a=md==='asm';document.getElementById('asmBox').hidden=!a;document.getElementById('foldBox').hidden=a;
+  const tA=document.getElementById('tAsm'),tF=document.getElementById('tFold');tA.className=a?'':'ghost';tF.className=a?'ghost':'';tA.setAttribute('aria-selected',a);tF.setAttribute('aria-selected',!a);
+  cancelAnimationFrame(anim);
+  if(a){sCap.value=0;sFold.value=0;m3();showStep(0)}
+  else{playing=false;for(const k in MS){const m=MS[k];m.visible=true;if(m.userData.home)m.position.copy(m.userData.home);if(m.material&&!['table','plank','stick'].includes(k)){m.material.transparent=false;m.material.opacity=1;m.material.emissiveIntensity=0}}
+    if(MS.table){MS.table.material.opacity=.3;MS.plank.material.opacity=.3}springs.forEach(s=>s.m.visible=true);applyVis()}
+}
+document.getElementById('tFold').addEventListener('click',()=>setMode('fold'));document.getElementById('tAsm').addEventListener('click',()=>setMode('asm'));
+document.getElementById('aNext').addEventListener('click',()=>{playing=false;showStep(step+1)});
+document.getElementById('aPrev').addEventListener('click',()=>{playing=false;showStep(step-1)});
+document.getElementById('aPlay').addEventListener('click',()=>{playing=true;showStep(0)});
+addEventListener('keydown',e=>{if(mode!=='asm')return;if(e.key==='ArrowRight')showStep(step+1);if(e.key==='ArrowLeft')showStep(step-1)});
+const DWG=[['general_arrangement','General arrangement, side view (1:3.5)'],['bridge_template','Desk bridge drilling template (1:1)'],['side_plate','Side plate with hole table (1:1)'],['hanger_capleg','Hanger and cap leg (1:1.25)'],['platform','Platform, top view (1:1.25)'],['sections','Sections: pivot stack, plunger, TPU pad lip']];
+document.getElementById('dwgGal').innerHTML=DWG.map(d=>`<figure><img loading="lazy" src="${d[0]}.png" alt="${esc(d[1])}"><figcaption>${esc(d[1])}</figcaption></figure>`).join('');
+fetch('plates.json').then(r=>r.json()).then(pl=>{
+  const cnt=a=>Object.entries(a.reduce((m,n)=>(m[n]=(m[n]||0)+1,m),{})).map(([n,c])=>c>1?`${c}× ${n}`:n).join(', ');
+  document.getElementById('plates').innerHTML=pl.map(p=>`<tr><td>${esc(p.plate.replace(/ - .*/,''))} <span class="small">${esc(p.material)}</span></td><td>${esc(cnt(p.parts))}</td><td class="n">${esc(p.mass_g)} g</td><td class="n">${esc(p.hours)} h</td></tr>`).join('');
+  document.getElementById('plateGal').innerHTML=pl.map(p=>`<figure><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.plate)}"><figcaption>${esc(p.plate)}</figcaption></figure>`).join('');
+}).catch(()=>{});
+document.querySelectorAll('[data-gal]').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.gal);g.scrollBy({left:(+b.dataset.d)*g.clientWidth*.9,behavior:'smooth'})}));
+fetch('viewer_parts.json').then(r=>r.json()).then(init).catch(()=>{load.textContent='The 3D model could not load.'});
+}
+</script>
+</body></html>
