@@ -1,0 +1,587 @@
+"""
+Fold-away under-desk joystick mount (Thrustmaster SimTask FarmStick), parametric.
+CadQuery 2.x.  Units: mm.
+
+World frame (assembly, deployed):
+  X = forward (toward you), Y = sideways, Z = up.
+  Origin = top front edge of the tabletop, centred on the mount.
+
+Parts per mount: see README.txt. Hardware is M3 (heat-set inserts) and M6 only.
+"""
+import math, os, json
+import cadquery as cq
+
+# ---------------- table ----------------
+TOP_T = 40.0          # tabletop thickness
+PLANK_SET = 48.0      # front face of plank, behind front edge
+PLANK_H = 70.0        # plank height below underside
+PLANK_T = 26.0        # plank thickness
+UNDER = -TOP_T
+PLANK_FRONT = -PLANK_SET
+PLANK_BACK = -PLANK_SET - PLANK_T
+PLANK_BOTTOM = UNDER - PLANK_H
+
+# ---------------- bearings / fits ----------------
+BRG_OD, BRG_W = 22.0, 7.0
+BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
+BOLT6 = 6.5           # M6 clearance (all big joints)
+NUT6_AF, NUT6_T = 10.2, 5.2
+INS3_D, INS3_L = 4.0, 6.0   # M3 heat-set insert hole
+STUB_D = 7.9          # printed sleeve stub that fills the 608 bore around the M6
+PIN6 = 6.4            # M6 clearance (lock pin)
+
+# ---------------- frame layout ----------------
+GAP = 90.0                         # clear gap between side plates
+PL_T = 12.0                        # side plate thickness
+Y_IN = GAP / 2                     # 45  plate inner face
+Y_OUT = Y_IN + PL_T                # 57  plate outer face
+Y_POCKET = Y_OUT - BRG_W           # 50  bearing inner face
+RING_T = 1.0                       # race spacer
+Y_KN0 = Y_OUT + RING_T             # 58  knuckle / cap leg inner face
+KN_T = 12.0                        # hanger knuckle thickness
+CAPLEG_T = 10.0
+
+P = (-95.0, PLANK_BOTTOM - 25.0)   # main pivot  (-95, -135)
+H = (15.0, P[1])                   # cap hinge, at the plate's corner (15, -135)
+L = (15.0, P[1] - 27.0)            # cap lock-pin hole, on the down leg
+CAP_OPEN = 30.0                    # cap opening, limited by the stop lug (keeps clear of the stick grip)
+SPR_C = (8.0, -170.0)              # spring post on the cap leg (tail, below the hinge)
+SPR_S = (31.0, -200.5)             # spring post on the side plate's front chord
+SPR_Y = 73.0                       # spring runs in this plane, outside the cap legs
+BUSH_OD, BUSH_ID = 10.0, 6.0          # TPU bushing in the deployed plunger hole
+PIN_HOLE = 6.1                     # plunger pin holes in the side plate (pin = M6 bolt)
+PL_INS = [(0.0, 11.0), (0.0, -11.0)]   # M3 inserts around K for the plunger housing
+FOLD = 140.0                       # folded angle (deg)
+Q_R = 55.0                         # radius of the plunger holes from the pivot (longer = less force, less play)
+ARM_Z = (P[1] - 12, P[1] + 12)     # arm band  -147..-123
+UP_X = (3.0, 27.0)                 # front upright band (in front of table edge)
+PLAT_TOP = -240.0                  # top of joystick platform
+STICK_X0 = 45.0                    # rear of joystick base on platform
+
+_th = math.radians(FOLD)
+Q = (P[0] + Q_R, P[1])                                            # on plate
+K = (P[0] + Q_R * math.cos(_th), P[1] - Q_R * math.sin(_th))      # on hanger
+
+
+# ---------------- helpers ----------------
+def ycyl(x, z, r, y0, y1):
+    return cq.Workplane().add(cq.Solid.makeCylinder(
+        r, y1 - y0, cq.Vector(x, y0, z), cq.Vector(0, 1, 0)))
+
+def zcyl(x, y, r, z0, z1):
+    return cq.Workplane().add(cq.Solid.makeCylinder(
+        r, z1 - z0, cq.Vector(x, y, z0), cq.Vector(0, 0, 1)))
+
+def box(x0, x1, y0, y1, z0, z1):
+    return cq.Workplane().box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
+
+def tear_y(x, z, r, y0, y1, up=+1):
+    """Horizontal hole along Y with a 45 deg teardrop roof toward world +Z (up=+1) or -Z (up=-1),
+    i.e. toward the print's up direction, so it prints without support."""
+    a = math.radians(45)
+    pts = [(x + r*math.cos(t), z + up*r*math.sin(t)) for t in [math.radians(d) for d in range(45, 136, 1)]]
+    pts = [(x + r*math.cos(t), z + up*r*math.sin(t)) for t in [math.radians(d) for d in range(135, 360+46, 5)]]
+    pts = pts + [(x, z + up*r*math.sqrt(2))]
+    return prism(pts, y0, y1)
+
+
+def profile_solid(poly, y0, y1, c=1.0, steps=4):
+    """Extrude a shapely polygon (with holes) over Y in [y0, y1] with a stepped 45 deg
+    chamfer of size c on both faces (steps of c/steps, i.e. what the printer does anyway)."""
+    import shapely.geometry as _sg
+    def slab(pg, ya, yb):
+        if pg.is_empty: return None
+        geoms = [pg] if pg.geom_type == "Polygon" else list(pg.geoms)
+        out = None
+        for g_ in geoms:
+            if g_.area < 1: continue
+            w = cq.Workplane("XZ").polyline(list(g_.exterior.coords)[:-1]).close()
+            for h_ in g_.interiors:
+                w = w.polyline(list(h_.coords)[:-1]).close()
+            so = w.extrude(yb - ya)
+            bb = so.val().BoundingBox()
+            so = so.translate((0, ya - bb.ymin, 0))
+            out = so if out is None else out.union(so)
+        return out
+    dy = c/steps
+    poly = poly.simplify(0.08)
+    body = slab(poly, y0 + c, y1 - c)
+    for i in range(steps):
+        off = c - (i + 0.5)*dy
+        pg = poly.buffer(-off, join_style=2).simplify(0.08)
+        for ya in (y0 + i*dy, y1 - (i + 1)*dy):
+            sl = slab(pg, ya, ya + dy)
+            if sl is not None:
+                body = body.union(sl)
+    return body
+
+
+def chamfer_faces(s, sel, d):
+    try:
+        return s.faces(sel).edges().chamfer(d)
+    except Exception:
+        try:
+            return s.faces(sel).edges().chamfer(d*0.6)
+        except Exception:
+            return s
+
+
+def prism(pts, y0, y1):
+    """Polygon in the XZ plane, extruded over Y in [y0, y1]."""
+    s = cq.Workplane("XZ").polyline(pts).close().extrude(y1 - y0)
+    bb = s.val().BoundingBox()
+    return s.translate((0, y0 - bb.ymin, 0))
+
+def hexy(x, z, af, y0, y1, vertex_up=None):
+    """Hex prism (nut trap) along Y. vertex_up=+1/-1 puts a corner toward +Z/-Z
+    (the print's up direction) so the trap roof is self-supporting."""
+    w = cq.Workplane("XZ").center(x, z)
+    if vertex_up:
+        w = w.transformed(rotate=(0, 0, 90))
+    s = w.polygon(6, af / math.cos(math.pi / 6)).extrude(y1 - y0)
+    bb = s.val().BoundingBox()
+    return s.translate((0, y0 - bb.ymin, 0))
+
+def hull2d(pts):
+    pts = sorted(set(pts))
+    def cross(o, a, b):
+        return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+    lo, up = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0: lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0: up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+def circ_pts(c, r, n=48):
+    return [(c[0] + r*math.cos(2*math.pi*i/n), c[1] + r*math.sin(2*math.pi*i/n)) for i in range(n)]
+
+def soften(s, r=2.0):
+    try:
+        return s.edges("|Y").fillet(r)
+    except Exception:
+        return s
+
+def mirror_y(s):
+    return s.mirror("XZ")
+
+
+# ---------------- parts ----------------
+BRIDGE_BOLTS = [(-158.0, UNDER - 30.0), (-92.0, UNDER - 30.0)]  # hanger -> bridge cheeks, along Y, 30 mm below the tabletop
+CHEEK_T = 13.0                                                   # M6x25 ends flush at the hanger nut
+HANGER_TOP = UNDER - 16.0                                        # hanger tops press up against the bridge
+BRIDGE_T = 16.0
+BRIDGE_SCREWS = [(x, y) for x in (-158.0, -122.0, -86.0) for y in (-32.0, 32.0)]
+
+
+def desk_bridge():
+    """Screwed to the tabletop first (against the plank). Two cheeks reach down outside
+    the hangers; each hanger bolts to its cheek from the side, 30 mm below the tabletop,
+    so a screwdriver fits straight on. Triangle pockets underneath keep it light.
+    Printed table-side down: cheeks and pockets face up."""
+    w = Y_KN0 - 0.3                       # inner region between the hangers
+    yo = Y_KN0 + KN_T + 0.3               # cheek inner face (70.3)
+    yc = yo + CHEEK_T                     # outer face (80.3)
+    x0, x1 = -170.0, PLANK_BACK - 0.5
+    zb = UNDER - BRIDGE_T
+    zc = BRIDGE_BOLTS[0][1] - 14          # cheek bottom
+    s = box(x0, x1, -yc, yc, zb, UNDER)
+    try:
+        s = s.edges("<Z").chamfer(1.5)
+    except Exception:
+        pass
+    for sg in (1, -1):
+        ch = prism([(x0, UNDER), (x1, UNDER), (x1, zc + 6), (x1 - 6, zc), (x0 + 6, zc), (x0, zc + 6)], yo, yc)
+        s = s.union(ch if sg > 0 else mirror_y(ch))
+    # triangle pockets from below (6 mm skin stays against the table)
+    import shapely.geometry as _sg
+    keep = [(x, 0) for x, _ in BRIDGE_SCREWS] + BRIDGE_SCREWS
+    side, rib = 26.0, 5.0
+    hgt = side*math.sqrt(3)/2
+    for i in range(-6, 7):
+        for j in range(-3, 4):
+            up = (i + j) % 2 == 0
+            cxp = -128 + j*hgt
+            cyp = i*side/2
+            tri = [(cxp - hgt/3, cyp - side/2), (cxp - hgt/3, cyp + side/2), (cxp + 2*hgt/3, cyp)] if up else \
+                  [(cxp + hgt/3, cyp - side/2), (cxp + hgt/3, cyp + side/2), (cxp - 2*hgt/3, cyp)]
+            t = _sg.Polygon(tri).buffer(-rib/2)
+            if t.is_empty: continue
+            t = t.intersection(_sg.box(x0 + 6, -w + 8, x1 - 6, w - 8))
+            for kx, ky in keep:
+                t = t.difference(_sg.Point(kx, ky).buffer(9))
+            if t.is_empty or t.area < 40: continue
+            geoms = [t] if t.geom_type == "Polygon" else [g for g in t.geoms if g.area > 40]
+            for g_ in geoms:
+                g_ = g_.buffer(-1).buffer(1)
+                if g_.is_empty or g_.geom_type != "Polygon": continue
+                pk = cq.Workplane("XY").polyline(list(g_.exterior.coords)[:-1]).close().extrude(BRIDGE_T - 6).translate((0, 0, zb - 0.01))
+                s = s.cut(pk)
+    for x, y in BRIDGE_SCREWS:
+        s = s.cut(zcyl(x, y, BOLT6/2, zb - 1, UNDER + 1))
+        s = s.cut(cq.Workplane().add(cq.Solid.makeCone(6.3, 3.25, 3.1, cq.Vector(x, y, zb - 0.01), cq.Vector(0, 0, 1))))
+    for bx, bz in BRIDGE_BOLTS:     # print up = -Z (part is flipped), so teardrops point -Z
+        s = s.cut(tear_y(bx, bz, BOLT6/2, -yc - 1, -yo + 1, up=-1))
+        s = s.cut(tear_y(bx, bz, BOLT6/2, yo - 1, yc + 1, up=-1))
+    return s
+
+
+HANGER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanger_profile.json")
+
+
+def hanger(side=+1):
+    """Bolts sideways to the desk bridge, bears against the tabletop and the back of
+    the plank; carries the pivot bolt and the plunger. Outline from the topology
+    optimisation (fea/hanger_opt.py). Pure extrusion: the same STL serves both sides."""
+    y0, y1 = Y_KN0, Y_KN0 + KN_T                    # 58..70
+    import shapely.geometry as _sg
+    prof = json.load(open(HANGER_FILE))
+    holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]
+    s = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
+    s = s.cut(ycyl(P[0], P[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(K[0], K[1], 6.7/2, y0 - 1, y1 + 1))          # plunger pin guide
+    for dx, dz in PL_INS:
+        s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_L, y1 + 1))
+    for bx, bz in BRIDGE_BOLTS:                                 # M6 from the bridge cheek, nut captive on the inner face
+        s = s.cut(ycyl(bx, bz, BOLT6/2, y0 - 1, y1 + 1))
+        s = s.cut(hexy(bx, bz, NUT6_AF, y0 - 0.01, y0 + NUT6_T))
+    if side < 0:
+        s = mirror_y(s)
+    return s
+
+
+PROFILE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plate_profile.json")
+
+
+def side_plate_solid_v2(y0, y1):
+    """v2 plate (before optimisation), kept for comparison."""
+    body = ycyl(P[0], P[1], 21, y0, y1)
+    body = body.union(ycyl(H[0], H[1], 18, y0, y1))
+    body = body.union(prism([(P[0], ARM_Z[0]), (UP_X[1], ARM_Z[0]), (UP_X[1], ARM_Z[1]), (P[0], ARM_Z[1])], y0, y1))
+    leg = [(UP_X[0], ARM_Z[0]), (UP_X[1], ARM_Z[0]), (40, -235), (40, -282), (-8, -282), (-8, -235)]
+    body = body.union(prism(leg, y0, y1))
+    sector = [P] + [(P[0] + (Q_R + 7)*math.cos(math.radians(a)), P[1] + (Q_R + 7)*math.sin(math.radians(a))) for a in range(-150, 1, 5)]
+    return body.union(prism(sector, y0, y1))
+
+
+def side_plate(side=+1, optimised=True):
+    """Main frame plate. Outline from the topology optimisation (fea/topopt.py ->
+    plate_profile.json). Built for +Y side; mirror for -Y."""
+    y0, y1 = Y_IN, Y_OUT
+    if optimised:
+        import shapely.geometry as _sg
+        prof = json.load(open(PROFILE_FILE))
+        holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]   # windows; bolt holes are recut below
+        body = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
+    else:
+        body = soften(side_plate_solid_v2(y0, y1), 2.5)
+    for c in (P, H):
+        body = body.cut(ycyl(c[0], c[1], (BRG_OD + BRG_FIT)/2, Y_POCKET, y1 + 1))
+        body = body.cut(ycyl(c[0], c[1], 8.0, y0 - 1, y1 + 1))
+    body = body.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
+    body = body.cut(ycyl(SPR_S[0], SPR_S[1], INS3_D/2, y1 - INS3_L, y1 + 1))   # spring spool insert
+    # folded hole: plain pin hole. Deployed hole: seat for a TPU bushing, so the pin is
+    # held without rattle and the frame can give a little against the spring-loaded cap.
+    body = body.cut(ycyl(Q[0], Q[1], PIN_HOLE/2, y0 - 1, y1 + 1))
+    body = body.cut(cq.Workplane().add(cq.Solid.makeCone(PIN_HOLE/2 + 1.5, PIN_HOLE/2, 1.5, cq.Vector(Q[0], y1 + 0.01, Q[1]), cq.Vector(0, -1, 0))))
+    body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y0 - 1, y1 + 1))
+    for c in XB_HOLES + PL_HOLES:
+        body = body.cut(ycyl(c[0], c[1], BOLT6/2, y0 - 1, y1 + 1))
+    if side < 0:
+        body = mirror_y(body)
+    return body
+
+
+def _area(pts):
+    return 0.5*sum(pts[i][0]*pts[i-1][1] - pts[i-1][0]*pts[i][1] for i in range(len(pts)))
+
+
+XB_X = (-63.0, -12.0)
+XB_HOLES = [(-55.0, -133.0), (-21.0, -136.0)]     # clear of the folded plunger hole Q (-40, -135)
+PL_HOLES = [(-2.0, -276.0), (33.0, -254.0)]
+
+
+def tube():
+    """Spacer tube between the side plates (pivot and cap hinge). Prints standing."""
+    s = ycyl(0, 0, 13, -Y_IN + 1, Y_IN - 1)
+    return s.cut(ycyl(0, 0, BOLT6/2 - 0.05, -60, 60))
+
+
+def inner_spacer():
+    """Bridges tube end -> inner race through the plate's 16 mm hole; stub fills the 608 bore."""
+    L_ = Y_POCKET - (Y_IN - 1)
+    s = zcyl(0, 0, 5.75, 0, L_).union(zcyl(0, 0, STUB_D/2, L_ - 0.01, L_ + 3.4))
+    return s.cut(zcyl(0, 0, BOLT6/2 - 0.05, -1, L_ + 5))
+
+
+def race_spacer():
+    s = zcyl(0, 0, 5.75, 0, RING_T).union(zcyl(0, 0, STUB_D/2, RING_T - 0.01, RING_T + 3.4))
+    return s.cut(zcyl(0, 0, BOLT6/2 - 0.05, -1, 6))
+
+
+CAP_TOP = 12.0
+BR_X = (-30.0, 12.0)          # bridge bolt X positions, at Z=6
+
+
+def cap_leg_profile():
+    import shapely.geometry as _sg, shapely.ops as _so
+    parts = [_sg.Polygon([(UP_X[0], L[1] - 12), (UP_X[1], L[1] - 12), (UP_X[1], CAP_TOP), (UP_X[0], CAP_TOP)]),
+             _sg.Polygon([(-39, 0), (UP_X[1], 0), (UP_X[1], CAP_TOP), (-45, CAP_TOP), (-45, 6)]),
+             _sg.Point(H).buffer(15, 64),
+             _sg.Polygon([(UP_X[0] + 2, -176), (UP_X[0] + 2, -154), (-12, -164), (-12, -176)])]
+    p = _so.unary_union(parts)
+    return p.buffer(2.5, join_style=1).buffer(-2.5, join_style=1).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
+
+
+def cap_leg(side=+1):
+    y0, y1 = Y_KN0, Y_KN0 + CAPLEG_T
+    s = profile_solid(cap_leg_profile(), y0, y1, 1.0)
+    s = s.cut(ycyl(H[0], H[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_L, y1 + 1))   # spring spool insert
+    for x in BR_X:
+        s = s.cut(ycyl(x, 6, 3.4/2, y0 - 1, y1 + 1))
+        s = s.cut(ycyl(x, 6, 3.1, y1 - 3, y1 + 1))          # M3 head counterbore
+    # stop lug, reaching in over the side plate: its front face sits 0.6 mm behind the
+    # plate's down-leg edge (closed stop); its top corner meets the arm underside at CAP_OPEN
+    xe = lambda z: UP_X[0] + (-8 - UP_X[0]) * (ARM_Z[0] - z) / (ARM_Z[0] + 235)
+    lug = [(-12, -175), (xe(-175) - 0.6, -175), (xe(-165) - 0.6, -165), (-12, -165)]
+    s = s.union(prism(lug, Y_IN + 5, y0 + 0.01))
+    if side < 0:
+        s = mirror_y(s)
+    return s
+
+
+def cap_bridge():
+    w = Y_KN0 - 0.3
+    s = prism([(-39, 0), (UP_X[1] - 3, 0), (UP_X[1], 3), (UP_X[1], CAP_TOP - 3), (UP_X[1] - 3, CAP_TOP), (-42, CAP_TOP), (-45, CAP_TOP - 3), (-45, 6)], -w, w)   # 45 deg chamfers print cleanly face-down
+    for x in BR_X:
+        s = s.cut(tear_y(x, 6, INS3_D/2, w - INS3_L, w + 1, up=-1))
+        s = s.cut(tear_y(x, 6, INS3_D/2, -w - 1, -w + INS3_L, up=-1))
+    s = cap_bridge_pocket(s)
+    return s
+
+
+PAD = dict(x0=-36.0, x1=20.0, w=47.0, lip=1.0, lip_t=0.8, chamber=1.4, proud=0.5, gap=0.15)
+# TPU grip pad under the cap bridge: the pocket has a 0.8 mm lip that overhangs the
+# chamber by 1 mm all round; the pad's flange snaps in under it (glue as well).
+
+
+def cap_bridge_pocket(s):
+    p = PAD
+    s = s.cut(box(p['x0'], p['x1'], -p['w'], p['w'], p['lip_t'] - 0.01, p['lip_t'] + p['chamber']))       # chamber
+    return s.cut(box(p['x0'] + p['lip'], p['x1'] - p['lip'], -p['w'] + p['lip'], p['w'] - p['lip'], -1, p['lip_t'] + 0.01))  # opening
+
+
+def tpu_pad(installed=False):
+    """Flange (in the chamber) + body (through the lip opening, 0.5 mm proud).
+    Built flange-down for printing; installed=True places it in the cap bridge."""
+    p, g = PAD, PAD['gap']
+    fl_t = p['chamber'] - 0.1
+    body_t = p['lip_t'] + p['proud']
+    fl = box(p['x0'] + g, p['x1'] - g, -p['w'] + g, p['w'] - g, 0, fl_t)
+    bd = box(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g, fl_t - 0.01, fl_t + body_t)
+    s = fl.union(bd)
+    if installed:   # flip: body down, flange top at chamber roof
+        s = s.mirror("XY").translate((0, 0, p['lip_t'] + p['chamber'] - 0.1 + 0.0))
+        bb = s.val().BoundingBox()
+        s = s.translate((0, 0, (p['lip_t'] + p['chamber']) - bb.zmax - 0.05))
+    return s
+
+
+def xbrace():
+    """Ties the two side plates under the arm. The flanges follow the plate outline
+    (1.2 mm inside it) with a flat top edge; a strip with triangle windows joins them
+    at the top. Printed upside down: strip and flat flange edges on the bed, curved
+    edges up, so nothing overhangs."""
+    import shapely.geometry as _sg
+    prof = json.load(open(PROFILE_FILE))
+    plate = _sg.Polygon(prof["exterior"], prof["holes"])
+    z_top = -129.2
+    R = plate.intersection(_sg.box(XB_X[0], -152, XB_X[1], -118)).buffer(-1.2, join_style=1)
+    R = (R if R.geom_type == "Polygon" else max(R.geoms, key=lambda g: g.area)).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
+    R = _sg.Polygon(R.exterior).intersection(_sg.box(XB_X[0], -200, XB_X[1], z_top))
+    R = R if R.geom_type == "Polygon" else max(R.geoms, key=lambda g: g.area)
+    yi = Y_IN - 0.2
+    out = None
+    for sg_ in (+1, -1):
+        fl = profile_solid(R, yi - 8, yi, 0.8, 3)
+        fl = fl if sg_ > 0 else mirror_y(fl)
+        out = fl if out is None else out.union(fl)
+    sx0, sx1 = -47.0, -29.0
+    strip = box(sx0, sx1, -yi + 4, yi - 4, z_top - 5, z_top)
+    w = 2*(yi - 4)
+    for k in (-1, 1):                                               # two triangle windows -> an "N" truss
+        tri = [(sx0 + 4, k*4), (sx1 - 4, k*4), (sx0 + 4 if k > 0 else sx1 - 4, k*(w/2 - 5))]
+        strip = strip.cut(cq.Workplane("XY").polyline(tri).close().extrude(7).translate((0, 0, z_top - 6)))
+    out = out.union(strip)
+    for hx, hz in XB_HOLES:
+        out = out.cut(tear_y(hx, hz, BOLT6/2, -yi - 1, yi + 1, up=-1))   # printed flipped: print-up = -Z
+        for sg_ in (+1, -1):
+            yn0 = yi - 8 - 0.01 if sg_ > 0 else -yi + 8 - NUT6_T + 0.01
+            out = out.cut(hexy(hx, hz, NUT6_AF, yn0, yn0 + NUT6_T))
+    return out
+
+
+def platform():
+    zt, zb = PLAT_TOP, PLAT_TOP - 6
+    x0, x1 = -10.0, 230.0
+    s = box(x0, x1, -100, 100, zb, zt)
+    rib_in, rib_out = Y_IN - 0.2 - 8, Y_IN - 0.2
+    for sg in (+1, -1):
+        prof = [(x0, zb), (x1, zb), (x1, zb - 10), (55, -284), (x0, -284)]
+        r = prism(prof, rib_in, rib_out)
+        if sg < 0:
+            r = mirror_y(r)
+        s = s.union(r)
+        s = s.union(box(x0, x1, 92 if sg > 0 else -100, 100 if sg > 0 else -92, zb - 12, zb))
+    s = s.union(box(x1 - 8, x1, -100, 100, zb - 12, zb))
+    for xr in (95.0, 175.0):
+        s = s.union(box(xr - 4, xr + 4, -100, 100, zb - 10, zb))
+    for sg in (+1, -1):     # notches where the side plates pass
+        y_a, y_b = (Y_IN - 0.4, Y_OUT + 0.6) if sg > 0 else (-Y_OUT - 0.6, -Y_IN + 0.4)
+        s = s.cut(box(x0 - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
+        for (hx, hz) in PL_HOLES:
+            s = s.cut(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))
+            if sg > 0:
+                s = s.cut(hexy(hx, hz, NUT6_AF, rib_in - 0.01, rib_in + NUT6_T, vertex_up=1))
+            else:
+                s = s.cut(hexy(hx, hz, NUT6_AF, -rib_in - NUT6_T, -rib_in + 0.01, vertex_up=1))
+    try:
+        s = s.faces(">Z").edges("not(%LINE and |Y)").chamfer(1.2) if False else s
+    except Exception:
+        pass
+    # triangle pockets from below in the 6 mm plate (2.4 mm top skin stays), between the ribs
+    import shapely.geometry as _sg
+    region = _sg.box(x0 + 4, -92 + 4, x1 - 12, 92 - 4)
+    for ry in (rib_in, -rib_out):
+        region = region.difference(_sg.box(x0, ry - 3, x1, ry + (rib_out - rib_in) + 3))
+    for xr in (95.0, 175.0):
+        region = region.difference(_sg.box(xr - 7, -100, xr + 7, 100))
+    region = region.difference(_sg.box(x0 - 1, -61, 45, 61))                         # plate-to-rib zone stays solid
+    xc0 = STICK_X0 + 92.5
+    region = region.difference(_sg.box(56, -9, 218, 9)).difference(_sg.box(xc0 - 9, -36, xc0 + 9, 36))  # slots
+    region = region.difference(_sg.Point(x1 - 25, 70).buffer(14))
+    side, rib = 30.0, 4.0
+    hgt = side*math.sqrt(3)/2
+    for i in range(-8, 9):
+        for j in range(-1, 10):
+            up = (i + j) % 2 == 0
+            cxp = x0 + 10 + j*hgt
+            cyp = i*side/2
+            tri = [(cxp - hgt/3, cyp - side/2), (cxp - hgt/3, cyp + side/2), (cxp + 2*hgt/3, cyp)] if up else \
+                  [(cxp + hgt/3, cyp - side/2), (cxp + hgt/3, cyp + side/2), (cxp - 2*hgt/3, cyp)]
+            t = _sg.Polygon(tri).buffer(-rib/2, join_style=2).intersection(region)
+            for g_ in ([t] if t.geom_type == "Polygon" else list(getattr(t, "geoms", []))):
+                g_ = g_.buffer(-1).buffer(1)
+                if g_.is_empty or g_.geom_type != "Polygon" or g_.area < 60: continue
+                pk = cq.Workplane("XY").polyline(list(g_.exterior.coords)[:-1]).close().extrude(3.6).translate((0, 0, zb - 0.01))
+                s = s.cut(pk)
+    # stick mounting: cross of slots (hole spacing unknown until the stick arrives)
+    xc = STICK_X0 + 92.5
+    def slot(xa, ya, xb, yb, w, z0, z1):
+        sk = cq.Workplane("XY").moveTo(xa, ya).lineTo(xb, yb).close()
+        L_ = math.hypot(xb - xa, yb - ya)
+        sl = cq.Workplane("XY").slot2D(L_ + w, w, math.degrees(math.atan2(yb - ya, xb - xa))).extrude(z1 - z0)
+        return sl.translate(((xa + xb)/2, (ya + yb)/2, z0))
+    s = s.cut(slot(62, 0, 212, 0, 6.5, zb - 20, zt + 1))
+    s = s.cut(slot(62, 0, 212, 0, 12.5, zb - 20, zb + 4))
+    s = s.cut(slot(xc, -30, xc, 30, 6.5, zb - 20, zt + 1))
+    s = s.cut(slot(xc, -30, xc, 30, 12.5, zb - 20, zb + 4))
+    # cable pass
+    s = s.cut(zcyl(x1 - 25, 70, 9, zb - 20, zt + 1))
+    return s
+
+
+def plunger_housing():
+    """DIY index plunger: M6x50 bolt (head out, knob on it), compression spring
+    (ID >= 6.5, OD <= 12, ~20 mm free), two jammed M6 nuts as a collar.
+    Screws to the hanger's outer face with 2x M3 into heat-set inserts.
+    Built in local coords: flange on z=0, axis along +z (outward)."""
+    s = zcyl(0, 0, 20, 0, 4)
+    s = s.union(zcyl(0, 0, 11, 0, 30))
+    s = s.cut(zcyl(0, 0, 6.6, 0 - 1, 26))          # spring + collar chamber
+    s = s.cut(zcyl(0, 0, 6.7/2, 0, 31))            # bolt through end wall
+    for dx, dz in PL_INS:
+        s = s.cut(zcyl(dx, dz, 3.4/2, -1, 5))
+    return s
+
+
+def spring_spool(face_y):
+    """Printed spool on an M3 screw (into a heat-set insert): spring hook sits in the groove."""
+    L_ = SPR_Y + 3 - face_y
+    s = zcyl(0, 0, 4.5, 0, L_ - 5).union(zcyl(0, 0, 3.0, L_ - 5.01, L_ - 2.5))
+    s = s.union(cq.Workplane().add(cq.Solid.makeCone(3.0, 4.5, 1.5, cq.Vector(0, 0, L_ - 2.51), cq.Vector(0, 0, 1))))   # 45 deg upper flank: no sagging ledge
+    s = s.union(zcyl(0, 0, 4.5, L_ - 1.02, L_))
+    return s.cut(zcyl(0, 0, 1.7, -1, L_ + 1))
+
+
+def tpu_bushing():
+    """TPU 95A sleeve for the deployed plunger hole: press in from the outer face (flush)."""
+    L_ = PL_T
+    s = zcyl(0, 0, BUSH_OD/2, 0, L_).cut(zcyl(0, 0, BUSH_ID/2, -1, L_ + 1))
+    cone = cq.Workplane().add(cq.Solid.makeCone(BUSH_ID/2 + 1.5, BUSH_ID/2, 1.5, cq.Vector(0, 0, L_ + 0.01), cq.Vector(0, 0, -1)))
+    return s.cut(cone)
+
+
+def pin_knob():
+    """Plunger knob: shallow concave waist (1.2 mm) for the fingers to pull on and a
+    0.8 mm dished top for the thumb. Printed hex-socket down; flanks stay under 35 deg."""
+    import numpy as np
+    Hk, R0, depth = 16.0, 13.0, 1.2
+    zs = np.linspace(0, Hk, 33)
+    side = [(R0 - depth*math.sin(math.pi*z/Hk), z) for z in zs]
+    prof = [(0, 0)] + [(R0 - 0.6, 0)] + side[1:-1] + [(R0 - 0.8, Hk)] + [(r, Hk - 0.8*(1 - (r/(R0 - 2))**2)) for r in np.linspace(R0 - 2, 0, 12)]
+    s = cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    s = s.cut(zcyl(0, 0, PIN6/2, -1, Hk + 1))
+    hexs = cq.Workplane("XY").polygon(6, 10.3 / math.cos(math.pi/6)).extrude(4.6).translate((0, 0, -0.01))
+    return s.cut(hexs)
+
+
+# ---------------- proxies (not printed) ----------------
+def table_proxy():
+    t = box(-420, 0, -220, 220, UNDER, 0)
+    p = box(PLANK_BACK, PLANK_FRONT, -220, 220, PLANK_BOTTOM, UNDER)
+    return t, p
+
+def stick_proxy():
+    """Rough FarmStick envelope: 230 H x 190 W x 185 D."""
+    x0, x1 = STICK_X0, STICK_X0 + 185
+    xc = (x0 + x1) / 2
+    b = box(x0, x1, -95, 95, PLAT_TOP, PLAT_TOP + 75)
+    g = zcyl(xc, 0, 20, PLAT_TOP + 75, PLAT_TOP + 180)
+    h = box(xc - 22, xc + 22, -28, 28, PLAT_TOP + 170, PLAT_TOP + 230)
+    return b.union(g).union(h)
+
+
+import functools
+
+
+@functools.lru_cache(maxsize=None)
+def _cached(name):
+    return {"side_plate": lambda: side_plate(+1), "cap_leg": lambda: cap_leg(+1), "hanger": lambda: hanger(+1)}[name]()
+
+
+def build_all():
+    parts = {
+        "hanger_L": mirror_y(_cached("hanger")), "hanger_R": _cached("hanger"), "desk_bridge": desk_bridge(),
+        "side_plate_L": mirror_y(_cached("side_plate")), "side_plate_R": _cached("side_plate"),
+        "pivot_tube": tube().translate((P[0], 0, P[1])),
+        "hinge_tube": tube().translate((H[0], 0, H[1])),
+        "cap_leg_L": mirror_y(_cached("cap_leg")), "cap_leg_R": _cached("cap_leg"),
+        "cap_bridge": cap_bridge(),
+        "xbrace": xbrace(),
+        "platform": platform(),
+    }
+    return parts
+
+
+if __name__ == "__main__":
+    import sys
+    parts = build_all()
+    for k, v in parts.items():
+        bb = v.val().BoundingBox()
+        print(f"{k:14s} x {bb.xmin:7.1f}..{bb.xmax:7.1f}  y {bb.ymin:6.1f}..{bb.ymax:6.1f}  z {bb.zmin:7.1f}..{bb.zmax:7.1f}  vol {v.val().Volume()/1000:7.1f} cm3")
+    print("K", K, "Q", Q)
