@@ -34,7 +34,7 @@ rep("const PARTS=[['hanger','hanger','2','147 × 96 × 12','Flat, either face do
     "const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],")
 rep("['cap_bridge','tpu_pad (TPU)','1','94 × 56 × 1.5','Flat; glue into the cap bridge'],",
     "['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],")
-rep("['bbolt','M6×35 + nut','4','Hangers to bridge']", "['bbolt','M6×25','4','Bridge cheeks to hangers']")
+rep("['bbolt','M6×35 + nut','4','Hangers to bridge'", "['bbolt','M6×25','4','Bridge cheeks to hangers'")
 rep(" ['Lift the unit onto the bridge','Lift the whole unit up so the hanger tops straddle the bridge, close the cap over the table edge, and bolt each hanger to the bridge from the side with 2× M6×35.'],",
     " ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the M6 inserts.'],")
 rep(" ['Side plates: inserts and bearings','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit.'],",

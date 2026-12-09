@@ -112,7 +112,7 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
   <table class="stack"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Size, mm</th><th>Print</th></tr></thead><tbody id="parts"></tbody></table>
   <p class="small">Extrudr PLA NX2 matte, 5 walls, 5 top and bottom layers, 40% gyroid, 0.2 mm layers. Print the pad in TPU and glue it into the cap bridge. Every part fits the A1's bed and is already oriented, with no supports. Print one side plate first to test the 608 fit. Print everything twice for two sticks.</p></div>
   <div class="panel"><h2>Hardware (per mount)</h2>
-  <table class="stack"><thead><tr><th>Item</th><th class="n">Qty</th><th>Where</th></tr></thead><tbody id="hw"></tbody></table></div>
+  <table class="stack"><thead><tr><th>Item</th><th class="n">Qty</th><th>Where</th><th>Buy</th></tr></thead><tbody id="hw"></tbody></table></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
@@ -200,6 +200,13 @@ const DE={
 "Print":"Druck",
 "Item":"Artikel",
 "Where":"Verwendung",
+"Buy":"Kaufen",
+"TPU 95A filament 1.75 mm (optional)":"TPU-95A-Filament 1,75 mm (optional)",
+"1 spool":"1 Rolle",
+"1.3 kg":"1,3 kg",
+"Pad, bushing":"Pad, Buchse",
+"PLA NX2 matte 1.75 mm":"PLA NX2 matt 1,75 mm",
+"All other parts":"Alle übrigen Teile",
 "Outer face down":"Außenseite nach unten",
 "Table side down, cheeks up":"Tischseite nach unten, Wangen nach oben",
 "Inner face down":"Innenseite nach unten",
@@ -490,7 +497,8 @@ const INFO={
  table:['Table','A 40 mm tabletop.'],plank:['Front plank','48 mm behind the edge, 70 mm high, 26 mm thick.']
 };
 const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],['side_plate','side_plate_L / _R','1 + 1','186 × 170 × 12','Inner face down'],['cap_leg','cap_leg_L / _R','1 + 1','188 × 75 × 18','Outer face down'],['cap_bridge','cap_bridge','1','115 × 72 × 12','Top face down'],['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],['xbrace','xbrace','1','90 × 47 × 24','Panel down'],['platform','platform','1','240 × 200 × 44','Top face down'],['tube','tube','2','Ø26 × 88','Standing'],['tube','inner_spacer, race_spacer','4 + 4','Ø11.5','Stub up'],['plunger','plunger_housing','2','Ø40 × 30','Flange down'],['plunger','pin_knob','2','Ø26 × 14','Hex socket down'],['spool','spool_plate / spool_cap','2 + 2','Ø9 × 19 / 8','Standing']];
-const HW=[['bearing','608ZZ bearing','4','Side plates'],['boltP','M6 rod 160 mm or M6×160','1','Pivot'],['boltH','M6×150','1','Cap hinge'],['boltP','M6 nyloc + 2 washers','2 sets','Pivot, hinge'],['xbrace','M6×25 + nut','4','X-brace flanges'],['platform','M6×20','4','Platform ribs to side plates'],['insert6','M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)','8','Hangers 4, platform ribs 4'],['pin','M6×50 full thread + 2 nuts','2','Plunger pins'],['bbolt','M6×25','4','Bridge cheeks to hangers'],['desk_bridge','M6×30 countersunk + wood insert','6','Bridge to tabletop'],['stick','M6 countersunk','2','Joystick'],['insert','M3 heat-set insert','12','See hover'],['cap_bridge','M3×12','4','Cap legs to bridge'],['plunger','M3×8','4','Plunger housings'],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs'],['spring','Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm','2','Cap'],['plunger','Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm','2','Plungers']];
+const HW=[['bearing','608ZZ bearing','4','Side plates',[["IBB 608ZZ ×20", "B0CFFBVNVM"]]],['boltP','M6 rod 160 mm or M6×160','1','Pivot',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['boltH','M6×150','1','Cap hinge',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['boltP','M6 nyloc + 2 washers','2 sets','Pivot, hinge',[["Nyloc ×5", "B08DMWXTX1"], ["Washers ×100", "B08TMTJ3C7"]]],['xbrace','M6×25 + nut','4','X-brace flanges',[["M6 8.8 assortment", "B085HY74CF"]]],['platform','M6×20','4','Platform ribs to side plates',[["M6 8.8 assortment", "B085HY74CF"]]],['insert6','M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)','8','Hangers 4, platform ribs 4',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts"]]],['pin','M6×50 full thread + 2 nuts','2','Plunger pins',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['bbolt','M6×25','4','Bridge cheeks to hangers',[["M6 8.8 assortment", "B085HY74CF"]]],['desk_bridge','M6×30 countersunk + wood insert','6','Bridge to tabletop',[["M6 DIN 7991 8.8", "B00ITRUQZU"], ["M6 wood inserts", "B0C5X7BM2W"]]],['stick','M6 countersunk','2','Joystick',[["M6 DIN 7991 8.8", "B00ITRUQZU"]]],['insert','M3 heat-set insert','12','See hover',[]],['cap_bridge','M3×12','4','Cap legs to bridge',[["M3 screw assortment", "B07FXGBGJC"]]],['plunger','M3×8','4','Plunger housings',[["M3 screw assortment", "B07FXGBGJC"]]],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs',[["M3 screw assortment", "B07FXGBGJC"]]],['spring','Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm','2','Cap',[["Extension springs 1×8×35", "B0DTF8H77M"]]],['plunger','Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm','2','Plungers',[["Compression springs 0.8×10×20", "B0CNQ4FFP8"]]],['tpu_pad','TPU 95A filament 1.75 mm (optional)','1 spool','Pad, bushing',[["eSUN TPU 95A", "B07PM2PS12"]]],['side_plate','PLA NX2 matte 1.75 mm','1.3 kg','All other parts',[["Extrudr PLA NX2", "B0741C6L41"]]]];
+const buy=l=>(l||[]).map(x=>`<a href="${x[1].startsWith('http')?x[1]:'https://www.amazon.de/dp/'+x[1]}" target="_blank" rel="noopener noreferrer">${esc(x[0])}</a>`).join(' · ');
 const ASM=[
  ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],
  ['X-brace','Bolt the x-brace between the arms with 4× M6×25. The nuts drop into hex traps on its flanges.'],
@@ -506,7 +514,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const {t,nf,lc}=I18N;
 function renderLists(){
 document.getElementById('parts').innerHTML=PARTS.map(r=>`<tr data-pid="${r[0]}" tabindex="0"><td data-l="${esc(t('Part'))}"><span class="sw" style="background:${COL[r[0]]}"></span>${esc(r[1])}</td><td class="n" data-l="${esc(t('Qty'))}">${esc(r[2])}</td><td class="n" data-l="${esc(t('Size, mm'))}">${esc(r[3])}</td><td data-l="${esc(t('Print'))}">${esc(t(r[4]))}</td></tr>`).join('');
-document.getElementById('hw').innerHTML=HW.map(r=>`<tr data-pid="${r[0]}" tabindex="0"><td data-l="${esc(t('Item'))}">${esc(t(r[1]))}</td><td class="n" data-l="${esc(t('Qty'))}">${esc(t(r[2]))}</td><td data-l="${esc(t('Where'))}">${esc(t(r[3]))}</td></tr>`).join('');
+document.getElementById('hw').innerHTML=HW.map(r=>`<tr data-pid="${r[0]}" tabindex="0"><td data-l="${esc(t('Item'))}">${esc(t(r[1]))}</td><td class="n" data-l="${esc(t('Qty'))}">${esc(t(r[2]))}</td><td data-l="${esc(t('Where'))}">${esc(t(r[3]))}</td><td data-l="${esc(t('Buy'))}">${buy(r[4])}</td></tr>`).join('');
 document.getElementById('asmList').innerHTML=ASM.map(a=>`<li><b>${esc(t(a[0]))}.</b> ${esc(t(a[1]))}</li>`).join('');
 }
 renderLists();
