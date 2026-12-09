@@ -1,0 +1,279 @@
+[
+ {
+  "plate": "Plate 1 - left side plate + small parts",
+  "material": "PLA",
+  "mass_g": 199,
+  "hours": 9.0,
+  "max_height": 88.0,
+  "parts": [
+   {
+    "name": "side_plate_L",
+    "bed_mm2": 11073,
+    "overhang_mm2": 882,
+    "height": 12.0,
+    "mass_g": 127.9
+   },
+   {
+    "name": "tube",
+    "bed_mm2": 499,
+    "overhang_mm2": 0,
+    "height": 88.0,
+    "mass_g": 34.3
+   },
+   {
+    "name": "tube",
+    "bed_mm2": 499,
+    "overhang_mm2": 0,
+    "height": 88.0,
+    "mass_g": 34.3
+   },
+   {
+    "name": "race_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 4.4,
+    "mass_g": 0.2
+   },
+   {
+    "name": "race_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 4.4,
+    "mass_g": 0.2
+   },
+   {
+    "name": "race_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 4.4,
+    "mass_g": 0.2
+   },
+   {
+    "name": "race_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 4.4,
+    "mass_g": 0.2
+   },
+   {
+    "name": "spool_plate",
+    "bed_mm2": 55,
+    "overhang_mm2": 0,
+    "height": 19.0,
+    "mass_g": 1.1
+   },
+   {
+    "name": "spool_cap",
+    "bed_mm2": 55,
+    "overhang_mm2": 0,
+    "height": 8.0,
+    "mass_g": 0.4
+   }
+  ],
+  "img": "plate_1.png"
+ },
+ {
+  "plate": "Plate 2 - right side plate + small parts",
+  "material": "PLA",
+  "mass_g": 145,
+  "hours": 6.6,
+  "max_height": 19.0,
+  "parts": [
+   {
+    "name": "side_plate_R",
+    "bed_mm2": 11073,
+    "overhang_mm2": 882,
+    "height": 12.0,
+    "mass_g": 127.9
+   },
+   {
+    "name": "pin_knob",
+    "bed_mm2": 391,
+    "overhang_mm2": 60,
+    "height": 16.0,
+    "mass_g": 6.5
+   },
+   {
+    "name": "pin_knob",
+    "bed_mm2": 391,
+    "overhang_mm2": 60,
+    "height": 16.0,
+    "mass_g": 6.5
+   },
+   {
+    "name": "inner_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 9.4,
+    "mass_g": 0.6
+   },
+   {
+    "name": "inner_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 9.4,
+    "mass_g": 0.6
+   },
+   {
+    "name": "inner_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 9.4,
+    "mass_g": 0.6
+   },
+   {
+    "name": "inner_spacer",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 9.4,
+    "mass_g": 0.6
+   },
+   {
+    "name": "spool_plate",
+    "bed_mm2": 55,
+    "overhang_mm2": 0,
+    "height": 19.0,
+    "mass_g": 1.1
+   },
+   {
+    "name": "spool_cap",
+    "bed_mm2": 55,
+    "overhang_mm2": 0,
+    "height": 8.0,
+    "mass_g": 0.4
+   }
+  ],
+  "img": "plate_2.png"
+ },
+ {
+  "plate": "Plate 3 - platform",
+  "material": "PLA",
+  "mass_g": 406,
+  "hours": 18.5,
+  "max_height": 44.0,
+  "parts": [
+   {
+    "name": "platform",
+    "bed_mm2": 45031,
+    "overhang_mm2": 265,
+    "height": 44.0,
+    "mass_g": 406.4
+   }
+  ],
+  "img": "plate_3.png"
+ },
+ {
+  "plate": "Plate 4 - hangers + desk bridge",
+  "material": "PLA",
+  "mass_g": 362,
+  "hours": 16.4,
+  "max_height": 44.0,
+  "parts": [
+   {
+    "name": "desk_bridge",
+    "bed_mm2": 15711,
+    "overhang_mm2": 0,
+    "height": 44.0,
+    "mass_g": 226.9
+   },
+   {
+    "name": "hanger_L",
+    "bed_mm2": 6147,
+    "overhang_mm2": 418,
+    "height": 12.0,
+    "mass_g": 67.4
+   },
+   {
+    "name": "hanger_R",
+    "bed_mm2": 6147,
+    "overhang_mm2": 418,
+    "height": 12.0,
+    "mass_g": 67.4
+   }
+  ],
+  "img": "plate_4.png"
+ },
+ {
+  "plate": "Plate 5 - cap + x-brace + plunger housings",
+  "material": "PLA",
+  "mass_g": 211,
+  "hours": 9.6,
+  "max_height": 30.0,
+  "parts": [
+   {
+    "name": "cap_leg_L",
+    "bed_mm2": 4734,
+    "overhang_mm2": 404,
+    "height": 18.0,
+    "mass_g": 47.7
+   },
+   {
+    "name": "cap_leg_R",
+    "bed_mm2": 4734,
+    "overhang_mm2": 404,
+    "height": 18.0,
+    "mass_g": 47.7
+   },
+   {
+    "name": "cap_bridge",
+    "bed_mm2": 7616,
+    "overhang_mm2": 296,
+    "height": 12.0,
+    "mass_g": 69.2
+   },
+   {
+    "name": "xbrace",
+    "bed_mm2": 1593,
+    "overhang_mm2": 195,
+    "height": 21.6,
+    "mass_g": 20.4
+   },
+   {
+    "name": "plunger_housing",
+    "bed_mm2": 1101,
+    "overhang_mm2": 110,
+    "height": 30.0,
+    "mass_g": 13.1
+   },
+   {
+    "name": "plunger_housing",
+    "bed_mm2": 1101,
+    "overhang_mm2": 110,
+    "height": 30.0,
+    "mass_g": 13.1
+   }
+  ],
+  "img": "plate_5.png"
+ },
+ {
+  "plate": "Plate 6 - TPU (95A)",
+  "material": "TPU",
+  "mass_g": 18,
+  "hours": 2.0,
+  "max_height": 12.0,
+  "parts": [
+   {
+    "name": "tpu_pad",
+    "bed_mm2": 5219,
+    "overhang_mm2": 0,
+    "height": 2.6,
+    "mass_g": 16.4
+   },
+   {
+    "name": "tpu_bushing",
+    "bed_mm2": 50,
+    "overhang_mm2": 0,
+    "height": 12.0,
+    "mass_g": 0.7
+   },
+   {
+    "name": "tpu_bushing",
+    "bed_mm2": 50,
+    "overhang_mm2": 0,
+    "height": 12.0,
+    "mass_g": 0.7
+   }
+  ],
+  "img": "plate_6.png"
+ }
+]
