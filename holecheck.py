@@ -16,6 +16,20 @@ def run():
         flag = 'OK' if min(g_h, g_o, g_w) >= 2.5 else 'CHECK'
         ok &= flag == 'OK'
         print(f'  {n:13s} {g_h:6.1f} {g_o:6.1f} {g_w:6.1f}  {flag}')
+    # M6 heat-set inserts (CNC Kitchen M6x6.8 short): wall around hole D2 must be >= INS6_W
+    hp = json.load(open('hanger_profile.json'))
+    hanger = sg.Polygon(hp['exterior'], [h for h in hp['holes'] if abs(fm._area([tuple(q) for q in h[:-1]])) > 120])
+    zb = fm.PLAT_TOP - 6
+    rib = sg.Polygon([(-10.0, zb), (230.0, zb), (230.0, zb - 10), (55, -284), (-10.0, -284)])
+    ins = [(f'hanger bolt {i}', hanger, c) for i, c in enumerate(fm.BRIDGE_BOLTS)] + [(f'platform rib {i}', rib, c) for i, c in enumerate(fm.PL_HOLES)]
+    print(f'M6 insert holes: wall around D2 {fm.INS6_D} mm, minimum {fm.INS6_W} mm')
+    for n, poly, c in ins:
+        p = sg.Point(c)
+        w = min([poly.exterior.distance(p)] + [r.distance(p) for r in poly.interiors]) - fm.INS6_D/2
+        w = min(w, *(math.dist(c, c2) - fm.INS6_D/2 - fm.BOLT6/2 for c2 in [fm.P]) ) if n.startswith('hanger') else w
+        flag = 'OK' if w >= fm.INS6_W else 'CHECK'
+        ok &= flag == 'OK'
+        print(f'  {n:16s} wall {w:5.1f}  {flag}')
     return ok
 if __name__ == '__main__':
     print('ALL OK' if run() else 'SOME HOLES NEED ATTENTION')
