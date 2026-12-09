@@ -35,7 +35,7 @@ records why things are the way they are (read it before changing the mechanism).
 | `print_plates.py` | Packs STLs onto A1 plates, flags overhangs > 50°, estimates mass/time, writes `out/plates/*.png|.3mf|plates.json`. |
 | `drawings.py` | Six-sheet A4 drawing set (PDF + PNGs) in `out/drawings/`, incl. a 1:1 drilling template. |
 | `update_viewer.py` | Packs `asm/*.stl` + plate/drawing PNGs into `viewer/` and patches the page text. |
-| `viewer/index.html` | The interactive 3D page (three.js r128 from cdnjs). Published as a claude.ai artifact: https://claude.ai/artifact/Wn3Rs65fKeb76b6VH8E9mt |
+| `viewer/index.html` | The interactive 3D page (three.js r128 from cdnjs). Published to GitHub Pages by `.github/workflows/pages.yml`: https://dennisklein.github.io/farmstick-table-mount/ |
 | `fea/` | Load cases (`loads.py`), 2D plane-stress FE (`fe2d.py`), SIMP topology optimisation (`topopt.py`, `hanger_opt.py`), outline extraction (`extract.py`), post-processing (`postprocess.py`: stop pads, clearance cuts), smoothing (`smooth.py`: removes grid squiggles, fills slits, restores bosses and keep-outs), verification (`verify.py`, `final_fe.py`, `hand_calcs.py`). |
 | `release/` | Last generated STLs, plate 3MFs and drawings, committed so the user can print without running anything. |
 
