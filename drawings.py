@@ -134,11 +134,11 @@ for t, c, _ in feat:
 table(fr, 204, 196, [['', 'X', 'Z', 'Feature']] + [[t, f'{c[0]-P[0]:.1f}', f'{c[1]-P[1]:.1f}', d] for t, c, d in feat], [5, 11, 11, 52], fs=5.3)
 sheets.append(('side_plate', fig))
 # ---------------- sheet 4: hanger + cap leg ----------------
-fig, fr = sheet('Hanger R and cap leg R (L mirrored)', '1:1.25', 4, N, 'Hanger 12 mm, captive M6 nuts on the inner face. Cap leg 10 mm; the stop lug (dashed) reaches 8 mm inward.')
+fig, fr = sheet('Hanger R and cap leg R (L mirrored)', '1:1.25', 4, N, 'Hanger 12 mm, M6 heat-set inserts on the inner face. Cap leg 10 mm; the stop lug (dashed) reaches 8 mm inward.')
 ax = scaled_view(fig, 70, 112, .8, (-176, -68), (-192, -50))
 draw(ax, section('asm/hanger_R.stl', [0, 64, 0], [0, 1, 0]), lw=.6)
 hf = [('A', P, 'Ø6.5 pivot axle'), ('B', K, 'Ø6.7 plunger pin guide'), ('C', (K[0]+fm.PL_INS[0][0], K[1]+fm.PL_INS[0][1]), 'M3 insert, outer face'),
-      ('D', (K[0]+fm.PL_INS[1][0], K[1]+fm.PL_INS[1][1]), 'M3 insert, outer face'), ('E', fm.BRIDGE_BOLTS[0], 'Ø6.5 + M6 nut trap (inner)'), ('F', fm.BRIDGE_BOLTS[1], 'Ø6.5 + M6 nut trap (inner)')]
+      ('D', (K[0]+fm.PL_INS[1][0], K[1]+fm.PL_INS[1][1]), 'M3 insert, outer face'), ('E', fm.BRIDGE_BOLTS[0], f'Ø6.5 + Ø{fm.INS6_D} × {fm.INS6_L:.1f} M6 insert (inner)'), ('F', fm.BRIDGE_BOLTS[1], f'Ø6.5 + Ø{fm.INS6_D} × {fm.INS6_L:.1f} M6 insert (inner)')]
 for t, c, _ in hf: ax.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax, [c])
 dim(ax, (-170, -56), (fm.PLANK_BACK-.3, -56), 8, None, horiz=True); dim(ax, (-170, -56), (-170, -187.3), 8, None, horiz=False)
 table(fr, 14, 50, [['Hanger', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in hf], [10, 12, 12, 40], fs=5.3)
@@ -161,7 +161,7 @@ dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -30)
 dim(ax, (-10, -100), (xc, -100), -10, f'{xc+10:.1f}', horiz=True)
 ax.add_patch(plt.Rectangle((fm.STICK_X0, -95), 185, 190, fill=False, lw=.4, ls=':', color='#7F77DD')); ax.text(fm.STICK_X0+2, 88, 'FarmStick base 185 × 190', fontsize=5.5, color='#7F77DD')
 for b in fm.PL_HOLES: pass
-fr.text(222, 60, 'Bolted to both side plates with\n2× M6×25 per side through the inner ribs\n(teardrop holes, captive nuts).', fontsize=6)
+fr.text(222, 60, 'Bolted to both side plates with\n2× M6×20 per side through the inner ribs\n(teardrop holes, M6 heat-set inserts Ø8.1 × 6.8\npressed in from the rib inner face).', fontsize=6)
 sheets.append(('platform', fig))
 # ---------------- sheet 6: sections ----------------
 fig, fr = sheet('Sections: pivot stack, plunger, TPU pad lip', '1:1 / 4:1', 6, N, 'Schematic sections from the CAD parameters.')
