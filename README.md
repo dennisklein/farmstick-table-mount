@@ -19,23 +19,30 @@ No supports. Print one side plate first and test the 608 press fit (`BRG_FIT`).
 About 61 h and 1.3 kg PLA per mount (rough estimate).
 
 ## Hardware per mount
-| Item | Qty | Where |
-|---|---|---|
-| 608ZZ bearing | 4 | side plates |
-| M6 rod 160 mm or M6×160 | 1 | pivot |
-| M6×150 | 1 | cap hinge |
-| M6 nyloc + washers | 2 + 4 | pivot, hinge |
-| M6×25 + nut | 8 | x-brace 4, platform 4 |
-| M6×25 + nut | 4 | bridge cheeks to hangers (nuts captive in the hangers) |
-| M6×50 full thread + 2 nuts | 2 | plunger pins |
-| M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop |
-| M6 countersunk | 2 | joystick (length after measuring) |
-| M3 heat-set insert | 12 | cap bridge 4, hangers 4, side plates 2, cap legs 2 |
-| M3×12 / M3×8 / M3×25 | 6 / 4 / 2 | cap bridge + cap spools / plunger housings / plate spools |
-| Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm | 2 | cap |
-| Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm | 2 | plungers |
+| Item | Qty | Where | Buy (amazon.de) |
+|---|---|---|---|
+| 608ZZ bearing | 4 | side plates | [IBB 608ZZ ×20](https://www.amazon.de/dp/B0CFFBVNVM) |
+| M6 rod 160 mm or M6×160 | 1 | pivot | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
+| M6×150 | 1 | cap hinge | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
+| M6 nyloc + washers | 2 + 4 | pivot, hinge | [Nyloc ×5](https://www.amazon.de/dp/B08DMWXTX1) · [Washers ×100](https://www.amazon.de/dp/B08TMTJ3C7) |
+| M6×25 + nut | 8 | x-brace 4, platform 4 | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×25 + nut | 4 | bridge cheeks to hangers (nuts captive in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×50 full thread + 2 nuts | 2 | plunger pins | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
+| M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) · [M6 wood inserts](https://www.amazon.de/dp/B0C5X7BM2W) |
+| M6 countersunk | 2 | joystick (length after measuring) | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) |
+| M3 heat-set insert | 12 | cap bridge 4, hangers 4, side plates 2, cap legs 2 | |
+| M3×12 / M3×8 / M3×25 | 6 / 4 / 2 | cap bridge + cap spools / plunger housings / plate spools | [M3 screw assortment](https://www.amazon.de/dp/B07FXGBGJC) |
+| Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm | 2 | cap | [Extension springs 1×8×35](https://www.amazon.de/dp/B0DTF8H77M) |
+| Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm | 2 | plungers | [Compression springs 0.8×10×20](https://www.amazon.de/dp/B0CNQ4FFP8) |
 
 Use 8.8 steel bolts (not A2 stainless).
+
+Shopping notes (links are plain amazon.de product pages, checked by search only, so confirm size, stock and price on the page):
+- One 1 m M6 rod (8.8) gives the pivot rod (160 mm), the cap-hinge bolt (150 mm) and both plunger pins (50 mm each). Cut it with a hacksaw and deburr the ends.
+- M6×25: pick that length in the 8.8 assortment. Nuts and washers are in the box.
+- Springs: choose the listed variant (wire × OD × length in mm) and compare with the sizes above. Test-fit one before you buy more.
+- Heat-set inserts are not on Amazon. Buy them from CNC Kitchen.
+- Filament: [Extrudr PLA NX2 matte](https://www.amazon.de/dp/B0741C6L41) (about 1.3 kg per mount) and [eSUN TPU 95A](https://www.amazon.de/dp/B07PM2PS12).
 
 ## Assembly
 1. Side plates: M3 insert at the spring spot, press in the 608s, press the TPU bushing into the in-use plunger hole.
