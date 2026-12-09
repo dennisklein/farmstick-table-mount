@@ -25,8 +25,10 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | M6 rod 160 mm or M6×160 | 1 | pivot | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
 | M6×150 | 1 | cap hinge | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
 | M6 nyloc + washers | 2 + 4 | pivot, hinge | [Nyloc ×5](https://www.amazon.de/dp/B08DMWXTX1) · [Washers ×100](https://www.amazon.de/dp/B08TMTJ3C7) |
-| M6×25 + nut | 8 | x-brace 4, platform 4 | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
-| M6×25 + nut | 4 | bridge cheeks to hangers (nuts captive in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×25 + nut | 4 | x-brace (nuts captive in the flanges) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×20 | 4 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×25 | 4 | bridge cheeks to hangers (into M6 inserts in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| **M6 short heat-set insert, CNC Kitchen "M6 Short Threaded Inserts, M6×6.8" (art. no. TC-M6x6.8)** | 8 | hangers 4, platform ribs 4. One pack of 20 covers two mounts | [3DJake](https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts) |
 | M6×50 full thread + 2 nuts | 2 | plunger pins | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
 | M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) · [M6 wood inserts](https://www.amazon.de/dp/B0C5X7BM2W) |
 | M6 countersunk | 2 | joystick (length after measuring) | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) |
@@ -46,14 +48,14 @@ Shopping notes (links are plain amazon.de product pages, checked by search only,
 
 ## Assembly
 1. Side plates: M3 insert at the spring spot, press in the 608s, press the TPU bushing into the in-use plunger hole.
-2. X-brace and platform between the plates (M6×25, captive nuts).
+2. Platform ribs: press an M6×6.8 insert into each of the 4 holes from the rib's inner face. X-brace and platform between the plates (X-brace M6×25 + captive nuts, platform M6×20 into the inserts).
 3. Cap: inserts in the bridge ends and cap legs, legs to bridge (M3×12), TPU pad flange in under the lip (+ glue).
 4. Cap hinge: M6×150 through cap leg, race spacer, bearing, inner spacer, tube, and the same out the other side.
 5. Spools (M3) and springs.
-6. Hangers: inserts, pivot stack on the M6 rod, plungers (M6×50 + knob, spring, two jammed nuts; housing M3×8).
+6. Hangers: M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face), pivot stack on the M6 rod, plungers (M6×50 + knob, spring, two jammed nuts; housing M3×8).
    Set the collar so the pin sticks out about 7 mm from the hanger's inner face. Drill the folded plunger hole to 6.0 mm.
 7. Desk bridge: against the plank, centred on the stick; drill with sheet 2 (1:1), wood inserts, 6× M6.
-8. Lift the unit between the bridge cheeks, close the cap over the edge, bolt each hanger through its cheek (2× M6×25).
+8. Lift the unit between the bridge cheeks, close the cap over the edge, bolt each hanger through its cheek (2× M6×25 into the M6 inserts).
 9. Stick onto the platform.
 
 ## Use
