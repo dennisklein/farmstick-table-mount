@@ -148,16 +148,16 @@
  {
   "plate": "Plate 3 - platform",
   "material": "PLA",
-  "mass_g": 406,
+  "mass_g": 407,
   "hours": 18.5,
   "max_height": 44.0,
   "parts": [
    {
     "name": "platform",
     "bed_mm2": 45031,
-    "overhang_mm2": 265,
+    "overhang_mm2": 159,
     "height": 44.0,
-    "mass_g": 406.4
+    "mass_g": 406.6
    }
   ],
   "img": "plate_3.png"
