@@ -71,3 +71,15 @@ Why the mount looks the way it does, in the order the decisions were made.
 - The short M3x3.0 would also fit, but the standard one holds more thread. All parts at the insert spots are 10 mm or thicker.
 - Wall around D2 (checked in `holecheck.py`, not counting the 1 mm stepped edge chamfer at the face): hanger 10.9 / 2.0 mm, side plate 7.8 mm, cap leg 2.0 mm, cap bridge ends 3.2 mm.
 - Parameters: `INS3_D`, `INS3_L`, `INS3_W`, `INS3_DEPTH` in `foldmount.py`.
+
+## Smooth outlines (v6)
+- The 3D page showed rough edges. Causes, in the geometry: outlines were polylines simplified to 0.08 mm
+  (15-40° facets in tight corners), chamfers were 4 steps of 0.25 mm, and the swept keep-outs
+  (fold, cap-leg sweep at 2° steps) left a sawtooth on the hanger. In the page: flat shading.
+- Fix: `fair()` in `fea/smooth.py` rounds every corner (r 1.5 mm; only the stop-pad notches stay sharp)
+  and smooths the sweep sawtooth; sweeps sampled at 0.25° / 0.5°. `profile_solid()` builds each ring
+  as one spline with a true 45° chamfer (side plate 6 s instead of 27 s). The page shades smooth
+  with a 32° crease angle.
+- The finer cap sweep cuts the hanger 1.7 mm deeper near the lower M3 plunger-housing insert. `smooth.py`
+  keeps a 1.8 mm wall around it (1.6 min.), which takes the clearance to the swept cap from 3 to 1.5 mm
+  at that spot (`check.py`: no collision).

@@ -52,9 +52,12 @@ make release    # all of the above, then copy outputs into release/
 make fea        # re-run topology optimisation + FE (slow, about 6 min); then re-run postprocess + check
 ```
 
-Build time: the organic profiles are slow in OpenCascade (side plate about 27 s). L/R parts
-are built once and mirrored (`_cached`). Do not reintroduce CadQuery `.chamfer()` on the
-organic profiles: it took over 10 min. Chamfers are stepped slabs in `profile_solid()`.
+Build time: `profile_solid()` turns each ring of an organic profile into one closed spline and
+lofts it with true 45° chamfers (side plate about 6 s). L/R parts are built once and mirrored
+(`_cached`). The outline must be fair: corner radius above the chamfer (`fair()` in
+`fea/smooth.py` leaves ≥ 1.4 mm). Never feed it polyline-faceted outlines or use CadQuery
+`.chamfer()` on many small edges: that took over 10 min. OCC `Volume()` is unreliable on these
+spline solids; measure volume on the exported mesh.
 
 ## Verification (do this after any geometry change)
 

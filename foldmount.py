@@ -87,35 +87,48 @@ def tear_y(x, z, r, y0, y1, up=+1):
     return prism(pts, y0, y1)
 
 
-def profile_solid(poly, y0, y1, c=1.0, steps=4):
-    """Extrude a shapely polygon (with holes) over Y in [y0, y1] with a stepped 45 deg
-    chamfer of size c on both faces (steps of c/steps, i.e. what the printer does anyway)."""
-    import shapely.geometry as _sg
-    def slab(pg, ya, yb):
-        if pg.is_empty: return None
-        geoms = [pg] if pg.geom_type == "Polygon" else list(pg.geoms)
-        out = None
-        for g_ in geoms:
-            if g_.area < 1: continue
-            w = cq.Workplane("XZ").polyline(list(g_.exterior.coords)[:-1]).close()
-            for h_ in g_.interiors:
-                w = w.polyline(list(h_.coords)[:-1]).close()
-            so = w.extrude(yb - ya)
-            bb = so.val().BoundingBox()
-            so = so.translate((0, ya - bb.ymin, 0))
-            out = so if out is None else out.union(so)
-        return out
-    dy = c/steps
-    poly = poly.simplify(0.08)
-    body = slab(poly, y0 + c, y1 - c)
-    for i in range(steps):
-        off = c - (i + 0.5)*dy
-        pg = poly.buffer(-off, join_style=2).simplify(0.08)
-        for ya in (y0 + i*dy, y1 - (i + 1)*dy):
-            sl = slab(pg, ya, ya + dy)
-            if sl is not None:
-                body = body.union(sl)
-    return body
+def _ring_samples(coords, step):
+    """Closed ring resampled at a uniform arc length (about step mm)."""
+    import numpy as np, shapely.geometry as _sg
+    r = _sg.LinearRing(coords); n = max(int(round(r.length/step)), 24)
+    p = np.array([r.interpolate(i*r.length/n).coords[0] for i in range(n)])
+    # put the spline seam on the straightest stretch: a seam in a tight corner breaks the chamfer
+    d1 = np.roll(p, -1, 0) - np.roll(p, 1, 0); d2 = np.roll(p, -1, 0) - 2*p + np.roll(p, 1, 0)
+    k = np.abs(d1[:, 0]*d2[:, 1] - d1[:, 1]*d2[:, 0])/np.hypot(*d1.T)**3
+    w = max(3, int(6/step)); kw = sum(np.roll(k, i) for i in range(-w, w + 1))
+    return np.roll(p, -int(np.argmin(kw)), 0)
+
+
+def _spline_loft(p, sections):
+    """Ruled loft through closed splines in the XZ plane: sections = [(y, d), ...], d = offset
+    of the ring along its left normal (into the material). All rings share the parameters,
+    so the rulings join matching points and the chamfers are true 45 deg faces."""
+    import numpy as np
+    t = np.roll(p, -1, 0) - np.roll(p, 1, 0); t /= np.hypot(*t.T)[:, None]
+    n = np.c_[-t[:, 1], t[:, 0]]
+    par = list(np.linspace(0, 1, len(p) + 1))
+    wires = [cq.Wire.assembleEdges([cq.Edge.makeSpline([cq.Vector(x, y, z) for x, z in p + d*n], periodic=True, parameters=par)])
+             for y, d in sections]
+    from OCP.BRepLib import BRepLib
+    from OCP.TopoDS import TopoDS
+    so = TopoDS.Solid_s(cq.Solid.makeLoft(wires, ruled=True).wrapped)
+    BRepLib.OrientClosedSolid_s(so)                                 # ThruSections may return it inside out
+    return cq.Solid(so)
+
+
+def profile_solid(poly, y0, y1, c=1.0, step=0.8):
+    """Extrude a shapely polygon (with holes) over Y in [y0, y1] with a 45 deg chamfer of
+    size c on both faces. Every ring becomes one closed spline, so the walls are smooth
+    and the build is fast. The outline must be fair (corner radius > c, see fea/smooth.py)."""
+    import shapely.geometry.polygon as _sp
+    poly = _sp.orient(poly, 1.0)                                    # material on the left of every ring
+    body = _spline_loft(_ring_samples(poly.exterior.coords, step), [(y0, c), (y0 + c, 0), (y1 - c, 0), (y1, c)])
+    e = 0.3                                                         # windows run 0.3 mm past both faces
+    holes = [_spline_loft(_ring_samples(h.coords, step), [(y0 - e, c + e), (y0 + c, 0), (y1 - c, 0), (y1 + e, c + e)])
+             for h in poly.interiors]
+    if holes:
+        body = body.cut(*holes)
+    return cq.Workplane().add(body)
 
 
 def chamfer_faces(s, sel, d):
@@ -332,7 +345,7 @@ def cap_leg_profile():
     parts = [_sg.Polygon([(UP_X[0], L[1] - 12), (UP_X[1], L[1] - 12), (UP_X[1], CAP_TOP), (UP_X[0], CAP_TOP)]),
              _sg.Polygon([(-39, 0), (UP_X[1], 0), (UP_X[1], CAP_TOP), (-45, CAP_TOP), (-45, 6)]),
              _sg.Point(H).buffer(15, 64),
-             _sg.Polygon([(UP_X[0] + 2, -176), (UP_X[0] + 2, -154), (-12, -164), (-12, -176)])]
+             _sg.Polygon([(UP_X[0] + 2, -177), (UP_X[0] + 2, -154), (-13.5, -163), (-13.5, -177)])]   # tail: 1.5 mm margin around the stop lug's root
     p = _so.unary_union(parts)
     return p.buffer(2.5, join_style=1).buffer(-2.5, join_style=1).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
 
@@ -350,7 +363,7 @@ def cap_leg(side=+1):
     # plate's down-leg edge (closed stop); its top corner meets the arm underside at CAP_OPEN
     xe = lambda z: UP_X[0] + (-8 - UP_X[0]) * (ARM_Z[0] - z) / (ARM_Z[0] + 235)
     lug = [(-12, -175), (xe(-175) - 0.6, -175), (xe(-165) - 0.6, -165), (-12, -165)]
-    s = s.union(prism(lug, Y_IN + 5, y0 + 0.01))
+    s = s.union(prism(lug, Y_IN + 5, y0 + 2.0))                   # root runs 2 mm into the leg, past the 1 mm chamfer
     if side < 0:
         s = mirror_y(s)
     return s
@@ -409,7 +422,7 @@ def xbrace():
     yi = Y_IN - 0.2
     out = None
     for sg_ in (+1, -1):
-        fl = profile_solid(R, yi - 8, yi, 0.8, 3)
+        fl = profile_solid(R, yi - 8, yi, 0.8)
         fl = fl if sg_ > 0 else mirror_y(fl)
         out = fl if out is None else out.union(fl)
     sx0, sx1 = -47.0, -29.0
