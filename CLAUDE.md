@@ -55,7 +55,7 @@ make fea        # re-run topology optimisation + FE (slow, about 6 min); then re
 Build time: `profile_solid()` turns each ring of an organic profile into one closed spline and
 lofts it with true 45° chamfers (side plate about 6 s). L/R parts are built once and mirrored
 (`_cached`). The outline must be fair: corner radius above the chamfer (`fair()` in
-`fea/smooth.py` leaves ≥ 1.4 mm). Never feed it polyline-faceted outlines or use CadQuery
+`fea/fairing.py` leaves ≥ 1.4 mm). Never feed it polyline-faceted outlines or use CadQuery
 `.chamfer()` on many small edges: that took over 10 min. OCC `Volume()` is unreliable on these
 spline solids; measure volume on the exported mesh.
 
