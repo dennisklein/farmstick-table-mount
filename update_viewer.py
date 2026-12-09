@@ -4,7 +4,7 @@ sys.path.insert(0, '.'); import foldmount as fm
 names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
          'platform', 'stick', 'cap_leg_L', 'cap_leg_R', 'cap_bridge', 'hinge_tube', 'tpu_pad']
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
-       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'BUSH': fm.BUSH_OD,
+       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'BUSH': fm.BUSH_OD,
        'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T}, 'parts': {}}
 for k in names:
     m = trimesh.load(f'asm/{k}.stl'); m.merge_vertices()
@@ -23,20 +23,20 @@ def rep(a, b):
     assert a in s, a[:80]; s = s.replace(a, b)
 rep("const COL={plunger:", "const COL={tpu_pad:'#23262d',bushing:'#23262d',plunger:")
 rep(" hanger:['Hanger (×2)','Bolted to the bridge, resting against the plank. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],",
-    " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into a captive M6 nut on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],\n tpu_pad:['TPU pad','Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
+    " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],\n tpu_pad:['TPU pad','Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
 rep(" plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. Clicks into one hole in use and another folded. Pull the knob to release.'],",
     " plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release.'],")
 rep(" desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Both hangers bolt to its ends from the side, so they are aligned and tied together.'],",
     " desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Two cheeks reach down outside the hangers; the hangers bolt to them from the side, 30 mm below the tabletop, so they are aligned and tied together.'],")
 rep(" bbolt:['Bridge bolt (×4)','M6×35 from the side, through the hanger into a nut in the bridge.'],",
-    " bbolt:['Bridge bolt (×4)','M6×25 from the side, through the bridge cheek and the hanger into a captive nut.'],")
+    " bbolt:['Bridge bolt (×4)','M6×25 from the side, through the bridge cheek and the hanger into an M6 heat-set insert.'],")
 rep("const PARTS=[['hanger','hanger','2','147 × 96 × 12','Flat, either face down'],['desk_bridge','desk_bridge','1','115 × 96 × 16','Table side down'],",
     "const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],")
 rep("['cap_bridge','tpu_pad (TPU)','1','94 × 56 × 1.5','Flat; glue into the cap bridge'],",
     "['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],")
-rep("['bbolt','M6×35 + nut','4','Hangers to bridge']", "['bbolt','M6×25 + nut','4','Bridge cheeks to hangers']")
+rep("['bbolt','M6×35 + nut','4','Hangers to bridge'", "['bbolt','M6×25','4','Bridge cheeks to hangers'")
 rep(" ['Lift the unit onto the bridge','Lift the whole unit up so the hanger tops straddle the bridge, close the cap over the table edge, and bolt each hanger to the bridge from the side with 2× M6×35.'],",
-    " ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the captive nuts.'],")
+    " ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the M6 inserts.'],")
 rep(" ['Side plates: inserts and bearings','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit.'],",
     " ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],")
 rep(" ['Cap: inserts, bridge and legs','Melt 4 inserts into the cap bridge ends and 1 into each cap leg. Screw the legs to the bridge with M3×12. Glue in the TPU pad.'],",
@@ -46,7 +46,7 @@ rep("    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.kn0-25),sg*(Y.kn1+6),b[0],b[1],scene,'
     "    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.cheek-25),sg*(Y.cheek+4),b[0],b[1],scene,'bb'+s+i,'bbolt'));\n    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');")
 rep(" [['cap_bridge',[0,0,120]],", " [['cap_bridge',[0,0,120]],['tpu_pad',[0,0,-40],.9],")
 rep(" [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],", " [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],['bushL',[0,-70,0],.75],['bushR',[0,70,0],.75],")
-rep("const MOVING=['side_plate_L',", "const MOVING=['tpu_pad','bushL','bushR','side_plate_L',")
+rep("const MOVING=['side_plate_L',", "const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','tpu_pad','bushL','bushR','side_plate_L',")
 rep('''<section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Checked, and still open</h2><ol>''', '''<style>
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
@@ -76,7 +76,8 @@ rep('''<section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Checked, and still open</h2><ol>''')
 rep('''  <li>End stops: the cap lug touches the plate at 0° and between 30° and 33°.</li>''',
     '''  <li>Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.</li>''')
-rep("fetch('viewer_parts.json')", """const DWG=[['general_arrangement','General arrangement, side view (1:3.5)'],['bridge_template','Desk bridge drilling template (1:1)'],['side_plate','Side plate with hole table (1:1)'],['hanger_capleg','Hanger and cap leg (1:1.25)'],['platform','Platform, top view (1:1.25)'],['sections','Sections: pivot stack, plunger, TPU pad lip']];
+if "const DWG=" not in s:     # gallery code already present (also after the language toggle rewrote it)
+  rep("fetch('viewer_parts.json')", """const DWG=[['general_arrangement','General arrangement, side view (1:3.5)'],['bridge_template','Desk bridge drilling template (1:1)'],['side_plate','Side plate with hole table (1:1)'],['hanger_capleg','Hanger and cap leg (1:1.25)'],['platform','Platform, top view (1:1.25)'],['sections','Sections: pivot stack, plunger, TPU pad lip']];
 document.getElementById('dwgGal').innerHTML=DWG.map(d=>`<figure><img loading="lazy" src="${d[0]}.png" alt="${esc(d[1])}"><figcaption>${esc(d[1])}</figcaption></figure>`).join('');
 fetch('plates.json').then(r=>r.json()).then(pl=>{
   const cnt=a=>Object.entries(a.reduce((m,n)=>(m[n]=(m[n]||0)+1,m),{})).map(([n,c])=>c>1?`${c}× ${n}`:n).join(', ');
@@ -85,6 +86,12 @@ fetch('plates.json').then(r=>r.json()).then(pl=>{
 }).catch(()=>{});
 document.querySelectorAll('[data-gal]').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.gal);g.scrollBy({left:(+b.dataset.d)*g.clientWidth*.9,behavior:'smooth'})}));
 fetch('viewer_parts.json')""")
+rep("insert:'#c9a227',", "insert:'#c9a227',insert6:'#c9a227',")
+rep(" insert:['M3 heat-set insert',", " insert6:['M6 heat-set insert (×8)','CNC Kitchen M6×6.8 short: 4 in the hangers and 4 in the platform ribs, melted in from the inner face (Ø8.1 hole, 7.8 mm deep). The M6 bolts thread into them.'],\n insert:['M3 heat-set insert',")
+rep("    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');",
+    "    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');\n    D.BB.forEach((b,i)=>ycyl(4.35,sg*Y.kn0,sg*(Y.kn0+6.8),b[0],b[1],scene,'ins6H'+s+i,'insert6'));\n    D.PLH.forEach((c,i)=>ycyl(4.35,sg*D.RIBIN,sg*(D.RIBIN+6.8),c[0],c[1],frameC,'ins6P'+s+i,'insert6'));")
+rep(" [['platform',[0,0,-150]]],", " [['platform',[0,0,-150]],['ins6PR0',[0,-60,0],.35],['ins6PR1',[0,-60,0],.35],['ins6PL0',[0,60,0],.35],['ins6PL1',[0,60,0],.35]],")
+rep("['pivot_tube',[-130,0,0],.45],", "['ins6HR0',[0,-60,0],.3],['ins6HR1',[0,-60,0],.3],['ins6HL0',[0,60,0],.3],['ins6HL1',[0,60,0],.3],['pivot_tube',[-130,0,0],.45],")
 rep('<p>Bolts under a 40 mm tabletop behind a 70 mm front plank.', '<p>Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge.')
 open('viewer/index.html', 'w').write(s)
 print('ok')
