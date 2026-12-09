@@ -1,6 +1,7 @@
 """Arrange print-oriented STLs on Bambu Lab A1 plates (256 x 256), check printability, render."""
 import trimesh, numpy as np, json, glob, os
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+os.makedirs('out/plates', exist_ok=True)
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 BED=256.0; GAP=6.0; RHO=1.24
 S={os.path.basename(f)[:-4]:trimesh.load(f) for f in glob.glob('out/stl/*.stl')}
