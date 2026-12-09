@@ -137,14 +137,14 @@ sheets.append(('side_plate', fig))
 fig, fr = sheet('Hanger R and cap leg R (L mirrored)', '1:1.25', 4, N, 'Hanger 12 mm, M6 heat-set inserts on the inner face. Cap leg 10 mm; the stop lug (dashed) reaches 8 mm inward.')
 ax = scaled_view(fig, 70, 112, .8, (-176, -68), (-192, -50))
 draw(ax, section('asm/hanger_R.stl', [0, 64, 0], [0, 1, 0]), lw=.6)
-hf = [('A', P, 'Ø6.5 pivot axle'), ('B', K, 'Ø6.7 plunger pin guide'), ('C', (K[0]+fm.PL_INS[0][0], K[1]+fm.PL_INS[0][1]), 'M3 insert, outer face'),
+hf = [('A', P, f'Ø{fm.BOLT8} pivot axle (M8)'), ('B', K, 'Ø6.7 plunger pin guide'), ('C', (K[0]+fm.PL_INS[0][0], K[1]+fm.PL_INS[0][1]), 'M3 insert, outer face'),
       ('D', (K[0]+fm.PL_INS[1][0], K[1]+fm.PL_INS[1][1]), 'M3 insert, outer face'), ('E', fm.BRIDGE_BOLTS[0], f'Ø6.5 + Ø{fm.INS6_D} × {fm.INS6_L:.1f} M6 insert (inner)'), ('F', fm.BRIDGE_BOLTS[1], f'Ø6.5 + Ø{fm.INS6_D} × {fm.INS6_L:.1f} M6 insert (inner)')]
 for t, c, _ in hf: ax.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax, [c])
 dim(ax, (-170, -56), (fm.PLANK_BACK-.3, -56), 8, None, horiz=True); dim(ax, (-170, -56), (-170, -187.3), 8, None, horiz=False)
 table(fr, 14, 50, [['Hanger', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in hf], [10, 12, 12, 40], fs=5.3)
 ax2 = scaled_view(fig, 205, 112, .8, (-50, 34), (-182, 18))
 draw(ax2, section('asm/cap_leg_R.stl', [0, 63, 0], [0, 1, 0]), lw=.6); draw(ax2, section('asm/cap_leg_R.stl', [0, 54, 0], [0, 1, 0]), lw=.3, ls='--', color='#777')
-cf = [('A', H, 'Ø6.5 hinge axle'), ('B', L, 'Ø6.5 (optional hard lock)'), ('C', fm.SPR_C, 'M3 insert, outer face (spring)'), ('D', (fm.BR_X[0], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw'), ('E', (fm.BR_X[1], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw')]
+cf = [('A', H, f'Ø{fm.BOLT8} hinge axle (M8)'), ('B', L, 'Ø6.5 (optional hard lock)'), ('C', fm.SPR_C, 'M3 insert, outer face (spring)'), ('D', (fm.BR_X[0], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw'), ('E', (fm.BR_X[1], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw')]
 for t, c, _ in cf: ax2.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax2, [c])
 dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176), -8, None, horiz=False)
 table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
@@ -176,8 +176,8 @@ for sgn in (1, -1):
     rect(ax, sgn*Y.Y_OUT, sgn*Y.Y_KN0, -5.75, 5.75, '#f3d9a6')
     rect(ax, sgn*(Y.Y_IN-1), sgn*Y.Y_POCKET, -5.75, 5.75, '#f3d9a6')
 rect(ax, -(Y.Y_IN-1), Y.Y_IN-1, -13, 13, '#e8e8e8')
-ax.add_patch(plt.Rectangle((-80, -3), 160, 6, fc='#9aa1ad', ec=INK, lw=.4))
-for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('race spacer', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M6 axle', -70, 6)]:
+ax.add_patch(plt.Rectangle((-82, -4), 164, 8, fc='#9aa1ad', ec=INK, lw=.4))
+for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('race spacer', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M8 axle', -70, 7)]:
     ax.text(x, y, t, fontsize=5.8, ha='center')
 ax.text(0, -58, 'Pivot / cap hinge stack (section along the axle)', fontsize=6.5, ha='center', weight='bold')
 for a, b, tx in [((-Y.Y_KN0-Y.KN_T, 40), (Y.Y_KN0+Y.KN_T, 40), '140')]: dim(ax, a, b, 4, tx, horiz=True)

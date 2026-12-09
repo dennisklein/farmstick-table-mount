@@ -17,7 +17,7 @@ records why things are the way they are (read it before changing the mechanism).
   Folded state must be held. Cap has end stops and a spring that holds it clipped.
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
   (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU 95A for the grip pad and bushings.
-- Hardware: **only M3 (they own an assortment with heat-set inserts) and M6**. M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), except the x-brace flanges, which keep captive nuts (wall too thin).
+- Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 8.8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), except the x-brace flanges, which keep captive nuts (wall too thin).
   Joints use 608ZZ bearings (they have a stock). Springs are the only other purchase.
 - They like: triangle/truss look, chamfers, parts that look designed, easy assembly
   (the moving unit is built on the bench and lifted onto a desk bridge).
@@ -80,7 +80,7 @@ spline solids; measure volume on the exported mesh.
 - New parts: add to `build_all()` (if they move or collide), `export.py` spec (with print
   rotation and quantity), the viewer (`update_viewer.py` + `INFO/PARTS/HW` in `index.html`),
   the README and the drawings if relevant.
-- Keep hardware to M3 + M6. Keep everything printable on the A1 without supports.
+- Keep hardware to M3 + M6 (plus the two M8 axles). Keep everything printable on the A1 without supports.
 - The folded plunger hole Q sits 55 mm in front of the pivot on the arm: keep other holes (x-brace!) clear of it; `holecheck.py` enforces this.
 - Generated folders `asm/`, `out/` are not committed; `release/` is.
 

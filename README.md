@@ -2,7 +2,7 @@
 
 A 3D-printable under-desk mount for the Thrustmaster SimTask FarmStick that clips over the table edge
 in use and folds 140° back under the desk. 608ZZ bearings at the joints, topology-optimised truss
-side plates, M3 + M6 hardware only. One mount per stick; print everything twice for two.
+side plates, M3 + M6 hardware, plus M8 axles at the two bearing joints. One mount per stick; print everything twice for two.
 
 - **Interactive 3D page** (hover parts, fold demo, assembly animation, analysis, plates, drawings):
   https://dennisklein.github.io/farmstick-table-mount/ (English; German: `?lang=de`)
@@ -22,9 +22,9 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | Item | Qty | Where | Buy (amazon.de) |
 |---|---|---|---|
 | 608ZZ bearing | 4 | side plates | [IBB 608ZZ ×20](https://www.amazon.de/dp/B0CFFBVNVM) |
-| M6 rod 160 mm or M6×160 | 1 | pivot | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
-| M6×150 | 1 | cap hinge | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
-| M6 nyloc + washers | 2 + 4 | pivot, hinge | [Nyloc ×5](https://www.amazon.de/dp/B08DMWXTX1) · [Washers ×100](https://www.amazon.de/dp/B08TMTJ3C7) |
+| M8 threaded rod 8.8, 165 mm | 1 | pivot axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
+| M8 threaded rod 8.8, 160 mm | 1 | cap hinge axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
+| M8 nyloc + washers | 2 + 4 | pivot, hinge | [M8 nyloc ×100](https://www.amazon.de/dp/B07FY7YVDN) · [M8 washers ×100](https://www.amazon.de/dp/B00BMNED5M) |
 | M6×25 + nut | 4 | x-brace (nuts captive in the flanges) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×20 | 4 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×25 | 4 | bridge cheeks to hangers (into M6 inserts in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
@@ -40,7 +40,7 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 Use 8.8 steel bolts (not A2 stainless).
 
 Shopping notes (links are plain amazon.de product pages, checked by search only, so confirm size, stock and price on the page):
-- One 1 m M6 rod (8.8) gives the pivot rod (160 mm), the cap-hinge bolt (150 mm) and both plunger pins (50 mm each). Cut it with a hacksaw and deburr the ends.
+- One 1 m M8 rod (8.8) gives the pivot axle (165 mm) and the cap-hinge axle (160 mm) for two mounts. The M8 rod fits the 608 bore directly. One 1 m M6 rod gives the plunger pins (50 mm each). Cut with a hacksaw and deburr the ends.
 - M6×25: pick that length in the 8.8 assortment. Nuts and washers are in the box.
 - Springs: choose the listed variant (wire × OD × length in mm) and compare with the sizes above. Test-fit one before you buy more.
 - Heat-set inserts are not on Amazon. Buy them from CNC Kitchen.
@@ -50,9 +50,9 @@ Shopping notes (links are plain amazon.de product pages, checked by search only,
 1. Side plates: M3 insert at the spring spot, press in the 608s, press the TPU bushing into the in-use plunger hole.
 2. Platform ribs: press an M6×6.8 insert into each of the 4 holes from the rib's inner face. X-brace and platform between the plates (X-brace M6×25 + captive nuts, platform M6×20 into the inserts).
 3. Cap: inserts in the bridge ends and cap legs, legs to bridge (M3×12), TPU pad flange in under the lip (+ glue).
-4. Cap hinge: M6×150 through cap leg, race spacer, bearing, inner spacer, tube, and the same out the other side.
+4. Cap hinge: 160 mm M8 rod through cap leg, race spacer, bearing, inner spacer, tube, and the same out the other side; nyloc + washer on each end.
 5. Spools (M3) and springs.
-6. Hangers: M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face), pivot stack on the M6 rod, plungers (M6×50 + knob, spring, two jammed nuts; housing M3×8).
+6. Hangers: M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face), pivot stack on the 165 mm M8 rod, plungers (M6×50 + knob, spring, two jammed nuts; housing M3×8).
    Set the collar so the pin sticks out about 7 mm from the hanger's inner face. Drill the folded plunger hole to 6.0 mm.
 7. Desk bridge: against the plank, centred on the stick; drill with sheet 2 (1:1), wood inserts, 6× M6.
 8. Lift the unit between the bridge cheeks, close the cap over the edge, bolt each hanger through its cheek (2× M6×25 into the M6 inserts).

@@ -6,7 +6,7 @@ World frame (assembly, deployed):
   X = forward (toward you), Y = sideways, Z = up.
   Origin = top front edge of the tabletop, centred on the mount.
 
-Parts per mount: see README.txt. Hardware is M3 (heat-set inserts) and M6 only.
+Parts per mount: see README.md. Hardware is M3 and M6 (heat-set inserts), plus M8 axles at the pivot and the cap hinge.
 """
 import math, os, json
 import cadquery as cq
@@ -24,12 +24,12 @@ PLANK_BOTTOM = UNDER - PLANK_H
 # ---------------- bearings / fits ----------------
 BRG_OD, BRG_W = 22.0, 7.0
 BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
-BOLT6 = 6.5           # M6 clearance (all big joints)
+BOLT6 = 6.5           # M6 clearance
+BOLT8 = 8.5           # M8 clearance: pivot and cap hinge axles (8.8 threaded rod, fits the 608 bore)
 NUT6_AF, NUT6_T = 10.2, 5.2
 INS3_D, INS3_L, INS3_W = 4.0, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2, length, min. wall
 INS3_DEPTH = INS3_L + 1.0                # hole depth: insert length + 1 mm
 INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
-STUB_D = 7.9          # printed sleeve stub that fills the 608 bore around the M6
 PIN6 = 6.4            # M6 clearance (lock pin)
 
 # ---------------- frame layout ----------------
@@ -255,7 +255,7 @@ def hanger(side=+1):
     prof = json.load(open(HANGER_FILE))
     holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]
     s = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
-    s = s.cut(ycyl(P[0], P[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(P[0], P[1], BOLT8/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(K[0], K[1], 6.7/2, y0 - 1, y1 + 1))          # plunger pin guide
     for dx, dz in PL_INS:
         s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_DEPTH, y1 + 1))
@@ -321,19 +321,21 @@ PL_HOLES = [(-2.0, -276.0), (33.0, -254.0)]
 def tube():
     """Spacer tube between the side plates (pivot and cap hinge). Prints standing."""
     s = ycyl(0, 0, 13, -Y_IN + 1, Y_IN - 1)
-    return s.cut(ycyl(0, 0, BOLT6/2 - 0.05, -60, 60))
+    return s.cut(ycyl(0, 0, BOLT8/2 - 0.05, -60, 60))
 
 
 def inner_spacer():
-    """Bridges tube end -> inner race through the plate's 16 mm hole; stub fills the 608 bore."""
+    """Bridges tube end -> inner race through the plate's 16 mm hole. The M8 axle fills
+    the 608 bore itself, so no sleeve is needed."""
     L_ = Y_POCKET - (Y_IN - 1)
-    s = zcyl(0, 0, 5.75, 0, L_).union(zcyl(0, 0, STUB_D/2, L_ - 0.01, L_ + 3.4))
-    return s.cut(zcyl(0, 0, BOLT6/2 - 0.05, -1, L_ + 5))
+    s = zcyl(0, 0, 5.75, 0, L_)
+    return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, L_ + 1))
 
 
 def race_spacer():
-    s = zcyl(0, 0, 5.75, 0, RING_T).union(zcyl(0, 0, STUB_D/2, RING_T - 0.01, RING_T + 3.4))
-    return s.cut(zcyl(0, 0, BOLT6/2 - 0.05, -1, 6))
+    """1 mm ring between the inner race and the hanger / cap leg (clears the bearing shield)."""
+    s = zcyl(0, 0, 5.75, 0, RING_T)
+    return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, RING_T + 1))
 
 
 CAP_TOP = 12.0
@@ -353,7 +355,7 @@ def cap_leg_profile():
 def cap_leg(side=+1):
     y0, y1 = Y_KN0, Y_KN0 + CAPLEG_T
     s = profile_solid(cap_leg_profile(), y0, y1, 1.0)
-    s = s.cut(ycyl(H[0], H[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(H[0], H[1], BOLT8/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_DEPTH, y1 + 1))   # spring spool insert
     for x in BR_X:

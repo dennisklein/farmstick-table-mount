@@ -42,7 +42,8 @@ rows.append(('Plunger pin M6 (steel 8.8)', plu, plu6, f'shear {tau:.0f} MPa, ben
 # plunger pin bearing in PLA plate (12 mm) and hanger (12 mm)
 bp=plu6/(6*12); rows.append(('Plunger hole bearing in PLA', plu/(6*12), bp, 'per 12 mm plate', f'{40/bp:.1f}x vs ~40 MPa'))
 # pivot M6 bolt bending between bearing and hanger (gap 1 mm, lever ~4.5 mm)
-sbp=piv6*4.5/Wb; rows.append(('Pivot M6 bolt bending', piv*4.5/Wb, sbp, 'MPa, lever 4.5 mm', f'{640/sbp:.1f}x vs 8.8'))
+Wb8=math.pi*6.47**3/32   # M8 axle, minor dia 6.47
+sbp=piv6*4.5/Wb8; rows.append(('Pivot M8 axle bending', piv*4.5/Wb8, sbp, 'MPa, lever 4.5 mm', f'{640/sbp:.1f}x vs 8.8'))
 # platform bolts (2 per side, single shear in PLA rib 8 mm thick bearing)
 bf6=max(np.linalg.norm(f) for f in bolt_forces(*plate_loads(lc('LC6 misuse 300 N on front edge'),+1)))
 bf5=max(max(np.linalg.norm(f) for f in bolt_forces(*plate_loads(lc(n),s))) for n in CASES if not n.startswith('LC6') for s in (1,-1))

@@ -83,3 +83,10 @@ Why the mount looks the way it does, in the order the decisions were made.
 - The finer cap sweep cuts the hanger 1.7 mm deeper near the lower M3 plunger-housing insert. `smooth.py`
   keeps a 1.8 mm wall around it (1.6 min.), which takes the clearance to the swept cap from 3 to 1.5 mm
   at that spot (`check.py`: no collision).
+
+## M8 axles (v6)
+- The pivot and the cap hinge run on M8 8.8 threaded rod instead of M6. M8 fits the 608 bore
+  (8 mm) directly, so the printed stub sleeves are gone and there is no radial play at the bearing.
+- Pivot axle bending at misuse: 3.6× margin (M6: 1.5×). Holes in hangers and cap legs 8.5 mm,
+  tube and spacer bores 8.4 mm. Axles 165 mm (pivot) and 160 mm (hinge), nyloc + washer each end.
+- All other joints stay M6 / M3.
