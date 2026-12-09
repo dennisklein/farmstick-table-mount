@@ -26,7 +26,8 @@ BRG_OD, BRG_W = 22.0, 7.0
 BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
 BOLT6 = 6.5           # M6 clearance (all big joints)
 NUT6_AF, NUT6_T = 10.2, 5.2
-INS3_D, INS3_L = 4.0, 6.0   # M3 heat-set insert hole
+INS3_D, INS3_L, INS3_W = 4.0, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2, length, min. wall
+INS3_DEPTH = INS3_L + 1.0                # hole depth: insert length + 1 mm
 INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
 STUB_D = 7.9          # printed sleeve stub that fills the 608 bore around the M6
 PIN6 = 6.4            # M6 clearance (lock pin)
@@ -244,7 +245,7 @@ def hanger(side=+1):
     s = s.cut(ycyl(P[0], P[1], BOLT6/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(K[0], K[1], 6.7/2, y0 - 1, y1 + 1))          # plunger pin guide
     for dx, dz in PL_INS:
-        s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_L, y1 + 1))
+        s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_DEPTH, y1 + 1))
     for bx, bz in BRIDGE_BOLTS:                                 # M6 from the bridge cheek into a heat-set insert on the inner face
         s = s.cut(ycyl(bx, bz, BOLT6/2, y0 - 1, y1 + 1))
         s = s.cut(ycyl(bx, bz, INS6_D/2, y0 - 1, y0 + INS6_L + 1))   # printed inner face up: round hole, depth L + 1
@@ -282,7 +283,7 @@ def side_plate(side=+1, optimised=True):
         body = body.cut(ycyl(c[0], c[1], (BRG_OD + BRG_FIT)/2, Y_POCKET, y1 + 1))
         body = body.cut(ycyl(c[0], c[1], 8.0, y0 - 1, y1 + 1))
     body = body.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
-    body = body.cut(ycyl(SPR_S[0], SPR_S[1], INS3_D/2, y1 - INS3_L, y1 + 1))   # spring spool insert
+    body = body.cut(ycyl(SPR_S[0], SPR_S[1], INS3_D/2, y1 - INS3_DEPTH, y1 + 1))   # spring spool insert
     # folded hole: plain pin hole. Deployed hole: seat for a TPU bushing, so the pin is
     # held without rattle and the frame can give a little against the spring-loaded cap.
     body = body.cut(ycyl(Q[0], Q[1], PIN_HOLE/2, y0 - 1, y1 + 1))
@@ -341,7 +342,7 @@ def cap_leg(side=+1):
     s = profile_solid(cap_leg_profile(), y0, y1, 1.0)
     s = s.cut(ycyl(H[0], H[1], BOLT6/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
-    s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_L, y1 + 1))   # spring spool insert
+    s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_DEPTH, y1 + 1))   # spring spool insert
     for x in BR_X:
         s = s.cut(ycyl(x, 6, 3.4/2, y0 - 1, y1 + 1))
         s = s.cut(ycyl(x, 6, 3.1, y1 - 3, y1 + 1))          # M3 head counterbore
@@ -359,8 +360,8 @@ def cap_bridge():
     w = Y_KN0 - 0.3
     s = prism([(-39, 0), (UP_X[1] - 3, 0), (UP_X[1], 3), (UP_X[1], CAP_TOP - 3), (UP_X[1] - 3, CAP_TOP), (-42, CAP_TOP), (-45, CAP_TOP - 3), (-45, 6)], -w, w)   # 45 deg chamfers print cleanly face-down
     for x in BR_X:
-        s = s.cut(tear_y(x, 6, INS3_D/2, w - INS3_L, w + 1, up=-1))
-        s = s.cut(tear_y(x, 6, INS3_D/2, -w - 1, -w + INS3_L, up=-1))
+        s = s.cut(tear_y(x, 6, INS3_D/2, w - INS3_DEPTH, w + 1, up=-1))
+        s = s.cut(tear_y(x, 6, INS3_D/2, -w - 1, -w + INS3_DEPTH, up=-1))
     s = cap_bridge_pocket(s)
     return s
 
