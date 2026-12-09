@@ -70,8 +70,8 @@ spline solids; measure volume on the exported mesh.
 2. `make export`: every part `wt=True fits=True`.
 3. `make plates`: no new red (overhang) areas beyond chamfer steps, the pad lip, nut-trap bridges.
 4. If the side plate or hanger outline changed: `cd fea && python3 final_fe.py && python3 hand_calcs.py`
-   and compare with `fea/verify.json` (truss plate: 1.2 mm grip deflection at 60 N hand,
-   14.7 MPa at the 300 N misuse case). If the x-brace or the plate changed: `make brace` and compare
+   and compare with `fea/verify.json` (truss plate: 1.1 mm grip deflection at 60 N hand,
+   14.2 MPa at the 300 N misuse case). If the x-brace or the plate changed: `make brace` and compare
    `fea/brace_verify.json` (side load LC4, bearing tilt free: 5.6 mm grip sway; v5 brace 6.7, no brace 14.0).
 5. `make viewer`, then test the page headlessly (CDN is blocked in some sandboxes: copy
    `three.min.js` and `OrbitControls.js` from `npm i three@0.128.0` next to a test copy).

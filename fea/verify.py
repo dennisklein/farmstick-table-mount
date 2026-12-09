@@ -45,7 +45,12 @@ def analyse(label,solid):
         vm=stresses(g,E,U); vm=vm[mask]; gd=grip_disp(U)
         out.append(dict(case=name,grip_mm=float(np.hypot(*gd)),vm_max=float(np.percentile(vm,99.8)),plunger_N=float(np.linalg.norm(reac[1])),pivot_N=float(np.linalg.norm(reac[0]))))
         if name.startswith('LC5'): np.save(f'vm_{label}.npy',np.where(mask,stresses(g,E,U),np.nan))
-    return dict(label=label,vol_cm3=solid.val().Volume()/1000,area_cm2=area/100,res=out)
+    return dict(label=label,vol_cm3=mesh_volume(solid)/1000,area_cm2=area/100,res=out)
+def mesh_volume(solid):
+    """OCC Volume() is unreliable on the spline-lofted solids: measure the exported mesh."""
+    import cadquery as cq, trimesh, tempfile, os
+    fn=os.path.join(tempfile.mkdtemp(),'v.stl'); cq.exporters.export(solid,fn,tolerance=0.05,angularTolerance=0.1)
+    return trimesh.load(fn).volume
 if __name__=='__main__':
     R=[analyse('v2',fm.side_plate(+1,optimised=False)),analyse('opt',fm.side_plate(+1,optimised=True))]
     json.dump(R,open('verify.json','w'),indent=1)
