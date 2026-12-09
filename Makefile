@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: check export plates drawings viewer release fea clean
+.PHONY: check export plates drawings viewer release fea brace brace-topo clean
 
 check:
 	$(PY) holecheck.py
@@ -27,6 +27,13 @@ release: check export plates drawings viewer
 
 fea:
 	cd fea && $(PY) topopt.py && $(PY) extract.py && $(PY) hanger_opt.py && $(PY) postprocess.py && $(PY) smooth.py && $(PY) final_fe.py && $(PY) hand_calcs.py
+
+brace:
+	cd fea && $(PY) brace_outline.py && $(PY) brace_verify.py
+
+brace-topo:
+	cd fea && $(PY) brace_topo3d.py 17 bolts
+	$(MAKE) brace
 
 clean:
 	rm -rf asm out __pycache__ fea/__pycache__

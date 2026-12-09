@@ -25,10 +25,10 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | M8 threaded rod 8.8, 165 mm | 1 | pivot axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
 | M8 threaded rod 8.8, 160 mm | 1 | cap hinge axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
 | M8 nyloc + washers | 2 + 4 | pivot, hinge | [M8 nyloc ×100](https://www.amazon.de/dp/B07FY7YVDN) · [M8 washers ×100](https://www.amazon.de/dp/B00BMNED5M) |
-| M6×25 + nut | 4 | x-brace (nuts captive in the flanges) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×12 socket head (ISO 4762) | 4 | side plates to x-brace (into M6 inserts in the brace flanges; heads sit flush in the plate counterbores) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×20 | 4 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×25 | 4 | bridge cheeks to hangers (into M6 inserts in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
-| **M6 short heat-set insert, CNC Kitchen "M6 Short Threaded Inserts, M6×6.8" (art. no. TC-M6x6.8)** | 8 | hangers 4, platform ribs 4. One pack of 20 covers two mounts | [3DJake](https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts) |
+| **M6 short heat-set insert, CNC Kitchen "M6 Short Threaded Inserts, M6×6.8" (art. no. TC-M6x6.8)** | 12 | hangers 4, platform ribs 4, x-brace 4. Two packs of 20 cover two mounts | [3DJake](https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts) |
 | M6×50 full thread + 2 nuts | 2 | plunger pins | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
 | M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) · [M6 wood inserts](https://www.amazon.de/dp/B0C5X7BM2W) |
 | M6 countersunk | 2 | joystick (length after measuring) | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) |
@@ -41,14 +41,14 @@ Use 8.8 steel bolts (not A2 stainless).
 
 Shopping notes (links are plain amazon.de product pages, checked by search only, so confirm size, stock and price on the page):
 - One 1 m M8 rod (8.8) gives the pivot axle (165 mm) and the cap-hinge axle (160 mm) for two mounts. The M8 rod fits the 608 bore directly. One 1 m M6 rod gives the plunger pins (50 mm each). Cut with a hacksaw and deburr the ends.
-- M6×25: pick that length in the 8.8 assortment. Nuts and washers are in the box.
+- M6×12, M6×20 and M6×25: pick those lengths in the 8.8 assortment. Nuts and washers are in the box.
 - Springs: choose the listed variant (wire × OD × length in mm) and compare with the sizes above. Test-fit one before you buy more.
 - Heat-set inserts are not on Amazon. Buy them from CNC Kitchen.
 - Filament: [Extrudr PLA NX2 matte](https://www.amazon.de/dp/B0741C6L41) (about 1.3 kg per mount) and [eSUN TPU 95A](https://www.amazon.de/dp/B07PM2PS12).
 
 ## Assembly
 1. Side plates: M3 insert at the spring spot, press in the 608s, press the TPU bushing into the in-use plunger hole.
-2. Platform ribs: press an M6×6.8 insert into each of the 4 holes from the rib's inner face. X-brace and platform between the plates (X-brace M6×25 + captive nuts, platform M6×20 into the inserts).
+2. Platform ribs: press an M6×6.8 insert into each of the 4 holes from the rib's inner face. X-brace flanges: press an M6×6.8 insert flush into each of the 4 holes from the face that touches the plate. X-brace and platform between the plates (x-brace M6×12 from the outside, heads in the counterbores; platform M6×20 into the inserts).
 3. Cap: inserts in the bridge ends and cap legs, legs to bridge (M3×12), TPU pad flange in under the lip (+ glue).
 4. Cap hinge: 160 mm M8 rod through cap leg, race spacer, bearing, inner spacer, tube, and the same out the other side; nyloc + washer on each end.
 5. Spools (M3) and springs.

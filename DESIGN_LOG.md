@@ -90,3 +90,23 @@ Why the mount looks the way it does, in the order the decisions were made.
 - Pivot axle bending at misuse: 3.6× margin (M6: 1.5×). Holes in hangers and cap legs 8.5 mm,
   tube and spacer bores 8.4 mm. Axles 165 mm (pivot) and 160 mm (hinge), nyloc + washer each end.
 - All other joints stay M6 / M3.
+
+## X-brace from a 3D optimisation (v6)
+- 3D voxel model of the frame (`fea/frame3d.py`: plates, platform, brace; 3 mm voxels; bolts as bonded
+  discs; the 608s as pins, tilt free or held). The brace only matters for the side load (LC4): the plates
+  hang on the bearings like two pendulums, and the brace makes them one frame with the platform.
+  Grip sway at 40 N side load, tilt free: no brace 14.0 mm, v5 brace 6.7 mm. All other cases: no change.
+- 3D topology optimisation for LC4 (`fea/brace_topo3d.py`). Fully bonded to the plates (concept, 6 mm
+  voxels): material goes to a horizontal shear web at the top, between pivot and hinge. With the real
+  joints (2 bolts per plate, 3 mm voxels, 17 cm³): a clean X from bolt to bolt, deeper at the flanges.
+- CAD (`fea/brace_outline.py` -> `xbrace_profile.json` -> `xbrace()`): web (top view) and flange (side
+  view) outlines from the density field, faired like the plate, lofted with chamfers. The top face is
+  one plane, tilted 4.6° with the arm's top edge (the highest plane that stays 1.2 mm inside the plate
+  outline and leaves the insert wall above XB0): the brace prints on it, and only the insert holes
+  overhang. The flange arches over the folded plunger hole Q (pin tip).
+- M6×6.8 inserts in the flanges (wall 3.4 / 3.7 mm), pressed in from the plate side, so the bolt pulls
+  them onto the plate. M6×12 socket heads from outside.
+- Bug found: the XB0 bolt head stood 6 mm proud of the plate's outer face, and the hanger passes over it
+  at fold 124-140° (1 mm gap). The heads now sit flush in Ø11 × 6.5 counterbores (`XB_CB`).
+- Result (bearing tilt free / held): grip sway 5.6 / 4.8 mm (v5 6.7 / 5.2), peak brace stress 4.3 MPa
+  (v5 7.0), 16.0 cm³ (v5 16.8). `make brace` re-checks (`fea/brace_verify.json`).

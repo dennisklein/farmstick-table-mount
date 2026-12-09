@@ -304,6 +304,8 @@ def side_plate(side=+1, optimised=True):
     body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y0 - 1, y1 + 1))
     for c in XB_HOLES + PL_HOLES:
         body = body.cut(ycyl(c[0], c[1], BOLT6/2, y0 - 1, y1 + 1))
+    for c in XB_HOLES:      # flush socket heads: the hanger passes over XB0 when folded (124..140 deg)
+        body = body.cut(ycyl(c[0], c[1], XB_CB[0]/2, y1 - XB_CB[1], y1 + 1))
     if side < 0:
         body = mirror_y(body)
     return body
@@ -313,8 +315,9 @@ def _area(pts):
     return 0.5*sum(pts[i][0]*pts[i-1][1] - pts[i-1][0]*pts[i][1] for i in range(len(pts)))
 
 
-XB_X = (-63.0, -12.0)
 XB_HOLES = [(-55.0, -133.0), (-21.0, -136.0)]     # clear of the folded plunger hole Q (-40, -135)
+XB_CB = (11.0, 6.5)                               # counterbore (D, depth) in the plate's outer face for M6 socket heads
+XB_FL_T, XB_WEB_T = 8.0, 6.0                      # x-brace flange and web thickness
 PL_HOLES = [(-2.0, -276.0), (33.0, -254.0)]
 
 
@@ -408,38 +411,51 @@ def tpu_pad(installed=False):
     return s
 
 
+XBRACE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "xbrace_profile.json")
+
+
+def xbrace_frame():
+    """Top plane of the x-brace: world (x, z) = origin + rotation of local (x', z') by the tilt."""
+    d = json.load(open(XBRACE_FILE))
+    return d, d["origin"], d["tilt"]
+
+
+def xbrace_local(x, z):
+    """World (x, z) -> brace-local (x', z'): x' along the top plane, z' = 0 on it."""
+    d, (ox, oz), tilt = xbrace_frame()
+    t = math.radians(tilt)
+    dx, dz = x - ox, z - oz
+    return dx*math.cos(t) + dz*math.sin(t), -dx*math.sin(t) + dz*math.cos(t)
+
+
 def xbrace():
-    """Ties the two side plates under the arm. The flanges follow the plate outline
-    (1.2 mm inside it) with a flat top edge; a strip with triangle windows joins them
-    at the top. Printed upside down: strip and flat flange edges on the bed, curved
-    edges up, so nothing overhangs."""
-    import shapely.geometry as _sg
-    prof = json.load(open(PROFILE_FILE))
-    plate = _sg.Polygon(prof["exterior"], prof["holes"])
-    z_top = -129.2
-    R = plate.intersection(_sg.box(XB_X[0], -152, XB_X[1], -118)).buffer(-1.2, join_style=1)
-    R = (R if R.geom_type == "Polygon" else max(R.geoms, key=lambda g: g.area)).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
-    R = _sg.Polygon(R.exterior).intersection(_sg.box(XB_X[0], -200, XB_X[1], z_top))
-    R = R if R.geom_type == "Polygon" else max(R.geoms, key=lambda g: g.area)
+    """Ties the two side plates under the arm. Shape from the 3D topology optimisation for the
+    side load (fea/brace_topo3d.py, brace_outline.py): a horizontal shear web (X-truss, top view)
+    and two flanges on the plates' inner faces, 1.2 mm inside the plate outline. M6 heat-set
+    inserts at XB_HOLES, pressed in from the plate side. The top face is one plane, tilted with
+    the arm's top edge: the brace prints on it, flanges up, so nothing overhangs."""
+    import shapely.geometry as _sg, shapely.affinity as _sa
+    d, (ox, oz), tilt = xbrace_frame()
     yi = Y_IN - 0.2
-    out = None
-    for sg_ in (+1, -1):
-        fl = profile_solid(R, yi - 8, yi, 0.8)
-        fl = fl if sg_ > 0 else mirror_y(fl)
-        out = fl if out is None else out.union(fl)
-    sx0, sx1 = -47.0, -29.0
-    strip = box(sx0, sx1, -yi + 4, yi - 4, z_top - 5, z_top)
-    w = 2*(yi - 4)
-    for k in (-1, 1):                                               # two triangle windows -> an "N" truss
-        tri = [(sx0 + 4, k*4), (sx1 - 4, k*4), (sx0 + 4 if k > 0 else sx1 - 4, k*(w/2 - 5))]
-        strip = strip.cut(cq.Workplane("XY").polyline(tri).close().extrude(7).translate((0, 0, z_top - 6)))
-    out = out.union(strip)
+    fl = _sg.Polygon(d["flange"]["exterior"], d["flange"]["holes"])
+    web = _sg.Polygon(d["web"]["exterior"], d["web"]["holes"])
+    out = profile_solid(fl, yi - XB_FL_T, yi, 0.8)
+    out = out.union(mirror_y(out))
+    # web: built as an X-Z profile extruded over [-t, 0.1], then turned so the extrusion is +Z.
+    # One cut 0.1 below the tops makes the whole top face one exact plane (the spline tops only
+    # nearly coincide, which leaves cracks in the mesh); the 0.8 chamfers stay 0.7 mm.
+    w = profile_solid(_sa.scale(web, 1, -1, origin=(0, 0)), -XB_WEB_T, 0.1, 0.8)
+    w = w.rotate((0, 0, 0), (1, 0, 0), 90)
+    out = out.union(w).intersect(box(-300, 300, -100, 100, -100, -0.1)).translate((0, 0, 0.1))
     for hx, hz in XB_HOLES:
-        out = out.cut(tear_y(hx, hz, BOLT6/2, -yi - 1, yi + 1, up=-1))   # printed flipped: print-up = -Z
-        for sg_ in (+1, -1):
-            yn0 = yi - 8 - 0.01 if sg_ > 0 else -yi + 8 - NUT6_T + 0.01
-            out = out.cut(hexy(hx, hz, NUT6_AF, yn0, yn0 + NUT6_T))
-    return out
+        lx, lz = xbrace_local(hx, hz)
+        out = out.cut(ycyl(lx, lz, INS6_D/2, -yi - 1, -yi + XB_FL_T + 1))     # insert holes through the flanges
+        out = out.cut(ycyl(lx, lz, INS6_D/2, yi - XB_FL_T - 1, yi + 1))
+    qx, qz = xbrace_local(*Q)       # relief for the folded plunger pin tip
+    for s_ in (1, -1):
+        y0 = yi - XB_FL_T - 1 if s_ > 0 else -yi - 1
+        out = out.cut(tear_y(qx, qz, 4.5, y0, y0 + XB_FL_T + 2, up=-1))     # printed top-down: print-up = local -Z
+    return out.rotate((0, 0, 0), (0, 1, 0), -tilt).translate((ox, 0, oz))
 
 
 def platform():

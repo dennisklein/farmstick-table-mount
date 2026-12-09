@@ -1,4 +1,5 @@
-"""Check every side-plate and hanger hole: no overlaps, enough wall to the outline."""
+"""Check every side-plate and hanger hole: no overlaps, enough wall to the outline; and the wall
+around every M6 insert (hangers, platform ribs, x-brace flanges)."""
 import sys, json, math; sys.path.insert(0, '.'); import foldmount as fm, shapely.geometry as sg
 def run():
     ok = True
@@ -6,7 +7,7 @@ def run():
     win = [sg.Polygon(h) for h in pd['holes'] if sg.Polygon(h).area > 120]
     holes = [('P bearing', fm.P, (fm.BRG_OD+fm.BRG_FIT)/2), ('H bearing', fm.H, (fm.BRG_OD+fm.BRG_FIT)/2), ('K bushing', fm.K, fm.BUSH_OD/2),
              ('Q folded pin', fm.Q, fm.PIN_HOLE/2+1.5), ('L lock', fm.L, fm.BOLT6/2), ('S insert', fm.SPR_S, fm.INS3_D/2)] + \
-            [(f'XB{i}', c, fm.BOLT6/2) for i, c in enumerate(fm.XB_HOLES)] + [(f'PL{i}', c, fm.BOLT6/2) for i, c in enumerate(fm.PL_HOLES)]
+            [(f'XB{i} cbore', c, fm.XB_CB[0]/2) for i, c in enumerate(fm.XB_HOLES)] + [(f'PL{i}', c, fm.BOLT6/2) for i, c in enumerate(fm.PL_HOLES)]
     print('side plate holes: min gap to other holes / outline / windows (mm)')
     for i, (n, c, r) in enumerate(holes):
         p = sg.Point(c)
@@ -22,6 +23,9 @@ def run():
     zb = fm.PLAT_TOP - 6
     rib = sg.Polygon([(-10.0, zb), (230.0, zb), (230.0, zb - 10), (55, -284), (-10.0, -284)])
     ins = [(f'hanger bolt {i}', hanger, c) for i, c in enumerate(fm.BRIDGE_BOLTS)] + [(f'platform rib {i}', rib, c) for i, c in enumerate(fm.PL_HOLES)]
+    xb, _, _ = fm.xbrace_frame()                                        # x-brace flange, brace-local frame
+    flange = sg.Polygon(xb['flange']['exterior'], xb['flange']['holes'])
+    ins += [(f'x-brace flange {i}', flange, fm.xbrace_local(*c)) for i, c in enumerate(fm.XB_HOLES)]
     print(f'M6 insert holes: wall around D2 {fm.INS6_D} mm, minimum {fm.INS6_W} mm')
     for n, poly, c in ins:
         p = sg.Point(c)

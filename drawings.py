@@ -127,7 +127,7 @@ ax = view(fig, 14, 26, 186, 172, (P[0]-50, P[0]+136), (P[1]-151, P[1]+21))
 draw(ax, section('asm/side_plate_R.stl', [0, 47, 0], [0, 1, 0]), lw=.6)
 draw(ax, section('asm/side_plate_R.stl', [0, 54, 0], [0, 1, 0]), lw=.3, ls='--', color='#777')
 feat = [('A', P, 'Ø22.15 × 7 (608) / Ø16 thru'), ('B', H, 'Ø22.15 × 7 (608) / Ø16 thru'), ('C', K, f'Ø{fm.BUSH_OD+.1:.1f} thru, TPU bushing'), ('D', Q, f'Ø{fm.PIN_HOLE} thru, drill 6.0, 1.5×45° entry'),
-        ('E', L, 'Ø6.5 thru (optional hard lock)'), ('F', fm.XB_HOLES[0], 'Ø6.5 x-brace'), ('G', fm.XB_HOLES[1], 'Ø6.5 x-brace'), ('J', fm.PL_HOLES[0], 'Ø6.5 platform'),
+        ('E', L, 'Ø6.5 thru (optional hard lock)'), ('F', fm.XB_HOLES[0], f'Ø6.5 + Ø{fm.XB_CB[0]:g} × {fm.XB_CB[1]:g} cbore (outer), x-brace'), ('G', fm.XB_HOLES[1], f'Ø6.5 + Ø{fm.XB_CB[0]:g} × {fm.XB_CB[1]:g} cbore (outer), x-brace'), ('J', fm.PL_HOLES[0], 'Ø6.5 platform'),
         ('M', fm.PL_HOLES[1], 'Ø6.5 platform'), ('S', fm.SPR_S, f'Ø{fm.INS3_D} × {fm.INS3_DEPTH:.1f} M3 insert (outer face)')]
 for t, c, _ in feat:
     ax.text(c[0]+4, c[1]+4, t, fontsize=7, color=BLUE, weight='bold'); holes_marks(ax, [c])
