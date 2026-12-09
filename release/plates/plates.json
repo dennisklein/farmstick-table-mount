@@ -2,58 +2,58 @@
  {
   "plate": "Plate 1 - left side plate + small parts",
   "material": "PLA",
-  "mass_g": 199,
-  "hours": 9.0,
+  "mass_g": 195,
+  "hours": 8.9,
   "max_height": 88.0,
   "parts": [
    {
     "name": "side_plate_L",
-    "bed_mm2": 11073,
-    "overhang_mm2": 882,
+    "bed_mm2": 10900,
+    "overhang_mm2": 0,
     "height": 12.0,
-    "mass_g": 127.9
+    "mass_g": 125.5
    },
    {
     "name": "tube",
-    "bed_mm2": 499,
+    "bed_mm2": 475,
     "overhang_mm2": 0,
     "height": 88.0,
-    "mass_g": 34.3
+    "mass_g": 34.0
    },
    {
     "name": "tube",
-    "bed_mm2": 499,
+    "bed_mm2": 475,
     "overhang_mm2": 0,
     "height": 88.0,
-    "mass_g": 34.3
+    "mass_g": 34.0
    },
    {
     "name": "race_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 4.4,
-    "mass_g": 0.2
+    "height": 1.0,
+    "mass_g": 0.1
    },
    {
     "name": "race_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 4.4,
-    "mass_g": 0.2
+    "height": 1.0,
+    "mass_g": 0.1
    },
    {
     "name": "race_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 4.4,
-    "mass_g": 0.2
+    "height": 1.0,
+    "mass_g": 0.1
    },
    {
     "name": "race_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 4.4,
-    "mass_g": 0.2
+    "height": 1.0,
+    "mass_g": 0.1
    },
    {
     "name": "spool_plate",
@@ -75,16 +75,16 @@
  {
   "plate": "Plate 2 - right side plate + small parts",
   "material": "PLA",
-  "mass_g": 145,
-  "hours": 6.6,
+  "mass_g": 142,
+  "hours": 6.4,
   "max_height": 19.0,
   "parts": [
    {
     "name": "side_plate_R",
-    "bed_mm2": 11073,
-    "overhang_mm2": 882,
+    "bed_mm2": 10900,
+    "overhang_mm2": 0,
     "height": 12.0,
-    "mass_g": 127.9
+    "mass_g": 125.5
    },
    {
     "name": "pin_knob",
@@ -102,31 +102,31 @@
    },
    {
     "name": "inner_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 9.4,
-    "mass_g": 0.6
+    "height": 6.0,
+    "mass_g": 0.4
    },
    {
     "name": "inner_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 9.4,
-    "mass_g": 0.6
+    "height": 6.0,
+    "mass_g": 0.4
    },
    {
     "name": "inner_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 9.4,
-    "mass_g": 0.6
+    "height": 6.0,
+    "mass_g": 0.4
    },
    {
     "name": "inner_spacer",
-    "bed_mm2": 72,
+    "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 9.4,
-    "mass_g": 0.6
+    "height": 6.0,
+    "mass_g": 0.4
    },
    {
     "name": "spool_plate",
@@ -165,8 +165,8 @@
  {
   "plate": "Plate 4 - hangers + desk bridge",
   "material": "PLA",
-  "mass_g": 362,
-  "hours": 16.4,
+  "mass_g": 359,
+  "hours": 16.3,
   "max_height": 44.0,
   "parts": [
    {
@@ -178,17 +178,17 @@
    },
    {
     "name": "hanger_L",
-    "bed_mm2": 6147,
-    "overhang_mm2": 418,
+    "bed_mm2": 5987,
+    "overhang_mm2": 25,
     "height": 12.0,
-    "mass_g": 67.4
+    "mass_g": 65.9
    },
    {
     "name": "hanger_R",
-    "bed_mm2": 6147,
-    "overhang_mm2": 418,
+    "bed_mm2": 5987,
+    "overhang_mm2": 25,
     "height": 12.0,
-    "mass_g": 67.4
+    "mass_g": 65.9
    }
   ],
   "img": "plate_4.png"
@@ -196,23 +196,23 @@
  {
   "plate": "Plate 5 - cap + x-brace + plunger housings",
   "material": "PLA",
-  "mass_g": 211,
-  "hours": 9.6,
+  "mass_g": 209,
+  "hours": 9.5,
   "max_height": 30.0,
   "parts": [
    {
     "name": "cap_leg_L",
-    "bed_mm2": 4734,
-    "overhang_mm2": 404,
+    "bed_mm2": 4698,
+    "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.7
+    "mass_g": 47.2
    },
    {
     "name": "cap_leg_R",
-    "bed_mm2": 4734,
-    "overhang_mm2": 404,
+    "bed_mm2": 4698,
+    "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.7
+    "mass_g": 47.2
    },
    {
     "name": "cap_bridge",
@@ -223,10 +223,10 @@
    },
    {
     "name": "xbrace",
-    "bed_mm2": 1593,
-    "overhang_mm2": 195,
-    "height": 21.6,
-    "mass_g": 20.4
+    "bed_mm2": 1882,
+    "overhang_mm2": 188,
+    "height": 16.9,
+    "mass_g": 19.1
    },
    {
     "name": "plunger_housing",
