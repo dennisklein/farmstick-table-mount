@@ -27,6 +27,7 @@ BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
 BOLT6 = 6.5           # M6 clearance (all big joints)
 NUT6_AF, NUT6_T = 10.2, 5.2
 INS3_D, INS3_L = 4.0, 6.0   # M3 heat-set insert hole
+INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
 STUB_D = 7.9          # printed sleeve stub that fills the 608 bore around the M6
 PIN6 = 6.4            # M6 clearance (lock pin)
 
@@ -170,7 +171,7 @@ def mirror_y(s):
 
 # ---------------- parts ----------------
 BRIDGE_BOLTS = [(-158.0, UNDER - 30.0), (-92.0, UNDER - 30.0)]  # hanger -> bridge cheeks, along Y, 30 mm below the tabletop
-CHEEK_T = 13.0                                                   # M6x25 ends flush at the hanger nut
+CHEEK_T = 13.0                                                   # M6x25 ends flush at the hanger inner face
 HANGER_TOP = UNDER - 16.0                                        # hanger tops press up against the bridge
 BRIDGE_T = 16.0
 BRIDGE_SCREWS = [(x, y) for x in (-158.0, -122.0, -86.0) for y in (-32.0, 32.0)]
@@ -244,9 +245,9 @@ def hanger(side=+1):
     s = s.cut(ycyl(K[0], K[1], 6.7/2, y0 - 1, y1 + 1))          # plunger pin guide
     for dx, dz in PL_INS:
         s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_L, y1 + 1))
-    for bx, bz in BRIDGE_BOLTS:                                 # M6 from the bridge cheek, nut captive on the inner face
+    for bx, bz in BRIDGE_BOLTS:                                 # M6 from the bridge cheek into a heat-set insert on the inner face
         s = s.cut(ycyl(bx, bz, BOLT6/2, y0 - 1, y1 + 1))
-        s = s.cut(hexy(bx, bz, NUT6_AF, y0 - 0.01, y0 + NUT6_T))
+        s = s.cut(ycyl(bx, bz, INS6_D/2, y0 - 1, y0 + INS6_L + 1))   # printed inner face up: round hole, depth L + 1
     if side < 0:
         s = mirror_y(s)
     return s
@@ -445,10 +446,10 @@ def platform():
         s = s.cut(box(x0 - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
         for (hx, hz) in PL_HOLES:
             s = s.cut(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))
-            if sg > 0:
-                s = s.cut(hexy(hx, hz, NUT6_AF, rib_in - 0.01, rib_in + NUT6_T, vertex_up=1))
+            if sg > 0:      # M6 insert pressed in from the rib's inner face, depth L + 1
+                s = s.cut(ycyl(hx, hz, INS6_D/2, rib_in - 1, rib_in + INS6_L + 1))
             else:
-                s = s.cut(hexy(hx, hz, NUT6_AF, -rib_in - NUT6_T, -rib_in + 0.01, vertex_up=1))
+                s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_in - INS6_L - 1, -rib_in + 1))
     try:
         s = s.faces(">Z").edges("not(%LINE and |Y)").chamfer(1.2) if False else s
     except Exception:
