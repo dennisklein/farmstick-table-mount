@@ -1,0 +1,10 @@
+cadquery>=2.4
+trimesh>=4.0
+manifold3d
+shapely>=2.0
+scipy
+numpy
+scikit-image
+matplotlib
+networkx
+lxml

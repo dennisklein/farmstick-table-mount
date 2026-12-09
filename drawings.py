@@ -1,0 +1,211 @@
+"""Technical drawing set (A4 landscape PDF + PNGs) generated from the CAD/assembly meshes.
+Run after check.py (needs asm/*.stl). Output: out/drawings/"""
+import sys, os, math, json, numpy as np, trimesh
+sys.path.insert(0, '.')
+import foldmount as fm
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+import shapely.geometry as sg
+OUT = 'out/drawings'; os.makedirs(OUT, exist_ok=True)
+A4 = (297, 210); INK = '#111'; BLUE = '#1240e0'; THIN = .35; MED = .7
+def sheet(title, scale, sheet_no, n_sheets, note=''):
+    fig = plt.figure(figsize=(A4[0]/25.4, A4[1]/25.4))
+    fr = fig.add_axes([0, 0, 1, 1]); fr.set_xlim(0, A4[0]); fr.set_ylim(0, A4[1]); fr.axis('off')
+    fr.add_patch(plt.Rectangle((8, 8), A4[0]-16, A4[1]-16, fill=False, lw=.8, color=INK))
+    # title block
+    x0 = A4[0]-8-120; fr.add_patch(plt.Rectangle((x0, 8), 120, 22, fill=False, lw=.8, color=INK))
+    fr.plot([x0, x0+120], [19, 19], lw=.4, color=INK); fr.plot([x0+80, x0+80], [8, 30], lw=.4, color=INK)
+    fr.text(x0+2, 24, title, fontsize=8.5, weight='bold', va='center')
+    fr.text(x0+2, 13.5, 'Fold-away FarmStick mount  |  PLA NX2 unless noted  |  mm', fontsize=5.6, va='center')
+    fr.text(x0+82, 24, f'Scale {scale}', fontsize=7, va='center')
+    fr.text(x0+82, 13.5, f'Sheet {sheet_no}/{n_sheets}', fontsize=7, va='center')
+    if note: fr.text(12, 12, note, fontsize=6.2, va='bottom', color='#333')
+    return fig, fr
+def view(fig, x, y, w, h, xlim, ylim):
+    """axes placed in paper mm; data limits chosen so 1 data mm = (w / (xlim span)) paper mm"""
+    ax = fig.add_axes([x/A4[0], y/A4[1], w/A4[0], h/A4[1]]); ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_aspect('equal'); ax.axis('off')
+    return ax
+def scaled_view(fig, cx, cy, scale, xlim, ylim):
+    w = (xlim[1]-xlim[0])*scale; h = (ylim[1]-ylim[0])*scale
+    return view(fig, cx-w/2, cy-h/2, w, h, xlim, ylim)
+def section(stl, origin, normal, axes=(0, 2)):
+    m = trimesh.load(stl); s = m.section(plane_origin=origin, plane_normal=normal)
+    if s is None: return []
+    return [np.c_[e[:, axes[0]], e[:, axes[1]]] for e in s.discrete]
+def draw(ax, polys, lw=MED, color=INK, ls='-', fill=None, z=2):
+    for p in polys:
+        if fill: ax.fill(p[:, 0], p[:, 1], color=fill, lw=0, zorder=z-1)
+        ax.plot(p[:, 0], p[:, 1], lw=lw, color=color, ls=ls, zorder=z)
+def dim(ax, p1, p2, off, text=None, fs=6.2, horiz=None):
+    """linear dimension between p1,p2 with offset off (perpendicular, data mm)"""
+    p1, p2 = np.array(p1, float), np.array(p2, float)
+    if horiz is True: d = np.array([1., 0]);
+    elif horiz is False: d = np.array([0., 1])
+    else: d = (p2-p1)/np.linalg.norm(p2-p1)
+    n = np.array([-d[1], d[0]])
+    L = abs(np.dot(p2-p1, d)) if horiz is not None else np.linalg.norm(p2-p1)
+    a = p1 + n*off; b = a + d*np.dot(p2-p1, d)
+    for p, q in ((p1, a), (p1+d*np.dot(p2-p1, d) + (p2 - (p1+d*np.dot(p2-p1, d))), b)):
+        ax.plot([p[0], q[0]+n[0]*np.sign(off)*1.5], [p[1], q[1]+n[1]*np.sign(off)*1.5], lw=THIN*.8, color=BLUE)
+    ax.annotate('', xy=b, xytext=a, arrowprops=dict(arrowstyle='<|-|>', lw=THIN, color=BLUE, mutation_scale=5, shrinkA=0, shrinkB=0))
+    m = (a+b)/2; ang = math.degrees(math.atan2(d[1], d[0]))
+    if ang > 90 or ang < -90: ang += 180
+    ax.text(m[0]+n[0]*np.sign(off)*1.2, m[1]+n[1]*np.sign(off)*1.2, text or f'{L:.1f}'.rstrip('0').rstrip('.'), fontsize=fs, color=BLUE,
+            ha='center', va='center', rotation=ang, bbox=dict(fc='white', ec='none', pad=.3))
+def label(ax, p, text, dx, dy, fs=6.2):
+    ax.annotate(text, xy=p, xytext=(p[0]+dx, p[1]+dy), fontsize=fs, color=INK, ha='left' if dx >= 0 else 'right', va='center',
+                arrowprops=dict(arrowstyle='-', lw=THIN, color='#555'), bbox=dict(fc='white', ec='none', pad=.2))
+def holes_marks(ax, pts, r=1.6):
+    for x, z in pts:
+        ax.plot([x-r*2, x+r*2], [z, z], lw=.25, color='#777'); ax.plot([x, x], [z-r*2, z+r*2], lw=.25, color='#777')
+def table(fr, x, y, rows, widths, fs=5.8, title=None):
+    if title: fr.text(x, y+4.5, title, fontsize=6.8, weight='bold')
+    yy = y
+    for i, r in enumerate(rows):
+        xx = x
+        for c, w in zip(r, widths):
+            fr.text(xx+1, yy, str(c), fontsize=fs, va='center', weight='bold' if i == 0 else 'normal'); xx += w
+        fr.plot([x, x+sum(widths)], [yy-2.3, yy-2.3], lw=.25, color='#999'); yy -= 4.6
+N = 6; sheets = []
+P, H, K, Q, L = fm.P, fm.H, fm.K, fm.Q, fm.L
+# ---------------- sheet 1: general arrangement ----------------
+fig, fr = sheet('General arrangement, side view', '1:3.5', 1, N, 'Section at the left side plate. Dash-dot: folded position (140°). Datum: top front edge of the tabletop.')
+ax = scaled_view(fig, 118, 112, 1/3.5, (-470, 275), (-450, 40))
+draw(ax, [np.array([[-210, 0], [0, 0], [0, -40], [-210, -40], [-210, 0]])], fill='#f2e6d0')
+draw(ax, [np.array([[fm.PLANK_BACK, -40], [fm.PLANK_FRONT, -40], [fm.PLANK_FRONT, fm.PLANK_BOTTOM], [fm.PLANK_BACK, fm.PLANK_BOTTOM], [fm.PLANK_BACK, -40]])], fill='#f2e6d0')
+for n, y in [('desk_bridge', 0), ('hanger_R', 64), ('side_plate_R', 47), ('cap_leg_R', 63), ('cap_bridge', 0), ('platform', 40)]:
+    draw(ax, section(f'asm/{n}.stl', [0, y, 0], [0, 1, 0]), lw=.5, fill='#e4ecff' if 'plate' in n else '#eef7f2')
+st = section('asm/stick.stl', [0, 0, 0], [0, 1, 0]); draw(ax, st, lw=.4, ls='--', color='#7F77DD')
+def rotP(polys, a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return [np.c_[P[0]+(p[:, 0]-P[0])*c+(p[:, 1]-P[1])*s, P[1]-(p[:, 0]-P[0])*s+(p[:, 1]-P[1])*c] for p in polys]
+for n, y in [('side_plate_R', 47), ('platform', 40)]:
+    draw(ax, rotP(section(f'asm/{n}.stl', [0, y, 0], [0, 1, 0]), fm.FOLD), lw=.35, ls='-.', color='#888')
+draw(ax, rotP(st, fm.FOLD), lw=.35, ls='-.', color='#aaa')
+for c, t, dx, dy in [(P, 'P  main pivot (2× 608ZZ)', -95, -30), (H, 'H  cap hinge (2× 608ZZ)', 60, 35), (K, 'K  plunger, in use (TPU bushing)', -60, -95)]:
+    ax.plot(*c, 'o', ms=2.5, color=BLUE); label(ax, c, t, dx, dy)
+dim(ax, (0, 0), (0, -40), 18, '40', horiz=False); dim(ax, (fm.PLANK_FRONT, -40), (0, -40), -0, None)
+dim(ax, (fm.PLANK_FRONT, fm.PLANK_BOTTOM), (0, fm.PLANK_BOTTOM), -12, '48', horiz=True)
+dim(ax, (fm.PLANK_BACK, fm.PLANK_BOTTOM), (fm.PLANK_FRONT, fm.PLANK_BOTTOM), -12, '26', horiz=True)
+dim(ax, (fm.PLANK_BACK, -40), (fm.PLANK_BACK, fm.PLANK_BOTTOM), -10, '70', horiz=False)
+dim(ax, (P[0], 0), (0, 0), 25, f'{-P[0]:.0f}', horiz=True)
+dim(ax, (-250, 0), (-250, P[1]), 0, f'{-P[1]:.0f}', horiz=False)
+dim(ax, (0, 0), (H[0], 0), 12, f'{H[0]:.0f}', horiz=True)
+dim(ax, (260, 0), (260, fm.PLAT_TOP), 0, f'{-fm.PLAT_TOP:.0f}', horiz=False)
+dim(ax, (fm.STICK_X0, fm.PLAT_TOP), (fm.STICK_X0+185, fm.PLAT_TOP), -55, '185 (FarmStick)', horiz=True)
+ax.plot([P[0], K[0]], [P[1], K[1]], lw=.3, color=BLUE); ax.text((P[0]+K[0])/2-4, (P[1]+K[1])/2-2, 'R55', fontsize=6, color=BLUE, ha='right')
+ax.text(P[0]-60, P[1]-150, f'fold {fm.FOLD:.0f}°', fontsize=6.5, color='#555')
+table(fr, 14, 196, [['Key positions (from datum)', 'X', 'Z'], ['P pivot', f'{P[0]:.0f}', f'{P[1]:.0f}'], ['H cap hinge', f'{H[0]:.0f}', f'{H[1]:.0f}'],
+                    ['K plunger (in use)', f'{K[0]:.1f}', f'{K[1]:.1f}'], ['Q plunger (folded, on plate)', f'{Q[0]:.0f}', f'{Q[1]:.0f}'], ['Platform top', '', f'{fm.PLAT_TOP:.0f}']], [42, 12, 12])
+sheets.append(('general_arrangement', fig))
+# ---------------- sheet 2: drilling template ----------------
+fig, fr = sheet('Desk bridge, drilling template', '1:1  (print at 100 %)', 2, N,
+                'View from below. Hold the edge marked PLANK against the back of the plank, centre line on the stick centre. Check the 100 mm bar before drilling.')
+ax = view(fig, 30, 36, 116, 168, (-178, -62), (-84, 84))
+ax.set_xlim(-178, -178+116); ax.set_ylim(-84, 84)
+yc = fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T; yo = fm.Y_KN0+fm.KN_T+0.3
+bb = [(-170, -yc), (-74.5, -yc), (-74.5, yc), (-170, yc), (-170, -yc)]
+draw(ax, [np.array(bb)], lw=.8)
+for y in (-yo, yo): ax.plot([-170, -74.5], [y, y], lw=.4, ls='--', color='#666')
+ax.plot([-170, -74.5], [0, 0], lw=.4, ls='-.', color=BLUE); ax.text(-176, 0, 'CL', fontsize=6, color=BLUE, va='center', ha='right')
+ax.text(-72, 0, 'PLANK', rotation=90, fontsize=7, va='center', weight='bold')
+for x, y in fm.BRIDGE_SCREWS:
+    ax.add_patch(plt.Circle((x, y), 3.25, fill=False, lw=.6)); ax.add_patch(plt.Circle((x, y), 6.3, fill=False, lw=.3, ls=':'))
+    ax.plot([x-5, x+5], [y, y], lw=.3, color=INK); ax.plot([x, x], [y-5, y+5], lw=.3, color=INK)
+for x in sorted(set(x for x, _ in fm.BRIDGE_SCREWS)): dim(ax, (x, 80.3), (-74.5, 80.3), 0, f'{-74.5-x:.1f}', horiz=True) if False else None
+fr.text(160, 150, 'Hole positions (from plank face / centre line)', fontsize=7, weight='bold')
+rows = [['Hole', 'From plank face', 'From CL', 'Drill']] + [[f'S{i+1}', f'{-74.5-x:.1f}', f'{y:+.1f}', 'per wood insert (Ø8-9)'] for i, (x, y) in enumerate(fm.BRIDGE_SCREWS)]
+table(fr, 160, 142, rows, [14, 26, 18, 40])
+fr.text(160, 100, f'Bridge outline 95.5 × {2*yc:.1f} mm. Dashed: inner faces of the cheeks (hangers sit between).', fontsize=6.2)
+fr.plot([160, 260], [80, 80], lw=1.2, color=INK); [fr.plot([160+10*i, 160+10*i], [80, 82 if i % 5 else 84], lw=.5, color=INK) for i in range(11)]
+fr.text(210, 74, '100 mm check bar', ha='center', fontsize=6.5)
+sheets.append(('bridge_template', fig))
+# ---------------- sheet 3: side plate ----------------
+fig, fr = sheet('Side plate R (L mirrored), 12 mm', '1:1', 3, N, 'Coordinates relative to the pivot P. Bearing pockets on the outer face. Stepped 1 mm chamfers on both faces.')
+ax = view(fig, 14, 26, 186, 172, (P[0]-50, P[0]+136), (P[1]-151, P[1]+21))
+draw(ax, section('asm/side_plate_R.stl', [0, 47, 0], [0, 1, 0]), lw=.6)
+draw(ax, section('asm/side_plate_R.stl', [0, 54, 0], [0, 1, 0]), lw=.3, ls='--', color='#777')
+feat = [('A', P, 'Ø22.15 × 7 (608) / Ø16 thru'), ('B', H, 'Ø22.15 × 7 (608) / Ø16 thru'), ('C', K, f'Ø{fm.BUSH_OD+.1:.1f} thru, TPU bushing'), ('D', Q, f'Ø{fm.PIN_HOLE} thru, drill 6.0, 1.5×45° entry'),
+        ('E', L, 'Ø6.5 thru (optional hard lock)'), ('F', fm.XB_HOLES[0], 'Ø6.5 x-brace'), ('G', fm.XB_HOLES[1], 'Ø6.5 x-brace'), ('J', fm.PL_HOLES[0], 'Ø6.5 platform'),
+        ('M', fm.PL_HOLES[1], 'Ø6.5 platform'), ('S', fm.SPR_S, f'Ø{fm.INS3_D} × {fm.INS3_L:.0f} M3 insert (outer face)')]
+for t, c, _ in feat:
+    ax.text(c[0]+4, c[1]+4, t, fontsize=7, color=BLUE, weight='bold'); holes_marks(ax, [c])
+table(fr, 204, 196, [['', 'X', 'Z', 'Feature']] + [[t, f'{c[0]-P[0]:.1f}', f'{c[1]-P[1]:.1f}', d] for t, c, d in feat], [5, 11, 11, 52], fs=5.3)
+sheets.append(('side_plate', fig))
+# ---------------- sheet 4: hanger + cap leg ----------------
+fig, fr = sheet('Hanger R and cap leg R (L mirrored)', '1:1.25', 4, N, 'Hanger 12 mm, captive M6 nuts on the inner face. Cap leg 10 mm; the stop lug (dashed) reaches 8 mm inward.')
+ax = scaled_view(fig, 70, 112, .8, (-176, -68), (-192, -50))
+draw(ax, section('asm/hanger_R.stl', [0, 64, 0], [0, 1, 0]), lw=.6)
+hf = [('A', P, 'Ø6.5 pivot axle'), ('B', K, 'Ø6.7 plunger pin guide'), ('C', (K[0]+fm.PL_INS[0][0], K[1]+fm.PL_INS[0][1]), 'M3 insert, outer face'),
+      ('D', (K[0]+fm.PL_INS[1][0], K[1]+fm.PL_INS[1][1]), 'M3 insert, outer face'), ('E', fm.BRIDGE_BOLTS[0], 'Ø6.5 + M6 nut trap (inner)'), ('F', fm.BRIDGE_BOLTS[1], 'Ø6.5 + M6 nut trap (inner)')]
+for t, c, _ in hf: ax.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax, [c])
+dim(ax, (-170, -56), (fm.PLANK_BACK-.3, -56), 8, None, horiz=True); dim(ax, (-170, -56), (-170, -187.3), 8, None, horiz=False)
+table(fr, 14, 50, [['Hanger', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in hf], [10, 12, 12, 40], fs=5.3)
+ax2 = scaled_view(fig, 205, 112, .8, (-50, 34), (-182, 18))
+draw(ax2, section('asm/cap_leg_R.stl', [0, 63, 0], [0, 1, 0]), lw=.6); draw(ax2, section('asm/cap_leg_R.stl', [0, 54, 0], [0, 1, 0]), lw=.3, ls='--', color='#777')
+cf = [('A', H, 'Ø6.5 hinge axle'), ('B', L, 'Ø6.5 (optional hard lock)'), ('C', fm.SPR_C, 'M3 insert, outer face (spring)'), ('D', (fm.BR_X[0], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw'), ('E', (fm.BR_X[1], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw')]
+for t, c, _ in cf: ax2.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax2, [c])
+dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176), -8, None, horiz=False)
+table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
+sheets.append(('hanger_capleg', fig))
+# ---------------- sheet 5: platform ----------------
+fig, fr = sheet('Platform, top view', '1:1.25', 5, N, 'Printed top face down. Slots: 6.5 wide through, 12.5 wide × 4 countersink channel from below. Ribs dashed.')
+ax = scaled_view(fig, 120, 112, .8, (-14, 234), (-104, 104))
+pl = 'asm/platform.stl'
+draw(ax, section(pl, [0, 0, fm.PLAT_TOP-1], [0, 0, 1], axes=(0, 1)), lw=.6)
+draw(ax, section(pl, [0, 0, fm.PLAT_TOP-12], [0, 0, 1], axes=(0, 1)), lw=.3, ls='--', color='#777')
+xc = fm.STICK_X0+92.5
+dim(ax, (-10, 100), (230, 100), 8, '240', horiz=True); dim(ax, (230, -100), (230, 100), -8, '200', horiz=False)
+dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -30), (xc, 30), 22, '60 slot', horiz=False)
+dim(ax, (-10, -100), (xc, -100), -10, f'{xc+10:.1f}', horiz=True)
+ax.add_patch(plt.Rectangle((fm.STICK_X0, -95), 185, 190, fill=False, lw=.4, ls=':', color='#7F77DD')); ax.text(fm.STICK_X0+2, 88, 'FarmStick base 185 × 190', fontsize=5.5, color='#7F77DD')
+for b in fm.PL_HOLES: pass
+fr.text(222, 60, 'Bolted to both side plates with\n2× M6×25 per side through the inner ribs\n(teardrop holes, captive nuts).', fontsize=6)
+sheets.append(('platform', fig))
+# ---------------- sheet 6: sections ----------------
+fig, fr = sheet('Sections: pivot stack, plunger, TPU pad lip', '1:1 / 4:1', 6, N, 'Schematic sections from the CAD parameters.')
+ax = view(fig, 14, 60, 130, 120, (-86, 86), (-60, 60))
+def rect(ax, x0, x1, y0, y1, fc, lw=.5, hatch=None):
+    ax.add_patch(plt.Rectangle((x0, y0), x1-x0, y1-y0, fc=fc, ec=INK, lw=lw, hatch=hatch))
+Y = fm
+for sgn in (1, -1):
+    rect(ax, sgn*Y.Y_KN0, sgn*(Y.Y_KN0+Y.KN_T), -30, 30, '#cfe9df')
+    rect(ax, sgn*Y.Y_IN, sgn*Y.Y_OUT, -21, 21, '#d6e2ff')
+    rect(ax, sgn*Y.Y_POCKET, sgn*Y.Y_OUT, -11, 11, '#bbb', hatch='////')
+    rect(ax, sgn*Y.Y_OUT, sgn*Y.Y_KN0, -5.75, 5.75, '#f3d9a6')
+    rect(ax, sgn*(Y.Y_IN-1), sgn*Y.Y_POCKET, -5.75, 5.75, '#f3d9a6')
+rect(ax, -(Y.Y_IN-1), Y.Y_IN-1, -13, 13, '#e8e8e8')
+ax.add_patch(plt.Rectangle((-80, -3), 160, 6, fc='#9aa1ad', ec=INK, lw=.4))
+for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('race spacer', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M6 axle', -70, 6)]:
+    ax.text(x, y, t, fontsize=5.8, ha='center')
+ax.text(0, -58, 'Pivot / cap hinge stack (section along the axle)', fontsize=6.5, ha='center', weight='bold')
+for a, b, tx in [((-Y.Y_KN0-Y.KN_T, 40), (Y.Y_KN0+Y.KN_T, 40), '140')]: dim(ax, a, b, 4, tx, horiz=True)
+# plunger section
+ax = view(fig, 150, 60, 80, 120, (40, 110), (-52, 52))
+rect(ax, Y.Y_IN, Y.Y_OUT, -18, 18, '#d6e2ff'); rect(ax, Y.Y_KN0, Y.Y_KN0+Y.KN_T, -18, 18, '#cfe9df')
+rect(ax, Y.Y_IN, Y.Y_OUT, -Y.BUSH_OD/2, Y.BUSH_OD/2, '#3a3f4a')
+k1 = Y.Y_KN0+Y.KN_T
+rect(ax, k1, k1+4, -20, 20, '#5a6070'); rect(ax, k1, k1+30, -11, -6.6, '#5a6070'); rect(ax, k1, k1+30, 6.6, 11, '#5a6070'); rect(ax, k1+26, k1+30, -6.6, 6.6, '#5a6070')
+rect(ax, Y.Y_IN+5, k1+30+3, -3, 3, '#c8ccd3'); rect(ax, k1+31, k1+45, -13, 13, '#7F77DD')
+rect(ax, k1+0.2, k1+10, -5, 5, '#9aa1ad')
+for i in range(7): ax.plot([k1+10+i*2.2, k1+11.1+i*2.2], [-5.6, 5.6], lw=.5, color='#444')
+for t, x, y in [('side plate', 51, 22), ('TPU bushing', 51, -24), ('hanger', 64, 22), ('housing', 88, 24), ('2× M6 nut (collar)', 75, -26), ('spring', 88, 9), ('knob', 108, 0), ('M6×50 pin', 62, -36)]:
+    ax.text(x, y, t, fontsize=5.6, ha='center')
+ax.text(75, -50, 'Plunger (engaged, in use)', fontsize=6.5, ha='center', weight='bold')
+# pad lip detail 4:1
+ax = view(fig, 236, 70, 50, 90, (fm.PAD['x1']-9, fm.PAD['x1']+3.5), (-1.2, 3.5*2.5+1.2))
+p = fm.PAD; zl, zc = p['lip_t'], p['lip_t']+p['chamber']
+ax.fill([p['x1']-9, p['x1']-p['lip'], p['x1']-p['lip'], p['x1'], p['x1'], p['x1']+3.5, p['x1']+3.5, p['x1']-9], [zc, zc, zl, zl, zc, zc, 9, 9], color='#f7d4c6', ec=INK, lw=.5)
+ax.fill([p['x1']-p['lip'], p['x1']+3.5, p['x1']+3.5, p['x1']], [0, 0, zl, zl], color='#f7d4c6', ec=INK, lw=.5)
+g = p['gap']; ax.fill([p['x1']-9, p['x1']-g, p['x1']-g, p['x1']-p['lip']-g, p['x1']-p['lip']-g, p['x1']-9], [zc-.05, zc-.05, zl+.05, zl+.05, -p['proud'], -p['proud']], color='#3a3f4a', lw=0)
+ax.plot([p['x1']-9, p['x1']+3.5], [-p['proud'], -p['proud']], lw=.3, ls=':', color='#888')
+dim(ax, (p['x1']+3.5, 0), (p['x1']+3.5, zl), 1.2, f"{zl}", fs=5.5, horiz=False); dim(ax, (p['x1']+3.5, zl), (p['x1']+3.5, zc), 1.2, f"{p['chamber']}", fs=5.5, horiz=False)
+dim(ax, (p['x1']-p['lip'], -0.8), (p['x1'], -0.8), -0.4, f"{p['lip']}", fs=5.5, horiz=True)
+ax.text(p['x1']-8.5, -p['proud']-.5, '0.5 proud', fontsize=5.5); ax.text(p['x1']-8.5, 8, 'cap bridge', fontsize=5.5); ax.text(p['x1']-8.5, 1.1, 'TPU pad', fontsize=5.5, color='white')
+ax.text(p['x1']-3, 10.5, 'Pad lip, 4:1', fontsize=6.5, ha='center', weight='bold')
+sheets.append(('sections', fig))
+with PdfPages(f'{OUT}/FarmStick_mount_drawings.pdf') as pdf:
+    for name, f in sheets:
+        pdf.savefig(f); f.savefig(f'{OUT}/{name}.png', dpi=110); plt.close(f)
+print('ok', [n for n, _ in sheets])

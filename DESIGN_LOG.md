@@ -1,0 +1,61 @@
+# Design log
+
+Why the mount looks the way it does, in the order the decisions were made.
+
+## Concept (v1)
+- Plate screwed under the table + hinge + arm, stick folds 180° under the table.
+- The table's front plank (48 mm in, 70 mm high) forced the hinge **below** the plank and the
+  base **behind** it; the arm wraps under the plank and comes up in front of the table edge.
+- The user wanted the stick **lower** (grip top about level with the table) and a **clip on top of the table**.
+- Reference: an Etsy fold-away HOTAS mount (two side plates, X-brace, crossbar, edge cap held by springs).
+  Adopted: side plates + crossbars + edge cap. Adapted to the plank.
+
+## Mechanism (v2)
+- 608ZZ bearings at both joints (user had them). Later run on M6 with printed stub sleeves filling the 8 mm bore.
+- Cap hinge moved down to the plate corner (user request). With a low hinge, the cap swings through the grip
+  if opened far, so the open stop is at 30°. 30° still clears the table edge for the fold (needs > 24°).
+- Hinged cap + spring: the table reaction tends to **open** a hinged cap, so it can't carry load by itself;
+  the spring only gives preload. The frame angle is set by the plunger.
+- Cap snaps over the edge on deploy: the table edge pushes it about 10° open, the spring closes it.
+- Index plungers (DIY: M6×50 pin, spring, two jammed nuts, printed housing + knob) on the hangers.
+
+## Structural optimisation (v3)
+- Load cases (`fea/loads.py`): weight; 40 N push/pull at the grip; 40 N side; 60 N hand resting on top;
+  300 N lean on the platform front edge (misuse).
+- The plunger was the weak link: at 30 mm from the pivot it saw about 560 N at a 60 N hand and 9× play
+  amplification at the grip. Moved to 55 mm.
+- SIMP topology optimisation over the free space (fold sweep, cap lug sweep, plank, platform keep-outs) gave a
+  truss. Side plate vs the v2 layout: 136 vs 151 cm³, grip deflection 1.2 vs 7.4 mm (60 N hand),
+  peak stress 14.7 vs 59 MPa (misuse). Hanger: frame around one window.
+- Weakest remaining: 608 at misuse 1.3× its static rating; M6 pivot bolt 1.5× (use 8.8 steel).
+
+## Mounting (v3 to v4)
+- Two separate hangers were hard to align and hard to screw (access from below blocked by the frame).
+  Now: a **desk bridge** is screwed to the table first (against the plank, drilling template on sheet 2);
+  the whole moving unit is built on the bench and lifted in; hangers bolt to the bridge's **cheeks from the side,
+  30 mm below the table** (straight screwdriver access). Cheeks 13 mm so an M6×25 ends flush at the captive nut.
+
+## Tolerances (v4)
+- The plunger sets the frame angle; the cap is hinged and sprung, so it adapts. Its closed stop now sits about 3°
+  past the nominal clip position, so the cap always lands on the table with spring preload, giving a window of
+  about ±7 mm at the pad. The in-use plunger hole has a **TPU bushing** (no rattle, a little give); the folded
+  hole is plain (6.1 printed, drill 6.0).
+- TPU pad on the cap bridge: flange snaps in under a 0.8 mm lip (1 mm overhang) and is glued as well;
+  stands 0.5 mm proud.
+
+## Printability (v4)
+- Every part prints without supports on the A1. Horizontal holes are teardrops, nut traps vertex-up,
+  spool grooves have a 45° flank, the cap bridge's bed-side edges are chamfered (not filleted),
+  stepped 1 mm chamfers on plates, hangers and cap legs.
+- Platform lightened with triangle pockets between the ribs.
+
+## Cleanup (v5)
+- Outlines of the side plate and hanger smoothed (Gaussian on the contour, 3.2 mm), slits under 9 mm
+  closed (16 mm around the cap hinge), functional bosses, plunger track and stop pads restored, keep-outs re-applied.
+  Side plate 143.6 cm³; FE: 1.11 mm grip deflection (60 N hand), 14.2 MPa at misuse.
+- Bug found by the user: moving the plunger to 55 mm put the folded plunger hole Q on top of an x-brace bolt
+  hole. X-brace holes moved to (-55, -133) and (-21, -136); `holecheck.py` added.
+- The in-use plunger hole sat on the plate edge (8 mm plank margin in the old fold keep-out was too wide);
+  margin 3 mm, bushing 10 mm OD, boss restored.
+- X-brace flanges follow the plate outline (no corners sticking out), flat top edge, printed upside down.
+- Knob: 1.2 mm concave waist and 0.8 mm dished top (flanks < 15°, prints without support).

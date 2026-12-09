@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+asm/
+out/
+viewer/test.html
+viewer/three.min.js
+viewer/OrbitControls.js

@@ -1,0 +1,90 @@
+# FarmStick fold-away mount: project guide for Claude
+
+A 3D-printable, fold-away under-desk mount for two Thrustmaster SimTask FarmStick joysticks
+(one mount per stick, identical). Parametric CAD in CadQuery (Python), checked by scripts,
+printed on a Bambu Lab A1. This file is the context to read first; `DESIGN_LOG.md`
+records why things are the way they are (read it before changing the mechanism).
+
+## The user and their setup (requirements, keep them)
+
+- Table: tabletop 40 mm thick. A front plank (apron) sits 48 mm behind the front edge,
+  70 mm high below the top, 26 mm thick. All mounting must be behind the plank.
+- Joystick: Thrustmaster SimTask FarmStick, 230 H × 190 W × 185 D mm, about 0.85 kg,
+  M6 holes underneath. **Hole spacing is not known yet**: the sticks had not arrived.
+  The platform has a cross of M6 slots as a placeholder; update `platform()` once measured.
+- Behaviour: stick sits **low** (grip top about level with the tabletop), in front of the
+  table edge. A cap clips over the table edge when in use. Folds back under the desk.
+  Folded state must be held. Cap has end stops and a spring that holds it clipped.
+- Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
+  (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU 95A for the grip pad and bushings.
+- Hardware: **only M3 (they own an assortment with heat-set inserts) and M6**.
+  Joints use 608ZZ bearings (they have a stock). Springs are the only other purchase.
+- They like: triangle/truss look, chamfers, parts that look designed, easy assembly
+  (the moving unit is built on the bench and lifted onto a desk bridge).
+- Communication: they read on a phone; keep answers short, show visuals.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = top front edge of the tabletop, centred on the mount. `build_all()` returns the assembly (deployed). |
+| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. |
+| `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall). Run by `make check`. |
+| `check.py` | Mechanism check: fold sweep 0–140° with cap open, cap travel, end stops, snap-over on deploy, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |
+| `export.py` | Print-oriented STLs in `out/stl/` (+ STEP assembly in `out/`). Reports bed fit. |
+| `print_plates.py` | Packs STLs onto A1 plates, flags overhangs > 50°, estimates mass/time, writes `out/plates/*.png|.3mf|plates.json`. |
+| `drawings.py` | Six-sheet A4 drawing set (PDF + PNGs) in `out/drawings/`, incl. a 1:1 drilling template. |
+| `update_viewer.py` | Packs `asm/*.stl` + plate/drawing PNGs into `viewer/` and patches the page text. |
+| `viewer/index.html` | The interactive 3D page (three.js r128 from cdnjs). Published to GitHub Pages by `.github/workflows/pages.yml`: https://dennisklein.github.io/farmstick-table-mount/ |
+| `fea/` | Load cases (`loads.py`), 2D plane-stress FE (`fe2d.py`), SIMP topology optimisation (`topopt.py`, `hanger_opt.py`), outline extraction (`extract.py`), post-processing (`postprocess.py`: stop pads, clearance cuts), smoothing (`smooth.py`: removes grid squiggles, fills slits, restores bosses and keep-outs), verification (`verify.py`, `final_fe.py`, `hand_calcs.py`). |
+| `release/` | Last generated STLs, plate 3MFs and drawings, committed so the user can print without running anything. |
+
+## Commands
+
+```bash
+pip install -r requirements.txt          # cadquery, trimesh, manifold3d, shapely, ...
+make check      # build + mechanism check (about 1.5 min) -> must print no collisions except "fold 10" with the cap shut
+make export     # print STLs + STEP (about 1.5 min)
+make plates     # A1 plate layouts + printability report
+make drawings   # PDF drawing set
+make viewer     # refresh viewer/ assets
+make release    # all of the above, then copy outputs into release/
+make fea        # re-run topology optimisation + FE (slow, about 6 min); then re-run postprocess + check
+```
+
+Build time: the organic profiles are slow in OpenCascade (side plate about 27 s). L/R parts
+are built once and mirrored (`_cached`). Do not reintroduce CadQuery `.chamfer()` on the
+organic profiles: it took over 10 min. Chamfers are stepped slabs in `profile_solid()`.
+
+## Verification (do this after any geometry change)
+
+1. `make check`. `holecheck.py` must end with ALL OK. Expected from `check.py`: no `fold N [...]` lines with the cap open; the only cap-closed
+   hit is at fold 10° (the user holds the cap open there; the table edge opens it on the
+   way up). End stops: overlap 0 at cap 0° and 30°, > 0 at 33°, and > 0 at about -3.5°.
+2. `make export`: every part `wt=True fits=True`.
+3. `make plates`: no new red (overhang) areas beyond chamfer steps, the pad lip, nut-trap bridges.
+4. If the side plate or hanger outline changed: `cd fea && python3 final_fe.py && python3 hand_calcs.py`
+   and compare with `fea/verify.json` (truss plate: 1.2 mm grip deflection at 60 N hand,
+   14.7 MPa at the 300 N misuse case).
+5. `make viewer`, then test the page headlessly (CDN is blocked in some sandboxes: copy
+   `three.min.js` and `OrbitControls.js` from `npm i three@0.128.0` next to a test copy).
+
+## Conventions
+
+- Horizontal holes (in print orientation) are teardrops via `tear_y(..., up=±1)`; `up` is the
+  world direction that points up on the print bed for that part. Hex nut traps use
+  `hexy(..., vertex_up=1)`.
+- New parts: add to `build_all()` (if they move or collide), `export.py` spec (with print
+  rotation and quantity), the viewer (`update_viewer.py` + `INFO/PARTS/HW` in `index.html`),
+  the README and the drawings if relevant.
+- Keep hardware to M3 + M6. Keep everything printable on the A1 without supports.
+- The folded plunger hole Q sits 55 mm in front of the pivot on the arm: keep other holes (x-brace!) clear of it; `holecheck.py` enforces this.
+- Generated folders `asm/`, `out/` are not committed; `release/` is.
+
+## Open items
+
+- Measure the FarmStick hole pattern; redo `platform()` slots into real holes; reprint only the platform.
+- Print a side plate first; tune `BRG_FIT` (608 pocket) and `INS3_D` (insert holes) for the user's printer and inserts.
+- Choose springs: 2 extension springs (about 35 mm hook to hook, OD ≤ 9, stretch to ≥ 60 mm, installed 38 mm) and 2 compression springs for the plungers (ID ≥ 6.5, OD ≤ 12, about 22 mm). Adjust `SPR_*` if the bought springs differ.
+- Optional: a stick-specific adapter once the real base is known (the stand-in proxy in `stick_proxy()` is only an envelope).
+- Mass/time estimates in `print_plates.py` are rough; replace with Bambu Studio numbers when sliced.
