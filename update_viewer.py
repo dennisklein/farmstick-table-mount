@@ -6,10 +6,14 @@ names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', '
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
        'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'BUSH': fm.BUSH_OD,
        'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T}, 'parts': {}}
+Q = 20                                        # positions in 1/20 mm as int16 (range +-1638 mm)
+out['Q'] = Q
 for k in names:
     m = trimesh.load(f'asm/{k}.stl'); m.merge_vertices()
-    out['parts'][k] = {'p': base64.b64encode(np.round(m.vertices*10).astype(np.int16).tobytes()).decode(),
-                       'i': base64.b64encode(m.faces.astype(np.uint32).ravel().tobytes()).decode()}
+    assert np.abs(m.vertices).max()*Q < 32767, k
+    idx = m.faces.astype(np.uint16 if len(m.vertices) < 65536 else np.uint32)
+    out['parts'][k] = {'p': base64.b64encode(np.round(m.vertices*Q).astype(np.int16).tobytes()).decode(),
+                       'i': base64.b64encode(idx.ravel().tobytes()).decode(), 'w': idx.itemsize}
 json.dump(out, open('viewer/viewer_parts.json', 'w'))
 pl = json.load(open('out/plates/plates.json'))
 json.dump([dict(plate=p['plate'], material=p['material'], mass_g=p['mass_g'], hours=p['hours'], img=p['img'], parts=[q['name'] for q in p['parts']]) for p in pl],
