@@ -17,7 +17,7 @@ records why things are the way they are (read it before changing the mechanism).
   Folded state must be held. Cap has end stops and a spring that holds it clipped.
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
   (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU 95A for the grip pad and bushings.
-- Hardware: **only M3 (they own an assortment with heat-set inserts) and M6**. M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), except the x-brace flanges, which keep captive nuts (wall too thin).
+- Hardware: **only M3 (they own an assortment with heat-set inserts) and M6**. M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), except the x-brace flanges, which keep captive nuts (wall too thin).
   Joints use 608ZZ bearings (they have a stock). Springs are the only other purchase.
 - They like: triangle/truss look, chamfers, parts that look designed, easy assembly
   (the moving unit is built on the bench and lifted onto a desk bridge).

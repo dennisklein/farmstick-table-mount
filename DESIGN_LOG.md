@@ -65,3 +65,9 @@ Why the mount looks the way it does, in the order the decisions were made.
   Holes are round, depth L + 1 = 7.8 mm, open on the hanger's inner face and on the platform ribs' inner faces. Platform bolts are now M6×20.
 - Wall around D2 (checked in `holecheck.py`): hanger 8.0 / 10.0 mm, platform ribs 4.0 mm.
 - The x-brace keeps its captive nuts: its flanges follow the plate outline, and hole XB0 is only 3.8 mm from the edge (6.8 mm for XB1), under the 7.35 mm needed (4.05 + 3.3).
+
+## M3 heat-set inserts
+- CNC Kitchen M3x5.7 standard insert (art. no. TC-M3x5.7, 100 pcs): hole D2 4.0 mm, depth L + 1 = 6.7 mm (was 6.0), min. wall 1.6 mm. 12 per mount.
+- The short M3x3.0 would also fit, but the standard one holds more thread. All parts at the insert spots are 10 mm or thicker.
+- Wall around D2 (checked in `holecheck.py`, not counting the 1 mm stepped edge chamfer at the face): hanger 10.9 / 2.0 mm, side plate 7.8 mm, cap leg 2.0 mm, cap bridge ends 3.2 mm.
+- Parameters: `INS3_D`, `INS3_L`, `INS3_W`, `INS3_DEPTH` in `foldmount.py`.

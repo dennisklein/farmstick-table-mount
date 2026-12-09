@@ -32,7 +32,7 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | M6×50 full thread + 2 nuts | 2 | plunger pins | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
 | M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) · [M6 wood inserts](https://www.amazon.de/dp/B0C5X7BM2W) |
 | M6 countersunk | 2 | joystick (length after measuring) | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) |
-| M3 heat-set insert | 12 | cap bridge 4, hangers 4, side plates 2, cap legs 2 | |
+| **M3 standard heat-set insert, CNC Kitchen "Threaded Inserts M3 Standard, M3 x 5.7" (art. no. TC-M3x5.7, 100 pcs)** | 12 | cap bridge 4, hangers 4, side plates 2, cap legs 2. One pack covers 8 mounts | [3DJake](https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-standard) |
 | M3×12 / M3×8 / M3×25 | 6 / 4 / 2 | cap bridge + cap spools / plunger housings / plate spools | [M3 screw assortment](https://www.amazon.de/dp/B07FXGBGJC) |
 | Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm | 2 | cap | [Extension springs 1×8×35](https://www.amazon.de/dp/B0DTF8H77M) |
 | Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm | 2 | plungers | [Compression springs 0.8×10×20](https://www.amazon.de/dp/B0CNQ4FFP8) |
