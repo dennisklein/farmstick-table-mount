@@ -33,7 +33,7 @@ Why the mount looks the way it does, in the order the decisions were made.
 - Two separate hangers were hard to align and hard to screw (access from below blocked by the frame).
   Now: a **desk bridge** is screwed to the table first (against the plank, drilling template on sheet 2);
   the whole moving unit is built on the bench and lifted in; hangers bolt to the bridge's **cheeks from the side,
-  30 mm below the table** (straight screwdriver access). Cheeks 13 mm so an M6×25 ends flush at the captive nut.
+  30 mm below the table** (straight screwdriver access). Cheeks 13 mm so an M6×25 ends flush at the hanger's inner face, where it threads into an M6 heat-set insert.
 
 ## Tolerances (v4)
 - The plunger sets the frame angle; the cap is hinged and sprung, so it adapts. Its closed stop now sits about 3°
@@ -59,3 +59,9 @@ Why the mount looks the way it does, in the order the decisions were made.
   margin 3 mm, bushing 10 mm OD, boss restored.
 - X-brace flanges follow the plate outline (no corners sticking out), flat top edge, printed upside down.
 - Knob: 1.2 mm concave waist and 0.8 mm dished top (flanks < 15°, prints without support).
+
+## M6 heat-set inserts
+- Bridge bolts and platform bolts thread into CNC Kitchen M6×6.8 short inserts (D2 8.1 mm, 6.8 mm long, min. wall 3.3 mm) instead of captive nuts.
+  Holes are round, depth L + 1 = 7.8 mm, open on the hanger's inner face and on the platform ribs' inner faces. Platform bolts are now M6×20.
+- Wall around D2 (checked in `holecheck.py`): hanger 8.0 / 10.0 mm, platform ribs 4.0 mm.
+- The x-brace keeps its captive nuts: its flanges follow the plate outline, and hole XB0 is only 3.8 mm from the edge (6.8 mm for XB1), under the 7.35 mm needed (4.05 + 3.3).

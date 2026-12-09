@@ -17,7 +17,7 @@ records why things are the way they are (read it before changing the mechanism).
   Folded state must be held. Cap has end stops and a spring that holds it clipped.
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
   (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU 95A for the grip pad and bushings.
-- Hardware: **only M3 (they own an assortment with heat-set inserts) and M6**.
+- Hardware: **only M3 (they own an assortment with heat-set inserts) and M6**. M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), except the x-brace flanges, which keep captive nuts (wall too thin).
   Joints use 608ZZ bearings (they have a stock). Springs are the only other purchase.
 - They like: triangle/truss look, chamfers, parts that look designed, easy assembly
   (the moving unit is built on the bench and lifted onto a desk bridge).
@@ -73,7 +73,7 @@ organic profiles: it took over 10 min. Chamfers are stepped slabs in `profile_so
 
 - Horizontal holes (in print orientation) are teardrops via `tear_y(..., up=±1)`; `up` is the
   world direction that points up on the print bed for that part. Hex nut traps use
-  `hexy(..., vertex_up=1)`.
+  `hexy(..., vertex_up=1)`. Insert holes are round (`ycyl`); `holecheck.py` checks their wall.
 - New parts: add to `build_all()` (if they move or collide), `export.py` spec (with print
   rotation and quantity), the viewer (`update_viewer.py` + `INFO/PARTS/HW` in `index.html`),
   the README and the drawings if relevant.
