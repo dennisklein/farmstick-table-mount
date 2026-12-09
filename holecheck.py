@@ -30,6 +30,21 @@ def run():
         flag = 'OK' if w >= fm.INS6_W else 'CHECK'
         ok &= flag == 'OK'
         print(f'  {n:16s} wall {w:5.1f}  {flag}')
+    # M3 heat-set inserts (CNC Kitchen M3x5.7 standard): wall around hole D2 must be >= INS3_W
+    # (measured to the outline and windows; the 1 mm stepped edge chamfer at the face is not counted)
+    pp = json.load(open('plate_profile.json'))
+    plate_poly = sg.Polygon(pp['exterior'], pp['holes'])
+    ins3 = [(f'hanger plunger housing {i}', hanger, (fm.K[0] + dx, fm.K[1] + dz)) for i, (dx, dz) in enumerate(fm.PL_INS)] + \
+           [('side plate spool', plate_poly, fm.SPR_S), ('cap leg spool', fm.cap_leg_profile(), fm.SPR_C)]
+    print(f'M3 insert holes: wall around D2 {fm.INS3_D} mm, minimum {fm.INS3_W} mm, depth {fm.INS3_DEPTH:.1f} mm')
+    for n, poly, c in ins3:
+        w = poly.boundary.distance(sg.Point(c)) - fm.INS3_D/2
+        flag = 'OK' if w >= fm.INS3_W else 'CHECK'
+        ok &= flag == 'OK'
+        print(f'  {n:26s} wall {w:5.1f}  {flag}')
+    w = min(6 - 2.83, fm.CAP_TOP - 6 - fm.INS3_D/2)       # cap bridge ends: hole at z = 6 (teardrop tip down), bridge z 0..CAP_TOP
+    flag = 'OK' if w >= fm.INS3_W else 'CHECK'; ok &= flag == 'OK'
+    print(f'  {"cap bridge end":26s} wall {w:5.1f}  {flag}')
     return ok
 if __name__ == '__main__':
     print('ALL OK' if run() else 'SOME HOLES NEED ATTENTION')
