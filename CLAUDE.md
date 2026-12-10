@@ -17,9 +17,10 @@ records why things are the way they are (read it before changing the mechanism).
   Folded state must be held. Cap has end stops and a spring that holds it clipped.
   Plungers have a park position (pull the knob, turn 90°); with both pins out the stick hangs at about 75°.
   Fold and deploy must work with two hands (sequence in the README, Use).
+- Load path (user decision): the **cap hook is the designed load path** for downward loads, the plunger pins are the backup. The pad pressure must sit near the table's front edge (`fea/cap_path.py` gives the friction the hook needs from the CAD sections; keep it below about 0.25, TPU on wood has 0.4 to 0.8).
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
-  (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU 95A for the grip pad and bushings.
-- Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 8.8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), including the x-brace flanges (M6×12 from outside, heads flush in plate counterbores `XB_CB`).
+  (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU: Extrudr FLEX medium (Shore 98A) for the grip pad and bushings.
+- Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). The rods they bought are A2 stainless without a class mark (M8×200, M6×150 for the plunger pins): the analysis gives margins for A2-50 and A2-70 (`fea/materials.py`). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), including the x-brace flanges (M6×12 from outside, heads flush in plate counterbores `XB_CB`).
   Joints use 608ZZ bearings (they have a stock). Race spacers are steel shims DIN 988 8×14×1 (`RING_T`); a DIN 125 washer goes under every M6 head (`WASHER6`). Springs, shims and washers are the other purchases.
 - They like: triangle/truss look, chamfers, parts that look designed, easy assembly
   (the moving unit is built on the bench and lifted onto a desk bridge).
@@ -39,7 +40,7 @@ records why things are the way they are (read it before changing the mechanism).
 | `drawings.py` | Six-sheet A4 drawing set (PDF + PNGs) in `out/drawings/`, incl. a 1:1 drilling template. |
 | `update_viewer.py` | Packs `asm/*.stl` + plate/drawing PNGs into `viewer/` and patches the page text. |
 | `viewer/index.html` | The interactive 3D page (three.js r128 from cdnjs). Published to GitHub Pages by `.github/workflows/pages.yml`: https://dennisklein.github.io/farmstick-table-mount/ |
-| `fea/` | Load cases (`loads.py`), 2D plane-stress FE (`fe2d.py`), SIMP topology optimisation (`topopt.py`, `hanger_opt.py`), outline extraction (`extract.py`), post-processing (`postprocess.py`: stop pads, clearance cuts), smoothing (`smooth.py`: removes grid squiggles, fills slits, restores bosses and keep-outs; `fairing.py`: corner rounding shared with the brace), verification (`verify.py`, `final_fe.py`, `hand_calcs.py`). `joint_features.py`: local plate features added after the smoothing (rounded stop notches, corner gusset, neck, solid foot under the platform bolts); adds material only, safe to rerun. X-brace: 3D voxel FE of the whole frame (`frame3d.py`), 3D SIMP for the side load with bolted joints (`brace_topo3d.py` -> `brace_topo3d_bolts_h3.npz`), outlines (`brace_outline.py`), check vs no brace and the v5 brace (`brace_verify.py` -> `brace_verify.json`). |
+| `fea/` | Load cases (`loads.py`), 2D plane-stress FE (`fe2d.py`), SIMP topology optimisation (`topopt.py`, `hanger_opt.py`), outline extraction (`extract.py`), post-processing (`postprocess.py`: stop pads, clearance cuts), smoothing (`smooth.py`: removes grid squiggles, fills slits, restores bosses and keep-outs; `fairing.py`: corner rounding shared with the brace), verification for both load paths, pins and cap hook (`verify.py`, `final_fe.py`, `hand_calcs.py`, `cap_path.py`, `hanger_fe.py`), material data (`materials.py`), mass of the moving unit from the CAD (`mass_props.py`), deflection budget (`budget.py`). `joint_features.py`: local plate features added after the smoothing (rounded stop notches, corner gusset, neck, solid foot under the platform bolts); adds material only, safe to rerun. X-brace: 3D voxel FE of the whole frame (`frame3d.py`), 3D SIMP for the side load with bolted joints (`brace_topo3d.py` -> `brace_topo3d_bolts_h3.npz`), outlines (`brace_outline.py`), check vs no brace and the v5 brace (`brace_verify.py` -> `brace_verify.json`). |
 | `release/` | Last generated STLs, plate 3MFs and drawings, committed so the user can print without running anything. |
 
 ## Commands
@@ -52,9 +53,10 @@ make plates     # A1 plate layouts + printability report; exits 1 if a part is m
 make drawings   # PDF drawing set
 make viewer     # refresh viewer/ assets
 make release    # all of the above, then copy outputs into release/
-make fea        # FE check of the stored plate/hanger outlines (changes no part)
+make fea        # FE check of the stored plate/hanger outlines for both load paths + hand calcs (changes no part; about 4 min)
 make fea-topo   # NEW topology optimisation -> new plate/hanger outlines (moves them by mm; slow, about 6 min); only on purpose
-make brace      # x-brace outlines from the stored 3D density field + 3D frame check (about 5 min)
+make brace      # x-brace outlines from the stored 3D density field + 3D frame check (about 10 min)
+cd fea && python3 budget.py   # deflection budget, 12 runs of the 3D frame model (about 10 min; --reuse keeps the 3D runs)
 make brace-topo # re-run the 3D x-brace optimisation (slow, about 40 min), then make brace
 ```
 
@@ -72,10 +74,14 @@ spline solids; measure volume on the exported mesh.
    way up). End stops: overlap 0 at cap -2°, 0° and 30°, > 0 at 33° and at -4° (the closed stop touches at about -3.5°). These expectations are assertions in `check.py`.
 2. `make export`: every part `wt=True fits=True`.
 3. `make plates`: no new red (overhang) areas beyond chamfer steps, the pad lip, nut-trap bridges.
-4. If the side plate or hanger outline changed: `cd fea && python3 final_fe.py && python3 hand_calcs.py`
-   and compare with `fea/verify.json` (truss plate: 0.90 mm grip deflection at 60 N hand,
-   11.5 MPa (99.8th percentile) at the 300 N misuse case). If the x-brace or the plate changed: `make brace` and compare
-   `fea/brace_verify.json` (side load LC4, bearing tilt free: 4.9 mm grip sway; v5 brace 5.8, no brace 9.5).
+4. If the side plate or hanger outline changed: `make fea`
+   and compare with `fea/verify.json` and `fea/hand_calcs.json` (truss plate alone, 60 N hand: 0.9 mm at the
+   grip when the pins carry, 0.5 mm when the cap carries; 300 N misuse: member stress 11.5 / 11.1 MPa, hot
+   spot 19.1 / 18.5 MPa on the 0.5 mm mesh). Each part must hold for both load paths (pins, cap hook).
+   If the x-brace, the plate or the platform changed: `make brace` and compare `fea/brace_verify.json`
+   (side load LC4, bearing tilt free: 7.0 mm grip sway; v5 brace 8.1, no brace 14.1), then
+   `cd fea && python3 budget.py` and compare `fea/budget.json` (60 N hand: 1.9 to 2.9 mm at the grip with
+   the whole load path; 40 N side push: 10.3 to 13.8 mm).
 5. `make viewer`, then test the page headlessly (CDN is blocked in some sandboxes: copy
    `three.min.js` and `OrbitControls.js` from `npm i three@0.128.0` next to a test copy).
 

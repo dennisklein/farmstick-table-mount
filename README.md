@@ -43,7 +43,7 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm | 2 | cap | [Extension springs 1×8×35](https://www.amazon.de/dp/B0DTF8H77M) |
 | Compression spring 0.8 × 10 × 20 (ID ≥ 6.5, OD ≤ 12, solid ≤ 9 mm) | 2 | plungers | [Compression springs 0.8×10×20](https://www.amazon.de/dp/B0CNQ4FFP8) |
 
-Use 8.8 steel bolts (not A2 stainless).
+Steel grade: 8.8 has the largest margin. A2 stainless also works: the analysis in `fea/hand_calcs.py` gives the margins for A2-50 and A2-70 (threaded rod often has no class mark). With A2-50 rod, a plunger pin can bend at the 300 N misuse load if the cap hook does not carry.
 
 Shopping notes (links are plain amazon.de product pages, checked by search only, so confirm size, stock and price on the page):
 - One 1 m M8 rod (8.8) gives the pivot axle (165 mm) and the cap-hinge axle (160 mm) for two mounts. The M8 rod fits the 608 bore directly. One M6×150 rod gives two plunger pins (70 mm each). Cut with a hacksaw and deburr the ends. Grind the pin tip round and file the last 8 mm of thread smooth: it slides in the plate and the TPU bushing. The pins are A2 stainless: fine in normal use (about 70 MPa), but a 300 N lean on the platform can bend a pin (about 400 MPa; A2-70 yields at 450, A2-50 at 210). If a pin bends, cut a new one, or use 8.8 rod.
