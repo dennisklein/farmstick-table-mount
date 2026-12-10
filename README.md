@@ -73,7 +73,7 @@ a 26 mm tube does not pass through a plate.
 1. Side plates: M3 insert at the spring spot. Press the 608s into the pockets from the outer face (push on the outer ring only, e.g. with a 22 mm socket in a vise). Press the TPU bushing into the in-use plunger hole.
 2. Inserts: an M6×6.8 insert flush into each of the 6 platform rib holes and the 4 x-brace flange holes, always from the face that touches the plate.
 3. Frame: lay the right plate outer face down. Push the two M8 rods through its bearings as guides. On each rod: inner spacer (5.8 mm), tube, inner spacer. Put the left plate on over both rods. Slide the x-brace and the platform in between the plates and bolt them (x-brace 4× M6×12, platform 6× M6×20, a washer under each head). The bolts pull the plates onto the brace and the ribs; the spacer stack then fills the gap between the inner races exactly. Pull the rods out: the stacks stay trapped between the bearings.
-4. Cap: drill the axle holes of the cap legs (printed 8.1) to 8.0 mm. Inserts in the bridge ends and cap legs, legs to bridge (M3×12). Push the TPU pad into its dovetail pocket (+ glue).
+4. Cap: drill the axle holes of the cap legs (printed 8.1) to 8.0 mm. Inserts in the bridge ends and cap legs. Push each leg onto a bridge end (the V key on the leg goes into the groove), then M3×12. Push the TPU pad into its dovetail pocket (+ glue).
    Glue a `lug_pad` on the bottom face of each cap leg's stop lug (the lug that reaches in over the side plate).
 5. Cap hinge: hold the cap over the hinge, push the 160 mm rod through cap leg, steel shim, the hinge stack, steel shim, cap leg; washer + nyloc on each end.
 6. Spools (M3) and springs: on each side, hook two springs together and hook the chain onto the cap-leg spool
@@ -110,8 +110,14 @@ Tightening torques (PLA creeps, so a joint loses preload over time):
 - Folded, the stick hangs back under the desk, 354 mm below the tabletop underside, from 176 to 411 mm behind the table edge.
   This is in the knee zone. Check the knee room at both mount positions.
 - Make a cardboard mock-up of the platform (240 × 200 mm, 244 mm below the tabletop) and sit at the desk with it before you drill.
-- The cap sits flat on tabletops from 39.5 to 40.5 mm thick (`make check` prints the range). Measure your tabletop;
-  if it is outside that range, change `TOP_T` and check again.
+- The front edge is a live edge: the top surface is 10 mm shorter than the bottom. The model assumes the bottom edge
+  is 48 mm in front of the plank and the top edge 10 mm behind it (`EDGE_TOP_X`, `EDGE_BOT_X`, not confirmed yet).
+  Measure both edges from the plank's front face at each mount position, set the two values and run `make check`.
+  Only the TPU pad follows the edge: its land sits on flat wood just behind the round-over of the top edge.
+- The cap is a hook: it holds by friction under the pad's land. With the top edge 10 mm back it needs a friction
+  coefficient of 0.23 on a 40 mm tabletop and up to 0.30 from 38.5 to 41 mm (`make check` prints it). Test your table: put the
+  printed pad, land down, with a weight on a loose board of the same wood (or on the tabletop with the desk tilted), and tilt it until it slides.
+  It must hold to at least 17° (0.3). If it slides earlier (wax or oil finish), keep both plunger pins in when you use the stick.
 - The stick's hole pattern is not confirmed: Thrustmaster gives 2× M6 for this base family, probably 50 mm apart.
   The slots accept 50 mm in both directions. Measure the stick before you print the platform.
 

@@ -12,33 +12,68 @@ def rot(g, a, c):                       # world rotation about +Y by a deg = clo
     return sa.rotate(g, -a, origin=c)
 
 
+MU_MAX = 0.30                           # friction the hook may need at its contact, 38.5-41 mm (TPU on wood: about 0.4-0.8)
+MU_NOM = 0.25                           # the same for 39.5-40.5 mm
+LEG_CLEAR = 1.0                         # cap leg to the front face of the tabletop, at rest
+DT = (-1.5, -1.0, -0.5, 0.0, 0.5, 1.0)  # tabletop thickness - TOP_T
+
+
 def cap_section():
-    """Cap bridge (PLA) and TPU pad, section at y = 0."""
+    """Cap (PLA: bridge and legs), TPU pad body and TPU land; section at y = 0, cap at 0 deg."""
     z0, p, g = fm.CAP_Z0, fm.PAD, fm.PAD['gap']
     t = fm.CAP_TOP
     br = sg.Polygon([(-39, z0), (fm.UP_X[1] - 3, z0), (fm.UP_X[1], z0 + 3), (fm.UP_X[1], z0 + t - 3), (fm.UP_X[1] - 3, z0 + t),
                      (-42, z0 + t), (-45, z0 + t - 3), (-45, z0 + 6)])
-    pad = sg.box(p['x0'] + p['lip'] + g, z0 - p['proud'], p['x1'] - p['lip'] - g, z0 + 0.01)
-    return br.union(fm.cap_leg_profile()), pad
+    zb = z0 - p['proud']
+    pad = sg.box(p['x0'] + p['lip'] + g, zb, p['x1'] - p['lip'] - g, z0 + 0.01)
+    x1, x0 = fm.PAD_LAND_X1, fm.PAD_LAND_X1 - p['land_l']
+    hr = p['land_h'] - p['land_l'] * math.tan(math.radians(p['land_tilt']))
+    land = sg.Polygon([(x0, zb + 0.01), (x1, zb + 0.01), (x1, zb - p['land_h'] + 0.5), (x1 - 0.5, zb - p['land_h']), (x0, zb - hr)])
+    return br.union(fm.cap_leg_profile()), pad, land
 
 
-def rest_angle(dt):
-    """Cap angle where it comes to rest on a tabletop dt mm thicker than TOP_T (the frame hangs
-    from the underside), and what touches. The spring closes the cap toward STOP_CLOSED."""
-    pla, pad = cap_section()
-    table = sg.box(-420, -fm.TOP_T, 0, dt)
-    hit = lambda a: rot(pla, a, fm.H).intersection(table).area > 1e-4 or rot(pad, a, fm.H).intersection(table).area > 1e-4
+def table(dt, dx=0.0):
+    """Tabletop dt mm thicker than TOP_T (the frame hangs from the underside, so the top moves up),
+    edge moved dx mm forward."""
+    t = sa.translate(fm.table_section(), dx, dt)
+    return t.union(sg.box(-420, fm.UNDER, fm.EDGE_BOT_X + dx, fm.UNDER + dt + 0.01)) if dt > 0 else t
+
+
+def need_mu(tb, c):
+    """Friction the hook needs at contact c: the cap is a two-force link, so the contact force points
+    from H to c; tan of its angle to the table's surface normal at c (on the round-over too)."""
+    ring = list(tb.exterior.coords)
+    i = min(range(len(ring) - 1), key=lambda k: sg.LineString(ring[k:k + 2]).distance(c))
+    (x0, z0), (x1, z1) = ring[i], ring[i + 1]
+    t = math.atan2(z1 - z0, x1 - x0)
+    n = (-math.sin(t), math.cos(t))
+    if n[1] < 0: n = (-n[0], -n[1])                       # outward normal of the top side points up
+    f = (c.x - fm.H[0], c.y - fm.H[1])
+    cos_ = (f[0]*n[0] + f[1]*n[1]) / math.hypot(*f)
+    return math.tan(math.acos(max(-1.0, min(1.0, cos_))))
+
+
+def rest(dt, dx=0.0):
+    """Where the spring lays the cap on the tabletop: angle, the part that touches, the contact
+    point, the friction the hook needs there, and the gap from the cap legs to the front face."""
+    from shapely.ops import nearest_points
+    pla, pad, land = cap_section()
+    tb = table(dt, dx)
+    parts = (('PLA', pla), ('pad', pad), ('land', land))
+    hit = lambda a: any(rot(g, a, fm.H).intersection(tb).area > 1e-4 for _, g in parts)
     if not hit(STOP_CLOSED):
-        return STOP_CLOSED, 'stop (pad does not touch)'
+        return dict(a=STOP_CLOSED, who='none (closed stop)', x=None, mu=None, leg=None)
     lo, hi = STOP_CLOSED, 30.0
     for _ in range(40):
         m = (lo + hi) / 2
         lo, hi = (m, hi) if hit(m) else (lo, m)
     a = hi + 1e-3
-    p_, g_ = fm.PAD, fm.PAD['gap']
-    bot = [list(rot(sg.Point(x, fm.CAP_Z0 - p_['proud']), a, fm.H).coords)[0] for x in (p_['x0'] + p_['lip'] + g_, 0.0)]
-    who = 'PLA' if rot(pla, a, fm.H).distance(table) < rot(pad, a, fm.H).distance(table) - 0.01 else 'pad'
-    return a, f'{who} touches; pad gap at its rear end {bot[0][1] - dt:.2f} mm, at the table edge {bot[1][1] - dt:.2f} mm'
+    d = {n: rot(g, a, fm.H).distance(tb) for n, g in parts}
+    who = min(d, key=d.get)
+    c = nearest_points(rot(dict(parts)[who], a, fm.H), tb)[1]
+    mu = need_mu(tb, c)
+    leg = rot(fm.cap_leg_profile(), a, fm.H).distance(sa.translate(fm.table_section(), dx, 0).difference(sg.box(-420, -3, 50, 50)))
+    return dict(a=a, who=who, x=c.x, mu=mu, leg=leg)
 
 
 def spring_len(a):
@@ -48,13 +83,16 @@ def spring_len(a):
 
 def run():
     ok = True
-    print('cap rest on the tabletop (spring closes it):')
-    for dt in (-2.0, -1.0, -0.5, 0.0, 0.5, 1.0):
-        a, why = rest_angle(dt)
-        good = -2.5 <= a <= 1.0 or dt != 0.0
-        ok &= good
-        print(f'  tabletop {fm.TOP_T + dt:5.1f} mm: rest at {a:5.2f} deg  ({why}){"" if good else "  CHECK"}')
-    a_rest = rest_angle(0.0)[0]
+    print(f'cap rest on the tabletop (spring closes it); front edge top x = {fm.EDGE_TOP_X}, bottom x = {fm.EDGE_BOT_X}:')
+    for dx in (0.0, -3.0, 3.0):
+        for dt in DT:
+            r = rest(dt, dx)
+            good = r['who'] == 'land' and r['mu'] <= (MU_NOM if abs(dt) <= 0.5 else MU_MAX) and r['leg'] >= LEG_CLEAR
+            ok &= good or dx != 0.0                  # the edge moved 3 mm back or forward: report only
+            print(f'  {"" if dx == 0 else f"edge {dx:+.0f} mm, "}tabletop {fm.TOP_T + dt:4.1f} mm: rest {r["a"]:5.2f} deg on {r["who"]:4s}'
+                  + (f' at x {r["x"]:6.1f}, friction needed {r["mu"]:.2f}, cap leg {r["leg"]:4.1f} mm from the edge' if r['x'] is not None else '')
+                  + ('' if good else ('  CHECK' if dx == 0 else '  (outside the design range)')))
+    a_rest = rest(0.0)['a']
     print(f'spring chain: {fm.SPR_N} x in series, free {fm.SPR_FREE} mm, rate {fm.SPR_RATE:.2f} N/mm, initial tension {fm.SPR_FI[0]:.0f}..{fm.SPR_FI[1]:.0f} N')
     rows = []
     for name, a in (('closed stop', STOP_CLOSED), ('at rest', a_rest), ('cap 10', 10), ('cap 20', 20), ('open stop', fm.CAP_OPEN), ('past stop', fm.CAP_OPEN + 1)):

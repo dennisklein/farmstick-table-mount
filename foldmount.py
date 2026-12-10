@@ -4,7 +4,8 @@ CadQuery 2.x.  Units: mm.
 
 World frame (assembly, deployed):
   X = forward (toward you), Y = sideways, Z = up.
-  Origin = top front edge of the tabletop, centred on the mount.
+  Origin = at tabletop height, PLANK_SET in front of the plank's front face, centred on the mount
+  (the front edge of a square tabletop; see EDGE_* for the real, sloped live edge).
 
 Parts per mount: see README.md. Hardware is M3 and M6 (heat-set inserts), plus M8 axles at the pivot and the cap hinge.
 """
@@ -14,6 +15,12 @@ import cadquery as cq
 # ---------------- table ----------------
 TOP_T = 40.0          # tabletop thickness
 PLANK_SET = 48.0      # front face of plank, behind front edge
+# Front edge: a live edge, 10 mm shorter on the top surface than on the bottom (measured).
+# Positions in X from the origin; which of the two edges is 48 mm in front of the plank is
+# not confirmed yet (this assumes the bottom one). Change only these and run make check.
+EDGE_TOP_X = -10.0    # top front edge
+EDGE_BOT_X = 0.0      # bottom front edge
+EDGE_R = 4.0          # assumed round-over of the top front edge (natural edge): no pad contact there
 PLANK_H = 70.0        # plank height below underside
 PLANK_T = 26.0        # plank thickness
 UNDER = -TOP_T
@@ -436,7 +443,7 @@ def inner_spacer():
 
 CAP_Z0 = 0.8                  # underside of cap bridge and cap legs above the tabletop at cap 0 deg:
                               # the TPU pad (0.5 proud) then sits flat, 0.3 mm above the nominal top
-CAP_TOP = 12.0                # cap bridge height (top at CAP_Z0 + CAP_TOP)
+CAP_TOP = 15.0                # cap bridge and leg arm height (top at CAP_Z0 + CAP_TOP): the arm carries the hook's bending
 BR_X = (-30.0, 12.0)          # bridge bolt X positions
 BR_Z = CAP_Z0 + 6.0           # bridge bolt height
 
@@ -450,6 +457,19 @@ def cap_leg_profile():
              _sg.Polygon([(UP_X[0] + 2, -177), (UP_X[0] + 2, -154), (-13.5, -163), (-13.5, -177)])]   # tail: 1.5 mm margin around the stop lug's root
     p = _so.unary_union(parts)
     return p.buffer(2.5, join_style=1).buffer(-2.5, join_style=1).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
+
+
+KEY = dict(x0=-24.0, x1=6.0, h=3.0, c=0.2)   # V key: leg tongue into a groove in the bridge end, between the M3 screws
+# The tongue (45 deg flanks, h deep, 2h wide at the root, centred on BR_Z) carries the shear between
+# bridge and leg, so the M3 inserts only clamp. c: clearance of the groove all round.
+
+
+def key_prism(grow=0.0):
+    """V tongue on the +Y leg (world frame), grown by `grow` on every face (groove: grow = KEY['c'])."""
+    k, y = KEY, Y_KN0
+    pts = [(y + 1.0, BR_Z - k['h'] - 1.0 - grow*math.sqrt(2)), (y + 1.0, BR_Z + k['h'] + 1.0 + grow*math.sqrt(2)),
+           (y - k['h'] - grow*math.sqrt(2), BR_Z)]
+    return prism_yz(pts, k['x0'] - grow, k['x1'] + grow)
 
 
 LUG_PAD = 1.0                 # TPU strip glued on the lug's bottom face: damps the closed stop (cap released away from the table)
@@ -476,6 +496,7 @@ def cap_leg(side=+1):
     lug = [(-12, zb), (xe(zb) - 0.6, zb), (xe(-165) - 0.6, -165), (-12, -165)]
     lug = list(_round(lug, STOP_R).exterior.coords)[:-1]           # R 2 corners: the plate's stop notches get the same radius
     s = s.union(prism(lug, Y_IN + 5, y0 + 2.0))                   # root runs 2 mm into the leg, past the 1 mm chamfer
+    s = s.union(key_prism())                                      # V key into the cap bridge (prints on the up face)
     if side < 0:
         s = mirror_y(s)
     return s
@@ -502,10 +523,18 @@ def cap_bridge():
         s = s.cut(tear_y(x, 6, INS3_D/2, w - INS3_DEPTH, w + 1, up=-1))
         s = s.cut(tear_y(x, 6, INS3_D/2, -w - 1, -w + INS3_DEPTH, up=-1))
     s = cap_bridge_pocket(s)
+    g = key_prism(KEY["c"]).translate((0, 0, -CAP_Z0))                 # V grooves for the legs' keys
+    s = s.cut(g).cut(mirror_y(g))
     return s.translate((0, 0, CAP_Z0))
 
 
-PAD = dict(x0=-36.0, x1=20.0, w=47.0, lip=1.0, lip_t=0.8, chamber=1.4, proud=0.5, gap=0.15)
+PAD = dict(x0=-36.0, x1=20.0, w=47.0, lip=1.0, lip_t=0.8, chamber=1.4, proud=0.5, gap=0.15,
+           land_l=7.0, land_h=1.2, land_tilt=2.5)
+PAD_LAND_X1 = EDGE_TOP_X - EDGE_R - 5.0     # front end of the land, behind the round-over: opening the cap 1 deg moves it 2.4 mm forward
+# The cap is a hook: it holds by friction at its contact on the tabletop, and the friction it needs
+# is |x - H_x| / (z - H_z) (contact behind the hinge). So the pad carries a TPU land close to the
+# front edge: land_l long, land_h proud of the pad at its front end, the face tilted land_tilt deg
+# (rear end higher), so the contact stays at the land's front end on thinner tabletops too.
 # TPU grip pad under the cap bridge: a dovetail pocket. The opening is 1 mm smaller all round
 # than the chamber; the walls run out at 45 deg over the lip height (lip = lip_t + 0.2), then
 # straight to the roof. Printed bridge-underside up, the 45 deg walls need no support.
@@ -537,6 +566,12 @@ def tpu_pad(installed=False):
     dv = _frustum(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, p['w'] - p['lip'] - g, p['lip'], 0, p['lip']).mirror("XY").translate((0, 0, fl_t + p['lip']))
     bd = box(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g, fl_t + p['lip'] - 0.01, fl_t + p['lip'] + body_t)
     s = fl.union(dv).union(bd)
+    zb = fl_t + p['lip'] + body_t - 0.01                            # land on the body face
+    x1, x0 = PAD_LAND_X1, PAD_LAND_X1 - p['land_l']
+    hr = p['land_h'] - p['land_l'] * math.tan(math.radians(p['land_tilt']))
+    land = prism([(x0, zb), (x1, zb), (x1, zb + p['land_h'] - 0.5), (x1 - 0.5, zb + p['land_h']), (x0, zb + hr)],
+                 -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g)
+    s = s.union(land)
     if installed:   # flip: body down, flange top 0.05 below the chamber roof
         s = s.mirror("XY")
         bb = s.val().BoundingBox()
@@ -849,8 +884,21 @@ def fit_coupon():
 
 
 # ---------------- proxies (not printed) ----------------
+def table_section():
+    """Tabletop in X-Z: sloped front face from (EDGE_TOP_X, 0) to (EDGE_BOT_X, UNDER), top corner rounded EDGE_R."""
+    import shapely.geometry as _sg
+    t = _sg.Polygon([(-420, 0), (EDGE_TOP_X, 0), (EDGE_BOT_X, UNDER), (-420, UNDER)])
+    r, L = EDGE_R, math.hypot(EDGE_BOT_X - EDGE_TOP_X, UNDER)
+    u = ((EDGE_BOT_X - EDGE_TOP_X) / L, UNDER / L)                  # down the face
+    n = (u[1], -u[0])                                               # face normal into the wood
+    s_ = (-r - r*n[1]) / u[1]                                       # fillet centre: z = -r, r from the face
+    c = (EDGE_TOP_X + s_*u[0] + r*n[0], -r)
+    corner = _sg.Polygon([(c[0], 0), (EDGE_TOP_X, 0), (c[0] - r*n[0], c[1] - r*n[1]), c])
+    return t.difference(corner.difference(_sg.Point(c).buffer(r, 64)))
+
+
 def table_proxy():
-    t = box(-420, 0, -220, 220, UNDER, 0)
+    t = prism([tuple(p) for p in table_section().exterior.coords[:-1]], -220, 220)
     p = box(PLANK_BACK, PLANK_FRONT, -220, 220, PLANK_BOTTOM, UNDER)
     return t, p
 

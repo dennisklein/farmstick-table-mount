@@ -253,8 +253,7 @@ Why the mount looks the way it does, in the order the decisions were made.
 ## Cap, stick interface and leg zone (v7, design review W18-W26, O1, O6)
 - Cap seat: at cap 0° the pad stood 0.5 mm into the tabletop, so the cap rested 1.5° open on the table's
   front edge (line contact). The cap bridge and the leg tops now sit `CAP_Z0` = 0.8 mm higher: the pad is
-  0.3 mm above the nominal top and the spring lays it flat (rest -0.3°). `capcheck.py` gives the rest angle
-  for tabletops 38 to 41 mm: the pad sits flat from 39.5 to 40.5 mm; thinner tops rest on the cap legs at the edge.
+  0.3 mm above the nominal top. (The live edge below changed the contact to a land on the pad.)
 - Correction to v2: with friction under the TPU pad, the cap is a self-locking hook and can carry load (review W6).
 - Cap spring: the bought 1.0 × 8 × 35 springs (rated 2.5 kg) stretch about 12-15 mm, the old posts needed 17 mm.
   A search over post positions (plate material, insert wall, clear of the hinge nut, the pivot nut and the
@@ -276,3 +275,24 @@ Why the mount looks the way it does, in the order the decisions were made.
 - TPU bushing: sits on a 2 mm floor at the bottom of a blind seat, so the pin cannot push it through.
 - `fit_coupon`: each fit three times, one step apart, to tune `BRG_FIT`, `INS3_D`, `INS6_D` and the pin holes
   before the long prints.
+- Cap as the main load path (user's choice; the plunger pins are the backup). The cap is a two-force link from the
+  hinge H to its contact on the tabletop, so it holds only by friction there: needed friction = |x - H_x| / (z - H_z),
+  smallest for a contact near the front edge. A stop on the front face of the tabletop does not help: every contact
+  force above H that pushes the cap forward opens it.
+- Live edge (measured): the top surface is 10 mm shorter than the bottom. `EDGE_TOP_X`, `EDGE_BOT_X` (model: bottom
+  edge 48 mm in front of the plank, not confirmed) and `EDGE_R` (assumed 4 mm round-over) set `table_section()`, the
+  table proxy and the pad. The flat seat put the contact on the pad's rear end (friction 0.38). Now a TPU land on
+  the pad, 7 mm long, 1.2 mm proud, face tilted 2.5° (rear end higher), ends 5 mm behind the round-over
+  (`PAD_LAND_X1`). The friction counts the surface normal: on the round-over it leans forward and adds about 0.07,
+  and a thicker tabletop opens the cap, which moves the land forward 2.4 mm per degree. So the land starts 5 mm back:
+  contact at x -22 to -13 for tabletops 38.5 to 41 mm, friction 0.23 at 40 mm, 0.21-0.24 for 39.5-40.5 mm,
+  0.28 at 38.5 and 0.30 at 41 (there the land reaches the round-over). Cap legs 1.4 mm or more clear of the
+  bottom corner. Each mm the edge sits further back costs about 0.007 on flat wood; set `EDGE_TOP_X` from the
+  measurement, and only the TPU pad changes.
+- Cap arm 15 mm high (`CAP_TOP`, was 12): with the contact 13 mm further back, the leg's top arm was the weakest
+  spot in the cap at the misuse load (36 MPa, 1.1x); bending stress goes with 1/h², so about 23 MPa now.
+- V key: a 45° tongue (3 mm) on each cap leg's inner face sits in a groove in the bridge end (0.2 mm clearance,
+  closed ends), between the two M3 screws. It carries the bridge-to-leg shear in Z and X, so the M3 inserts
+  (59 MPa edge pressure at the misuse load before) only clamp. The 45° flanks wedge: about 230 N axial on each
+  M3 screw at the misuse load. The screw carries it easily; the insert's pull-out is not rated here. Flatter flanks
+  would wedge less but need support in the bridge groove. The legs go on the bridge sideways, before the hinge axle.

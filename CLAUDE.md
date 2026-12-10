@@ -9,6 +9,9 @@ records why things are the way they are (read it before changing the mechanism).
 
 - Table: tabletop 40 mm thick. A front plank (apron) sits 48 mm behind the front edge,
   70 mm high below the top, 26 mm thick. All mounting must be behind the plank.
+  The front edge is a live (natural) edge: the top surface is 10 mm shorter than the bottom (`EDGE_TOP_X`, `EDGE_BOT_X`;
+  which edge the 48 mm refers to is not confirmed, the model assumes the bottom one).
+- The cap hook is the main load path in use (the user's choice); the plunger pins are the backup.
 - Joystick: Thrustmaster SimTask FarmStick, 230 H × 190 W × 185 D mm, about 0.85 kg,
   M6 holes underneath, probably 2× M6 50 mm apart (Thrustmaster base family; **not measured yet**). USB cable at the rear of the base.
   The platform has a cross of M6 slots as a placeholder; update `platform()` once measured.
@@ -30,11 +33,11 @@ records why things are the way they are (read it before changing the mechanism).
 
 | File | What it does |
 |---|---|
-| `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = top front edge of the tabletop, centred on the mount. `build_all()` returns the assembly (deployed). |
+| `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = at tabletop height, 48 mm in front of the plank (the bottom front edge), centred on the mount. `build_all()` returns the assembly (deployed). |
 | `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
-| `capcheck.py` | Cap and deploy stop in 2D (fast): cap rest angle for tabletops 38-41 mm, spring chain length/force/torque over the cap travel, deploy-stop angle. Exits 1 on a broken limit. Run by `make check`. |
+| `capcheck.py` | Cap and deploy stop in 2D (fast): cap rest angle, contact point and the friction the hook needs for tabletops 38.5-41 mm and the live edge ±3 mm, spring chain length/force/torque over the cap travel, deploy-stop angle. Exits 1 on a broken limit. Run by `make check`. |
 | `check.py` | Mechanism check: fold sweep 0–140° with cap open (knobs and pins parked), cap travel, end stops, snap-over on deploy, pins engaged at 0° and 140°, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |
 | `export.py` | Print-oriented STLs in `out/stl/` (+ STEP assembly in `out/`). Reports bed fit. |
 | `print_plates.py` | Packs STLs onto A1 plates, flags overhangs > 50°, estimates mass/time, writes `out/plates/*.png|.3mf|plates.json`. |
