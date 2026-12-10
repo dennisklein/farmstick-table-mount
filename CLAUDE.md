@@ -9,8 +9,9 @@ records why things are the way they are (read it before changing the mechanism).
 
 - Table: tabletop 40 mm thick. A front plank (apron) sits 48 mm behind the front edge,
   70 mm high below the top, 26 mm thick. All mounting must be behind the plank.
-  The front edge is a live (natural) edge: the top surface is 10 mm shorter than the bottom (`EDGE_TOP_X`, `EDGE_BOT_X`;
-  which edge the 48 mm refers to is not confirmed, the model assumes the bottom one).
+  The front edge is a live (natural) edge, measured per mount (`MOUNTS`): right mount bottom edge 48-51 mm from the
+  plank, top 4-10 mm shorter; left mount bottom 41-47 mm, top 8-10 mm shorter. The model shows the right mount
+  (`EDGE_TOP_X`, `EDGE_BOT_X`); only the TPU pad differs per mount (`tpu_pad(mount=)`, plate 9).
 - The cap hook is the main load path in use (the user's choice); the plunger pins are the backup.
 - Joystick: Thrustmaster SimTask FarmStick, 230 H × 190 W × 185 D mm, about 0.85 kg,
   M6 holes underneath, probably 2× M6 50 mm apart (Thrustmaster base family; **not measured yet**). USB cable at the rear of the base.

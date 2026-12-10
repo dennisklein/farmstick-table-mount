@@ -292,6 +292,12 @@ Why the mount looks the way it does, in the order the decisions were made.
   0.28 at 38.5 and 0.30 at 41 (there the land reaches the round-over). Cap legs 1.4 mm or more clear of the
   bottom corner. Each mm the edge sits further back costs about 0.007 on flat wood; set `EDGE_TOP_X` from the
   measurement, and only the TPU pad changes.
+- Measured edges (user, plank front face to the edge, along each mount): right mount bottom 48-51 mm, top 4-10 mm
+  shorter; left mount bottom 41-47 mm, top 8-10 mm shorter (`MOUNTS`). Only the TPU pad changes per mount:
+  `pad_land_x1()` puts the land 5 mm behind the round-over where the top edge sits furthest back (right -19,
+  left -26). `capcheck.py` checks both mounts over the measured ranges, tabletop 39.5-40.5 mm: right 0.21-0.24,
+  cap legs 1.1 mm or more from the bottom edge (51 mm); left 0.27-0.30 (the top edge up to 17 mm back puts the
+  contact 6 mm further from H; the floor there is about 0.27). Mechanism check at both extremes: same results.
 - Cap arm 15 mm high (`CAP_TOP`, was 12): with the contact 13 mm further back, the leg's top arm was the weakest
   spot in the cap at the misuse load (36 MPa, 1.1x); bending stress goes with 1/h², so about 23 MPa now.
 - V key: a 45° tongue (3 mm) on each cap leg's inner face sits in a groove in the bridge end (0.2 mm clearance,

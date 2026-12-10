@@ -15,10 +15,11 @@ import cadquery as cq
 # ---------------- table ----------------
 TOP_T = 40.0          # tabletop thickness
 PLANK_SET = 48.0      # front face of plank, behind front edge
-# Front edge: a live edge, 10 mm shorter on the top surface than on the bottom (measured).
-# Positions in X from the origin; which of the two edges is 48 mm in front of the plank is
-# not confirmed yet (this assumes the bottom one). Change only these and run make check.
-EDGE_TOP_X = -10.0    # top front edge
+# Front edge: a live edge. Measured from the plank's front face at each mount, along the mount's
+# width: B to the bottom edge, A to the top edge (X here = distance - PLANK_SET).
+MOUNTS = {'R': dict(bot=(0.0, 3.0), top=(-10.0, -1.0)),     # right mount: B 48-51 mm, A 4-10 mm shorter
+          'L': dict(bot=(-7.0, -1.0), top=(-17.0, -9.0))}   # left mount: B 41-47 mm, A 8-10 mm shorter
+EDGE_TOP_X = -10.0    # modelled tabletop (right mount): top front edge
 EDGE_BOT_X = 0.0      # bottom front edge
 EDGE_R = 4.0          # assumed round-over of the top front edge (natural edge): no pad contact there
 PLANK_H = 70.0        # plank height below underside
@@ -530,7 +531,13 @@ def cap_bridge():
 
 PAD = dict(x0=-36.0, x1=20.0, w=47.0, lip=1.0, lip_t=0.8, chamber=1.4, proud=0.5, gap=0.15,
            land_l=7.0, land_h=1.2, land_tilt=2.5)
-PAD_LAND_X1 = EDGE_TOP_X - EDGE_R - 5.0     # front end of the land, behind the round-over: opening the cap 1 deg moves it 2.4 mm forward
+def pad_land_x1(mount='R'):
+    """Front end of the pad's land for a mount: 5 mm behind the round-over of the top edge where it sits
+    furthest back (opening the cap 1 deg moves the land 2.4 mm forward). Only the TPU pad differs per mount."""
+    return min(MOUNTS[mount]['top']) - EDGE_R - 5.0
+
+
+PAD_LAND_X1 = pad_land_x1('R')                  # the modelled pad (right mount, -19); left mount -26
 # The cap is a hook: it holds by friction at its contact on the tabletop, and the friction it needs
 # is |x - H_x| / (z - H_z) (contact behind the hinge). So the pad carries a TPU land close to the
 # front edge: land_l long, land_h proud of the pad at its front end, the face tilted land_tilt deg
@@ -555,7 +562,7 @@ def cap_bridge_pocket(s):
     return s.cut(box(p['x0'] + p['lip'], p['x1'] - p['lip'], -p['w'] + p['lip'], p['w'] - p['lip'], -1, 0.01))
 
 
-def tpu_pad(installed=False):
+def tpu_pad(installed=False, mount='R'):
     """Flange (in the chamber) + body (through the lip opening, 0.5 mm proud).
     Built flange-down for printing; installed=True places it in the cap bridge."""
     p, g = PAD, PAD['gap']
@@ -567,7 +574,8 @@ def tpu_pad(installed=False):
     bd = box(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g, fl_t + p['lip'] - 0.01, fl_t + p['lip'] + body_t)
     s = fl.union(dv).union(bd)
     zb = fl_t + p['lip'] + body_t - 0.01                            # land on the body face
-    x1, x0 = PAD_LAND_X1, PAD_LAND_X1 - p['land_l']
+    x1 = PAD_LAND_X1 if mount == 'R' else pad_land_x1(mount)
+    x0 = x1 - p['land_l']
     hr = p['land_h'] - p['land_l'] * math.tan(math.radians(p['land_tilt']))
     land = prism([(x0, zb), (x1, zb), (x1, zb + p['land_h'] - 0.5), (x1 - 0.5, zb + p['land_h']), (x0, zb + hr)],
                  -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g)

@@ -18,7 +18,8 @@ numbers for this table (`fea/topopt.py`, `fea/hanger_opt.py`, `fea/smooth.py`): 
 
 ## Print (Bambu Lab A1)
 Extrudr PLA NX2, 5 walls, 5 top/bottom layers, 40 % gyroid, 0.2 mm. TPU: Extrudr Flex Medium (98A) for
-`tpu_pad`, `tpu_bushing`, `upstop` and `lug_pad`. No supports. Use a brim on the platform (240 × 200 mm first layer).
+`tpu_bushing`, `upstop`, `lug_pad` and the pads. The pad differs per mount (its land follows the table edge):
+plate 9 has `tpu_pad_R` (right mount) and `tpu_pad_L` (left mount); print plate 9 once, every other plate twice. No supports. Use a brim on the platform (240 × 200 mm first layer).
 Print the two pivot tubes on their own plate (plate 7) with a 5 mm brim. The fit coupon is on plate 8.
 About 61 h and 1.3 kg PLA per mount (rough estimate).
 Keep the mount below about 45 °C (no direct sun, not near a radiator): PLA loses its press fits and bolt preload first.
@@ -110,12 +111,14 @@ Tightening torques (PLA creeps, so a joint loses preload over time):
 - Folded, the stick hangs back under the desk, 354 mm below the tabletop underside, from 176 to 411 mm behind the table edge.
   This is in the knee zone. Check the knee room at both mount positions.
 - Make a cardboard mock-up of the platform (240 × 200 mm, 244 mm below the tabletop) and sit at the desk with it before you drill.
-- The front edge is a live edge: the top surface is 10 mm shorter than the bottom. The model assumes the bottom edge
-  is 48 mm in front of the plank and the top edge 10 mm behind it (`EDGE_TOP_X`, `EDGE_BOT_X`, not confirmed yet).
-  Measure both edges from the plank's front face at each mount position, set the two values and run `make check`.
-  Only the TPU pad follows the edge: its land sits on flat wood just behind the round-over of the top edge.
+- The front edge is a live edge. Measured from the plank's front face along each mount (`MOUNTS` in `foldmount.py`):
+  right mount bottom edge 48 to 51 mm, top edge 4 to 10 mm shorter; left mount bottom edge 41 to 47 mm, top edge
+  8 to 10 mm shorter. Only the TPU pad follows the edge: its land sits on flat wood behind the round-over of the top
+  edge where it is furthest back, so each mount has its own pad (`tpu_pad_R`, `tpu_pad_L`). `make check` checks both
+  mounts over these ranges.
 - The cap is a hook: it holds by friction under the pad's land. With the top edge 10 mm back it needs a friction
-  coefficient of 0.23 on a 40 mm tabletop and up to 0.30 from 38.5 to 41 mm (`make check` prints it). Test your table: put the
+  coefficient of 0.21 to 0.24 at the right mount and 0.27 to 0.30 at the left mount, where the top edge sits up to
+  17 mm further back (`make check` prints it). If you can, put the left mount where its top edge sits furthest forward. Test your table: put the
   printed pad, land down, with a weight on a loose board of the same wood (or on the tabletop with the desk tilted), and tilt it until it slides.
   It must hold to at least 17° (0.3). If it slides earlier (wax or oil finish), keep both plunger pins in when you use the stick.
 - The stick's hole pattern is not confirmed: Thrustmaster gives 2× M6 for this base family, probably 50 mm apart.
@@ -132,7 +135,7 @@ Fold:
 1. Park one plunger. The other pin still holds the stick.
 2. Hold the grip with one hand. Park the second plunger with the other hand. Your hand now holds the stick.
 3. Lift the cap with the free hand (it stops at 30°) and let the stick swing down slowly.
-   Release the cap when it is clear of the table edge.
+   Release the cap when it is clear of the table edge (after about 25° of the swing).
 4. Let the stick come to rest at about 75°. Turn both knobs back: the pins now rest on the side plates.
 5. Push the stick back until both pins click in at 140°.
 

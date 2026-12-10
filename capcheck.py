@@ -81,17 +81,40 @@ def spring_len(a):
     return math.dist(c, fm.SPR_S)
 
 
+def mounts():
+    """Each mount over its measured edge (MOUNTS: bottom and top edge ranges along the mount's width,
+    the top edge 4 mm or more behind the bottom one) and tabletops 39.5 to 40.5 mm, with its own pad."""
+    ok, keep = True, (fm.EDGE_TOP_X, fm.EDGE_BOT_X, fm.PAD_LAND_X1)
+    print('measured edges, each mount with its own pad (tabletop 39.5-40.5 mm):')
+    for m, e in fm.MOUNTS.items():
+        fm.PAD_LAND_X1 = fm.pad_land_x1(m)
+        rows = []
+        for bot in e['bot']:
+            for top in e['top']:
+                if top > bot - 4.0: continue
+                fm.EDGE_BOT_X, fm.EDGE_TOP_X = bot, top
+                rows += [(rest(dt), bot, top, dt) for dt in (-0.5, 0.0, 0.5)]
+        bad = [w for w in rows if w[0]['who'] != 'land' or w[0]['mu'] > MU_MAX or w[0]['leg'] < LEG_CLEAR]
+        mu = max(rows, key=lambda w: w[0]['mu']); leg = min(rows, key=lambda w: w[0]['leg'])
+        print(f'  {m}: land front at x {fm.PAD_LAND_X1:.0f}; friction needed {min(w[0]["mu"] for w in rows):.2f} to {mu[0]["mu"]:.2f}'
+              f' (worst: top edge {mu[2]:.0f}, bottom {mu[1]:.0f}, tabletop {fm.TOP_T + mu[3]:.1f} mm);'
+              f' cap leg at least {leg[0]["leg"]:.1f} mm from the edge (bottom edge {leg[1]:.0f})' + ('' if not bad else f'  CHECK ({len(bad)} cases)'))
+        ok &= not bad
+    fm.EDGE_TOP_X, fm.EDGE_BOT_X, fm.PAD_LAND_X1 = keep
+    return ok
+
+
 def run():
     ok = True
-    print(f'cap rest on the tabletop (spring closes it); front edge top x = {fm.EDGE_TOP_X}, bottom x = {fm.EDGE_BOT_X}:')
-    for dx in (0.0, -3.0, 3.0):
-        for dt in DT:
-            r = rest(dt, dx)
-            good = r['who'] == 'land' and r['mu'] <= (MU_NOM if abs(dt) <= 0.5 else MU_MAX) and r['leg'] >= LEG_CLEAR
-            ok &= good or dx != 0.0                  # the edge moved 3 mm back or forward: report only
-            print(f'  {"" if dx == 0 else f"edge {dx:+.0f} mm, "}tabletop {fm.TOP_T + dt:4.1f} mm: rest {r["a"]:5.2f} deg on {r["who"]:4s}'
-                  + (f' at x {r["x"]:6.1f}, friction needed {r["mu"]:.2f}, cap leg {r["leg"]:4.1f} mm from the edge' if r['x'] is not None else '')
-                  + ('' if good else ('  CHECK' if dx == 0 else '  (outside the design range)')))
+    print(f'cap rest on the tabletop (spring closes it); modelled edge: top x = {fm.EDGE_TOP_X}, bottom x = {fm.EDGE_BOT_X}:')
+    for dt in DT:
+        r = rest(dt)
+        good = r['who'] == 'land' and r['mu'] <= (MU_NOM if abs(dt) <= 0.5 else MU_MAX) and r['leg'] >= LEG_CLEAR
+        ok &= good
+        print(f'  tabletop {fm.TOP_T + dt:4.1f} mm: rest {r["a"]:5.2f} deg on {r["who"]:4s}'
+              + (f' at x {r["x"]:6.1f}, friction needed {r["mu"]:.2f}, cap leg {r["leg"]:4.1f} mm from the edge' if r['x'] is not None else '')
+              + ('' if good else '  CHECK'))
+    ok &= mounts()
     a_rest = rest(0.0)['a']
     print(f'spring chain: {fm.SPR_N} x in series, free {fm.SPR_FREE} mm, rate {fm.SPR_RATE:.2f} N/mm, initial tension {fm.SPR_FI[0]:.0f}..{fm.SPR_FI[1]:.0f} N')
     rows = []
