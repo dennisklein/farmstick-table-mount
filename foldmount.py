@@ -304,6 +304,7 @@ def anchor_flange():
 
 HANGER_SKIN = 2.0                                                 # window skin on the hanger outer face (prints first, on the bed); no window when HANGER_SOLID
 HANGER_SOLID = True      # hanger outline without the window, left column widened (fea/smooth.py); side-load stiffness
+HANGER_INFILL = 1.0      # print the hangers at 100 % infill: 2.5x the core modulus of 40 % gyroid (side sway, fea/budget.py)
 HANGER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanger_profile.json")
 
 

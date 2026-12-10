@@ -1,6 +1,7 @@
 """Arrange print-oriented STLs on Bambu Lab A1 plates (256 x 256), check printability, render."""
 import trimesh, numpy as np, json, glob, os, sys, zipfile, collections
 import xml.etree.ElementTree as ET
+sys.path.insert(0, '.'); import foldmount as fm
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 os.makedirs('out/plates', exist_ok=True)
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
@@ -68,13 +69,14 @@ def pack(names):
     allb=np.array([m.bounds for _,m in placed]); lo=allb[:,0,:2].min(0); hi=allb[:,1,:2].max(0); off=(BED-(hi-lo))/2-lo
     for _,m in placed: m.apply_translation([off[0],off[1],0])
     return placed
-def analyse(m):
+INFILL={'hanger_L':fm.HANGER_INFILL,'hanger_R':fm.HANGER_INFILL}   # per-part infill where it is not 40 %
+def analyse(m,infill=0.40):
     n=m.face_normals; c=m.triangles_center; a=m.area_faces
     bed=a[(n[:,2]<-0.99)&(c[:,2]<0.05)].sum()
     over=(n[:,2]<-np.cos(np.radians(40)))&(c[:,2]>0.3)     # steeper than 50 deg from vertical, not on the bed
     # bridges: short horizontal spans are fine; report area
     shell=min(m.volume, m.area*1.7)
-    mass=RHO*(shell+0.40*(m.volume-shell))/1000
+    mass=RHO*(shell+infill*(m.volume-shell))/1000
     return dict(bed_mm2=float(bed),overhang_mm2=float(a[over].sum()),height=float(m.extents[2]),mass_g=float(mass),over_faces=over)
 report=[]; COLS=['#1D9E75','#0F6E56','#5DCAA5','#D85A30','#085041','#7F77DD','#BA7517','#378ADD','#993C1D']
 for pi,(title,mat,names) in enumerate(PLATES):
@@ -88,7 +90,7 @@ for pi,(title,mat,names) in enumerate(PLATES):
     P3=[np.array(t) for t in tiles]; C3=[(0.23,0.24,0.27,1.0)]*len(tiles)   # bed + parts in ONE collection so per-face depth sorting works
     rows=[]; tot=0
     for i,(n,m) in enumerate(placed):
-        r=analyse(m); tot+=r['mass_g']; rows.append((n,r))
+        r=analyse(m,INFILL.get(n,0.40)); tot+=r['mass_g']; rows.append((n,r))
         col='#2f3640' if mat=='TPU' else COLS[i%len(COLS)]
         col='#9aa3ad' if mat=='TPU' else col
         sec=m.section(plane_origin=[0,0,0.1],plane_normal=[0,0,1])
