@@ -333,7 +333,8 @@ def _area(pts):
 
 
 XB_HOLES = [(-55.0, -133.0), (-21.0, -136.0)]     # clear of the folded plunger hole Q (-40, -135)
-XB_CB = (11.0, 6.5)                               # counterbore (D, depth) in the plate's outer face for M6 socket heads
+WASHER6 = (12.0, 1.6)                             # DIN 125 M6 washer (OD, thickness) under every M6 head
+XB_CB = (12.6, 6.5 + WASHER6[1])                  # counterbore (D, depth) in the plate's outer face: M6 socket head on a washer
 XB_FL_T, XB_WEB_T = 8.0, 6.0                      # x-brace flange and web thickness
 PL_HOLES = [(-2.0, -276.0), (33.0, -254.0), (-2.0, -254.0)]   # platform bolts: three per side in the solid foot (fea/joint_features.py)
 SKIRT_X0 = 45.0                                   # platform edge skirts start here (clear straight access to the rib inserts)
