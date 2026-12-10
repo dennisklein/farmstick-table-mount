@@ -302,7 +302,8 @@ def anchor_flange():
     return f
 
 
-HANGER_SKIN = 2.0                                                 # window skin on the hanger outer face (prints first, on the bed)
+HANGER_SKIN = 2.0                                                 # window skin on the hanger outer face (prints first, on the bed); no window when HANGER_SOLID
+HANGER_SOLID = True      # hanger outline without the window, left column widened (fea/smooth.py); side-load stiffness
 HANGER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanger_profile.json")
 
 
