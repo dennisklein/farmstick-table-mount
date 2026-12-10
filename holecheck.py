@@ -51,4 +51,5 @@ def run():
     print(f'  {"cap bridge end":26s} wall {w:5.1f}  {flag}')
     return ok
 if __name__ == '__main__':
-    print('ALL OK' if run() else 'SOME HOLES NEED ATTENTION')
+    if not run(): print('SOME HOLES NEED ATTENTION'); sys.exit(1)
+    print('ALL OK')
