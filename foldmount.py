@@ -63,6 +63,8 @@ SPR_FI = (3.0, 6.0)                # initial tension range, N
 SPR_FLIM = 20.0                    # keep the force below this (rated 24.5 N)
 SPR_MAX = SPR_FREE + (SPR_FLIM - SPR_FI[0]) / SPR_RATE   # longest allowed chain, mm
 BUSH_OD, BUSH_ID = 10.0, 6.0          # TPU bushing in the deployed plunger hole
+BUSH_L = PL_T - 2.0                   # blind seat from the outer face: a 2 mm floor stops the pin pushing the bushing through
+BUSH_FLOOR_D = 7.0                    # hole in the floor (pin tip clearance)
 PIN_HOLE = 6.1                     # plunger pin holes in the side plate (pin = M6 bolt)
 PL_INS_R = 14.5                    # M3 inserts for the plunger housing: radius around K, outside the housing body
 PL_INS = [(PL_INS_R*math.cos(math.radians(a)), PL_INS_R*math.sin(math.radians(a))) for a in (45, 135)]   # (dx, dz) from K
@@ -368,7 +370,8 @@ def side_plate(side=+1, optimised=True):
     # held without rattle and the frame can give a little against the spring-loaded cap.
     body = body.cut(ycyl(Q[0], Q[1], PIN_HOLE/2, y0 - 1, y1 + 1))
     body = body.cut(cq.Workplane().add(cq.Solid.makeCone(PIN_HOLE/2 + PIN_CONE, PIN_HOLE/2, PIN_CONE, cq.Vector(Q[0], y1 + 0.01, Q[1]), cq.Vector(0, -1, 0))))
-    body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y0 - 1, y1 + 1))
+    body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y1 - BUSH_L, y1 + 1))      # blind bushing seat (outer face prints up)
+    body = body.cut(ycyl(K[0], K[1], BUSH_FLOOR_D/2, y0 - 1, y1))
     for c in XB_HOLES + PL_HOLES:
         body = body.cut(ycyl(c[0], c[1], BOLT6/2, y0 - 1, y1 + 1))
     for c in XB_HOLES:      # flush socket heads: the hanger passes over XB0 when folded (124..140 deg)
@@ -800,11 +803,15 @@ def spring_spool(face_y):
 
 
 def tpu_bushing():
-    """TPU 95A sleeve for the deployed plunger hole: press in from the outer face (flush)."""
-    L_ = PL_T
+    """TPU sleeve for the deployed plunger hole: press in from the outer face until it sits on the
+    seat floor (flush with the face). Entry cone for the pin at the outer end, 0.6 mm lead-in at the
+    inner end. Printed standing, inner end down."""
+    L_ = BUSH_L
     s = zcyl(0, 0, BUSH_OD/2, 0, L_).cut(zcyl(0, 0, BUSH_ID/2, -1, L_ + 1))
     cone = cq.Workplane().add(cq.Solid.makeCone(BUSH_ID/2 + 1.5, BUSH_ID/2, 1.5, cq.Vector(0, 0, L_ + 0.01), cq.Vector(0, 0, -1)))
-    return s.cut(cone)
+    lead = cq.Workplane().add(cq.Solid.makeCone(BUSH_OD/2 - 0.6, BUSH_OD/2 + 0.01, 0.6, cq.Vector(0, 0, -0.01), cq.Vector(0, 0, 1)))
+    ring = zcyl(0, 0, BUSH_OD/2 + 1, -0.01, 0.6).cut(lead)
+    return s.cut(cone).cut(ring)
 
 
 UPSTOP = dict(x0=-61.0, x1=-49.0, y0=Y_IN + 1.5, y1=Y_OUT - 1.5, angle=-2.0)
