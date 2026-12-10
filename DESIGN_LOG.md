@@ -129,7 +129,7 @@ Why the mount looks the way it does, in the order the decisions were made.
   they are loaded across the layers when someone twists the knob without pulling it.
 - With both pins out, the stick is a pendulum with its rest at about 75° (gravity torque about P is zero
   there; 3.3 N·m toward 75° in use and 3.1 N·m folded). With both pins out only the cap hook holds the
-  frame, and a push of 8-20 N on the cap releases it (FE analysis PR), so the sequence keeps a hand on the grip. The pin track on the plate is continuous from the in-use hole to the folded
+  frame, and a push of 5-17 N on the cap releases it (FE analysis PR), so the sequence keeps a hand on the grip. The pin track on the plate is continuous from the in-use hole to the folded
   hole (the bushing fills the hole edge from 0° to 8°), so released pins ride on the plate and click in
   by themselves. New sequence (README, Use): park one pin, hold the grip, park the other, lift the cap,
   lower the stick to its 75° rest, release both knobs, push on to 140°. Two hands throughout.
@@ -184,14 +184,15 @@ Why the mount looks the way it does, in the order the decisions were made.
 
 ## Load paths and corrected analysis (design review)
 - **Two load paths.** A downward load turns the frame about the pivot P. Path A: the plunger pins hold the
-  plates on the hangers. Path B: the cap is a two-force link from the hinge H to the table edge. It rests
-  1.4° open on the edge, and the line H -> edge leans only 6° from vertical, so the pad needs a friction
-  coefficient of only 0.14 to lock (0.18 with a 41 mm tabletop, 0.38 with 39 mm, where the pad's heel
-  touches first). TPU on a tabletop has 0.4 to 0.8, so the hook holds. `fea/cap_path.py` has the geometry,
+  plates on the hangers. Path B: the cap is a two-force link from the hinge H to its contact on the
+  tabletop, and the pad needs a friction coefficient of |x - H_x| / (z - H_z) there to lock. With a square
+  edge and the old seat (cap 1.4° open on the edge) that was 0.14. With the live edge and the TPU land
+  (cap section of v7) it is 0.23 at 40 mm, 0.21 to 0.31 for 38 to 41 mm tabletops. TPU on a tabletop has
+  0.4 to 0.8, so the hook holds. `fea/cap_path.py` has the geometry,
   the stiffness and the stresses of the cap parts.
 - Forces per side, 60 N hand / 300 N misuse. Pins carry: pin 157 / 916 N, pivot 189 / 1044 N. Cap carries:
-  cap leg 79 / 461 N, pivot 40 / 303 N, pins near zero. With both paths and no play at the pins the cap
-  takes 42 to 59 % of the moment (stiffness of the TPU bushing vs the cap); with play it takes up to 100 %.
+  cap leg 81 / 470 N, pivot 43 / 317 N, pins near zero. With both paths and no play at the pins the cap
+  takes 32 to 49 % of the moment (stiffness of the TPU bushing vs the cap); with play it takes up to 100 %.
   The share cannot be predicted, so every part is checked for both paths (`verify.py` supports
   'pins', 'cap', 'both', 'folded'; `hand_calcs.py` groups its rows by path).
 - **Decision (user): the cap hook is the designed load path for downward loads, the pins are the
@@ -202,8 +203,8 @@ Why the mount looks the way it does, in the order the decisions were made.
   0.07). `cap_path.py` finds the contact from the CAD sections of the pad, the cap and the tabletop
   (`table_section()` in foldmount.py if present, else a square edge at x = 0), so it follows a new cap
   seat. `cd fea && python3 cap_path.py` prints rest angle, contact kind and friction for 38 to 41 mm tabletops.
-  Test on the first build: pins out, cap down, 60 N on the grip.
-- With the pins out and the cap shut, the hook alone holds the frame. A push of 8 to 20 N on the cap
+  The land seat in the cap section below follows this. Test on the first build: pins out, cap down, 60 N on the grip.
+- With the pins out and the cap shut, the hook alone holds the frame. A push of 5 to 17 N on the cap
   releases it: lift the cap before you pull the knobs.
 - **Stress is reported two ways.** Member stress = 99.8th percentile of the element stresses (what the old
   "peak" was). Element maximum = the true hot spot, with its position. Side plate at 300 N misuse: member
@@ -228,8 +229,10 @@ Why the mount looks the way it does, in the order the decisions were made.
   (flexible bridge; 552 N if the bridge is rigid). M6x15 wood inserts in chipboard pull out at 1070 to
   2290 N (mean values), so 1.6x to 3.4x at misuse, and 0.5x against a working limit of one third.
   With the cap path the pivot pushes the hanger up against the bridge and the screws see no tension.
-- Weakest points of the cap path at misuse: the M3 insert seat at the bridge end (59 MPa edge pressure,
-  yields locally), the top arm of the cap leg (24 MPa), the plate neck below H (16 MPa).
+- Weakest points of the cap path at misuse: with the old seat the M3 insert seat at the bridge end (59 MPa
+  edge pressure, yields locally). With the v7 cap (V key, 15 mm arm, contact 20 mm behind the leg): the top
+  arm of the cap leg 32 MPa (1.3x), the cap leg 28 MPa, the key 14.7 MPa, the plate neck below H 16 MPa.
+  Cap path stiffness 260 to 304 N/mm (old seat 391 to 466).
 - **3D frame model corrected** (`fea/frame3d.py`). The old model called 76 % of the plate cells solid
   "skin" (any 3 mm cell next to a surface). Now each cell gets its true solid share from the print
   settings: 2.2 mm of walls in the layer plane, 1.0 mm top and bottom layers along the print axis, wall
@@ -239,8 +242,8 @@ Why the mount looks the way it does, in the order the decisions were made.
   the optimised brace is still the best. Before the frame joints work the corrected model gave 7.5 mm
   (no brace 18.9, v5 brace 8.9).
 - **Deflection budget at the grip** (`fea/budget.py`), elastic, low to high. Hand 60 N: 2.2 to 2.9 mm
-  when the pins carry (frame 1.4 to 1.6, hanger 0.6, TPU bushing 0.2 to 0.7), 1.9 to 2.1 mm when the cap
-  carries (frame 1.0 to 1.1, cap 0.8 to 0.9). Side push 40 N: 10.3 to 13.8 mm (frame 6.2 to 7.7, hanger
+  when the pins carry (frame 1.4 to 1.6, hanger 0.6, TPU bushing 0.2 to 0.7), 2.3 to 2.6 mm when the cap
+  carries (frame 1.0 to 1.1, cap 1.2 to 1.4). Side push 40 N: 10.3 to 13.8 mm (frame 6.2 to 7.7, hanger
   3.3 to 4.0, bushing 0.9 to 2.2). The side plate alone (2D, rigid pins) gives 0.9 mm at 60 N: the old
   headline number left out the platform, the hanger and the bushing. Pin play comes on top
   (`hand_calcs.py`). Not included: desk bridge, tabletop, the stick's own base. Before the frame joints

@@ -124,7 +124,7 @@ Tightening torques (PLA creeps, so a joint loses preload over time):
 ## Use
 Each plunger has a park position: pull the knob and turn it a quarter turn. It then rests on two lugs and
 the pin stays out. Turn it back and the pin springs in, or rests on the side plate until it finds its hole.
-With both pins out, only the cap hook holds the stick, and a light push on the cap (8 to 20 N) releases it.
+With both pins out, only the cap hook holds the stick, and a light push on the cap (5 to 17 N) releases it.
 The stick then swings like a pendulum (1.9 kg) and comes to rest at about 75°. So hold the grip whenever
 both pins are parked. Two hands are enough for every step below.
 
