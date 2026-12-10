@@ -26,5 +26,5 @@ bad=[r[0] for r in rows if not r[4] or max(r[2])>255]
 asm=cq.Assembly()
 for k,v in P.items(): asm.add(v,name=k)
 asm.add(fm.table_proxy()[0],name='table_proxy'); asm.add(fm.table_proxy()[1],name='plank_proxy'); asm.add(fm.stick_proxy(),name='farmstick_proxy')
-asm.save('out/foldmount_assembly.step')
+asm.export('out/foldmount_assembly.step')
 if bad: sys.exit(f'EXPORT FAILED: not watertight or too big for the A1: {bad}')
