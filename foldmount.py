@@ -347,6 +347,51 @@ def tube():
     return s.cut(ycyl(0, 0, BOLT8/2 - 0.05, -60, 60))
 
 
+CLIP_ANG = -135.0     # cable channel position on the pivot tube (deg in X-Z from +X): rear-down, along the deployed cable
+CLIP_CBL = 5.5        # channel diameter (round USB cable up to 5 mm)
+
+
+def cable_clip():
+    """Snap-on clip for the stick's USB cable on the pivot tube (fixed, the frame turns around it).
+    A C-shape over 220 deg (2 mm wall) with a boss carrying a straight channel along the tube's
+    tangent. The cable is pressed in through a 45 deg entry slot narrower than the cable.
+    Built about the tube axis (Y), like tube(). Prints flat (+Y up): teardrop channel, 45 deg slot."""
+    import shapely.geometry as _sg, shapely.affinity as _sa
+    ri, ro, w = 13.0, 15.0, 10.0
+    rc = ro + 0.8 + CLIP_CBL/2                         # channel centre radius (2.8 mm wall to the bore)
+    gap = 140.0
+    a0 = math.radians(CLIP_ANG + 180 + gap/2)          # C from a0 to a0 + 220 deg (opening faces away from the channel)
+    arc = [(r*math.cos(a0 + t*math.radians(360 - gap)), r*math.sin(a0 + t*math.radians(360 - gap)))
+           for r, ts in ((ro, [i/96 for i in range(97)]), (ri, [1 - i/96 for i in range(97)])) for t in ts]
+    c = _sg.Polygon(arc)
+    for a in (a0, a0 + math.radians(360 - gap)):       # round tips
+        c = c.union(_sg.Point((ri + ro)/2*math.cos(a), (ri + ro)/2*math.sin(a)).buffer((ro - ri)/2, 24))
+    boss = _sg.box(-9, ri + 0.5, 9, rc + CLIP_CBL/2 + 2.2).buffer(-2, 16).buffer(2, 16)
+    boss = boss.union(_sg.box(-9, ri + 0.5, 9, rc))
+    boss = _sa.rotate(boss, CLIP_ANG - 90, origin=(0, 0))
+    prof = c.union(boss).difference(_sg.Point(0, 0).buffer(ri, 96)).buffer(0).simplify(0.02)
+    # sketch in (x, z): XZ workplane has local y = world Z, normal -Y
+    s = cq.Workplane("XZ").polyline(list(prof.exterior.coords)[:-1]).close().extrude(-w).translate((0, -w/2, 0))
+    # channel: teardrop (tip +Y) along the tangent, plus a 45 deg entry slot (outward and +Y), 3.4 wide
+    r_ = CLIP_CBL/2
+    sec = _sg.Point(0, 0).buffer(r_, 48).union(_sg.Polygon([(-r_/math.sqrt(2), r_/math.sqrt(2)), (0, r_*math.sqrt(2)), (r_/math.sqrt(2), r_/math.sqrt(2))]))
+    sec = sec.union(_sa.rotate(_sg.box(0, -1.7, 20, 1.7), 45, origin=(0, 0)))
+    # section plane (n = radial, y): extrude along the tangent t, then place at rc on CLIP_ANG
+    sec = sec.simplify(0.02)
+    ch = cq.Workplane("XY").polyline(list(sec.exterior.coords)[:-1]).close().extrude(30).translate((0, 0, -15))
+    # local (x = n radial, y = y, z = t tangent) -> world
+    th = math.radians(CLIP_ANG)
+    n_, t_ = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
+    M_ = cq.Matrix([[n_[0], 0, t_[0], rc*n_[0]], [0, 1, 0, 0], [n_[1], 0, t_[1], rc*n_[1]]])
+    ch = cq.Workplane().add(ch.val().transformGeometry(M_))
+    s = s.cut(ch)
+    try:
+        s = s.faces(">Y or <Y").edges().chamfer(0.5)
+    except Exception:
+        pass
+    return s
+
+
 def inner_spacer():
     """Bridges tube end -> inner race through the plate's 16 mm hole. 5.8 mm long: the frame
     bolts pull the plates 0.2 mm in onto the x-brace and the ribs (Y_JOINT), so the inner race
@@ -489,6 +534,11 @@ def xbrace():
     return out.rotate((0, 0, 0), (0, 1, 0), -tilt).translate((ox, 0, oz))
 
 
+STICK_CH, STICK_SKIN, STICK_YS = 13.0, 3.0, 29.0   # screw seat channel width, skin under the top, Y slot half length
+CABLE_NOTCH = (12.0, 15.0)                         # rear cable notch: width, depth in X
+PLAT_R = 9.0                                       # plan corner radius
+
+
 def platform():
     zt, zb = PLAT_TOP, PLAT_TOP - 6
     x0, x1 = -10.0, 230.0
@@ -528,8 +578,7 @@ def platform():
         region = region.difference(_sg.box(xr - 7, -100, xr + 7, 100))
     region = region.difference(_sg.box(x0 - 1, -61, 45, 61))                         # plate-to-rib zone stays solid
     xc0 = STICK_X0 + 92.5
-    region = region.difference(_sg.box(56, -9, 218, 9)).difference(_sg.box(xc0 - 9, -36, xc0 + 9, 36))  # slots
-    region = region.difference(_sg.Point(x1 - 25, 70).buffer(14))
+    region = region.difference(_sg.box(52, -9, 222, 9)).difference(_sg.box(xc0 - 9, -36, xc0 + 9, 36))  # slots
     side, rib = 30.0, 4.0
     hgt = side*math.sqrt(3)/2
     for i in range(-8, 9):
@@ -552,12 +601,18 @@ def platform():
         L_ = math.hypot(xb - xa, yb - ya)
         sl = cq.Workplane("XY").slot2D(L_ + w, w, math.degrees(math.atan2(yb - ya, xb - xa))).extrude(z1 - z0)
         return sl.translate(((xa + xb)/2, (ya + yb)/2, z0))
-    s = s.cut(slot(62, 0, 212, 0, 6.5, zb - 20, zt + 1))
-    s = s.cut(slot(62, 0, 212, 0, 12.5, zb - 20, zb + 4))
-    s = s.cut(slot(xc, -30, xc, 30, 6.5, zb - 20, zt + 1))
-    s = s.cut(slot(xc, -30, xc, 30, 12.5, zb - 20, zb + 4))
-    # cable pass
-    s = s.cut(zcyl(x1 - 25, 70, 9, zb - 20, zt + 1))
+    # Research (medium confidence): 2x M6 50 apart about the base centre, orientation unknown;
+    # xc +- 25 on the X slot and y +- 25 on the Y slot both fit. Seat for DIN 912 + DIN 125 washer
+    # (OD 12) from below: STICK_CH wide channel up to STICK_SKIN under the top face.
+    zc = zt - STICK_SKIN
+    for (xa, ya, xb, yb) in ((62, 0, 212, 0), (xc, -STICK_YS, xc, STICK_YS)):
+        s = s.cut(slot(xa, ya, xb, yb, BOLT6, zb - 20, zt + 1))
+        s = s.cut(slot(xa, ya, xb, yb, STICK_CH, zb - 20, zc))
+    # cable: open U-notch in the rear edge on the centre line; the cable drops off between the plates
+    w_, d_ = CABLE_NOTCH
+    s = s.cut(slot(x0 - 1, 0, x0 + d_ - w_/2, 0, w_, zb - 20, zt + 1))
+    # plan corners rounded (first layer lifts on sharp corners)
+    s = s.intersect(box(x0, x1, -100, 100, -400, 0).edges("|Z").fillet(PLAT_R))
     return s
 
 
@@ -711,6 +766,7 @@ def build_all():
         "cap_bridge": cap_bridge(),
         "xbrace": xbrace(),
         "platform": platform(),
+        "cable_clip": cable_clip().translate((P[0], 0, P[1])),
     }
     return parts
 

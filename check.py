@@ -17,7 +17,7 @@ for k,v in parts.items():
 MP={}
 for k,v in park.items():
     fn=f'/tmp/park_{k}.stl'; cq.exporters.export(v, fn, tolerance=0.1, angularTolerance=0.15); MP[k]=trimesh.load(fn)
-fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','table','plank','plunger_L','plunger_R','knob_L','knob_R','pin_L','pin_R']   # knobs and pins parked in hits()
+fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','cable_clip','table','plank','plunger_L','plunger_R','knob_L','knob_R','pin_L','pin_R']   # knobs and pins parked in hits()
 frame=['side_plate_L','side_plate_R','xbrace','platform','stick']
 cap=['cap_leg_L','cap_leg_R','cap_bridge','hinge_tube']
 def R(a,pt): return trimesh.transformations.rotation_matrix(np.radians(a),[0,1,0],[pt[0],0,pt[1]])

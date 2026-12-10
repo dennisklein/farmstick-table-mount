@@ -150,14 +150,14 @@ dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176
 table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
 sheets.append(('hanger_capleg', fig))
 # ---------------- sheet 5: platform ----------------
-fig, fr = sheet('Platform, top view', '1:1.25', 5, N, 'Printed top face down. Slots: 6.5 wide through, 12.5 wide × 4 countersink channel from below. Ribs dashed.')
+fig, fr = sheet('Platform, top view', '1:1.25', 5, N, f'Top face down. Slots 6.5 thru, {fm.STICK_CH:g} wide channel below, {fm.STICK_SKIN:g} mm skin (M6 SHCS + washer). Cable notch {fm.CABLE_NOTCH[0]:g} × {fm.CABLE_NOTCH[1]:g}. Ribs dashed.')
 ax = scaled_view(fig, 120, 112, .8, (-14, 234), (-104, 104))
 pl = 'asm/platform.stl'
 draw(ax, section(pl, [0, 0, fm.PLAT_TOP-1], [0, 0, 1], axes=(0, 1)), lw=.6)
 draw(ax, section(pl, [0, 0, fm.PLAT_TOP-12], [0, 0, 1], axes=(0, 1)), lw=.3, ls='--', color='#777')
 xc = fm.STICK_X0+92.5
 dim(ax, (-10, 100), (230, 100), 8, '240', horiz=True); dim(ax, (230, -100), (230, 100), -8, '200', horiz=False)
-dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -30), (xc, 30), 22, '60 slot', horiz=False)
+dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -fm.STICK_YS), (xc, fm.STICK_YS), 22, f'{2*fm.STICK_YS:g} slot', horiz=False)
 dim(ax, (-10, -100), (xc, -100), -10, f'{xc+10:.1f}', horiz=True)
 ax.add_patch(plt.Rectangle((fm.STICK_X0, -95), 185, 190, fill=False, lw=.4, ls=':', color='#7F77DD')); ax.text(fm.STICK_X0+2, 88, 'FarmStick base 185 × 190', fontsize=5.5, color='#7F77DD')
 for b in fm.PL_HOLES: pass
