@@ -14,13 +14,11 @@ def plate_loads(names, side=+1):
     my=M[1]/2
     return fx,fz,my
 def bolt_forces(fx,fz,my):
-    h=np.array(fm.PL_HOLES); d=h[1]-h[0]; L=np.linalg.norm(d); n=np.array([-d[1],d[0]])/L
-    # couple: forces +-c*n at the two bolts with moment my (about Y, sign: M_y = z*Fx - x*Fz)
-    # moment of pair about B: sum (r x F)_y = r_z F_x - r_x F_z
-    r0=h[0]-B; r1=h[1]-B
-    def my_of(c): f0=-c*n; f1=c*n; return (r0[1]*f0[0]-r0[0]*f0[1])+(r1[1]*f1[0]-r1[0]*f1[1])
-    c=my/my_of(1.0)
-    return [(fx/2-c*n[0], fz/2-c*n[1]), (fx/2+c*n[0], fz/2+c*n[1])]
+    """Bolt group (fm.PL_HOLES): equal share of (fx, fz) plus the moment my about B, split in
+    proportion to each bolt's distance from B (rigid platform, elastic bolts)."""
+    h=np.array(fm.PL_HOLES); r=h-B; J=(r**2).sum()
+    # force (r_z, -r_x)*k at r gives moment r_z*F_x - r_x*F_z = k*|r|^2 about Y
+    return [(fx/len(h)+my*ri[1]/J, fz/len(h)-my*ri[0]/J) for ri in r]
 if __name__=='__main__':
     for n in CASES:
         names=[n] if n.startswith('LC1') else ['LC1 weight only',n]

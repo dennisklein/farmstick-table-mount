@@ -93,11 +93,11 @@ def frame_cells(g, plate=None):
     bore = (dP < 8) | (dH < 8) | (dK < fm.BUSH_OD/2) | (((dP < 11.1) | (dH < 11.1)) & (ay > fm.Y_POCKET))
     plates = inp & (ay > fm.Y_IN) & (ay < fm.Y_OUT) & ~bore
     zb, zt = fm.PLAT_TOP - 6, fm.PLAT_TOP
-    rib_in = fm.Y_IN - 0.2 - 8
+    rib_in = fm.Y_JOINT - fm.RIB_T
     top = (x > -10) & (x < 230) & (ay < 100) & (z > zb) & (z < zt) & ~((x < 41) & (ay > fm.Y_IN - 0.4) & (ay < fm.Y_OUT + 0.6))
     ribp = sg.Polygon([(-10, zb), (230, zb), (230, zb - 10), (55, -284), (-10, -284)])
-    ribs = in_poly(ribp, xz) & (ay > rib_in) & (ay < fm.Y_IN - 0.2)
-    edge = (x > -10) & (x < 230) & (ay > 92) & (ay < 100) & (z > zb - 12) & (z < zb)
+    ribs = in_poly(ribp, xz) & (ay > rib_in) & (ay < fm.Y_JOINT)
+    edge = (x > fm.SKIRT_X0) & (x < 230) & (ay > 92) & (ay < 100) & (z > zb - 12) & (z < zb)
     cross = ((np.abs(x - 95) < 4) | (np.abs(x - 175) < 4) | ((x > 222) & (x < 230))) & (ay < 100) & (z > zb - 10) & (z < zb)
     platform = top | ribs | edge | cross
     return plates, platform

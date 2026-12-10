@@ -128,7 +128,7 @@ draw(ax, section('asm/side_plate_R.stl', [0, 47, 0], [0, 1, 0]), lw=.6)
 draw(ax, section('asm/side_plate_R.stl', [0, 54, 0], [0, 1, 0]), lw=.3, ls='--', color='#777')
 feat = [('A', P, 'Ø22.15 × 7 (608) / Ø16 thru'), ('B', H, 'Ø22.15 × 7 (608) / Ø16 thru'), ('C', K, f'Ø{fm.BUSH_OD+.1:.1f} thru, TPU bushing'), ('D', Q, f'Ø{fm.PIN_HOLE} thru, drill 6.0, 1.5×45° entry'),
         ('E', L, 'Ø6.5 thru (optional hard lock)'), ('F', fm.XB_HOLES[0], f'Ø6.5 + Ø{fm.XB_CB[0]:g} × {fm.XB_CB[1]:g} cbore (outer), x-brace'), ('G', fm.XB_HOLES[1], f'Ø6.5 + Ø{fm.XB_CB[0]:g} × {fm.XB_CB[1]:g} cbore (outer), x-brace'), ('J', fm.PL_HOLES[0], 'Ø6.5 platform'),
-        ('M', fm.PL_HOLES[1], 'Ø6.5 platform'), ('S', fm.SPR_S, f'Ø{fm.INS3_D} × {fm.INS3_DEPTH:.1f} M3 insert (outer face)')]
+        ('M', fm.PL_HOLES[1], 'Ø6.5 platform'), ('N', fm.PL_HOLES[2], 'Ø6.5 platform'), ('S', fm.SPR_S, f'Ø{fm.INS3_D} × {fm.INS3_DEPTH:.1f} M3 insert (outer face)')]
 for t, c, _ in feat:
     ax.text(c[0]+4, c[1]+4, t, fontsize=7, color=BLUE, weight='bold'); holes_marks(ax, [c])
 table(fr, 204, 196, [['', 'X', 'Z', 'Feature']] + [[t, f'{c[0]-P[0]:.1f}', f'{c[1]-P[1]:.1f}', d] for t, c, d in feat], [5, 11, 11, 52], fs=5.3)
@@ -161,7 +161,7 @@ dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -30)
 dim(ax, (-10, -100), (xc, -100), -10, f'{xc+10:.1f}', horiz=True)
 ax.add_patch(plt.Rectangle((fm.STICK_X0, -95), 185, 190, fill=False, lw=.4, ls=':', color='#7F77DD')); ax.text(fm.STICK_X0+2, 88, 'FarmStick base 185 × 190', fontsize=5.5, color='#7F77DD')
 for b in fm.PL_HOLES: pass
-fr.text(222, 60, 'Bolted to both side plates with\n2× M6×20 per side through the inner ribs\n(teardrop holes, M6 heat-set inserts Ø8.1 × 6.8\npressed in from the rib inner face).', fontsize=6)
+fr.text(222, 60, f'Bolted to both side plates with\n3× M6×20 + washer per side through the {fm.RIB_T:g} mm ribs\n(teardrop holes, M6 heat-set inserts Ø8.1 × 6.8\npressed in from the rib outer face, the plate side).', fontsize=6)
 sheets.append(('platform', fig))
 # ---------------- sheet 6: sections ----------------
 fig, fr = sheet('Sections: pivot stack, plunger, TPU pad lip', '1:1 / 4:1', 6, N, 'Schematic sections from the CAD parameters.')
@@ -174,10 +174,10 @@ for sgn in (1, -1):
     rect(ax, sgn*Y.Y_IN, sgn*Y.Y_OUT, -21, 21, '#d6e2ff')
     rect(ax, sgn*Y.Y_POCKET, sgn*Y.Y_OUT, -11, 11, '#bbb', hatch='////')
     rect(ax, sgn*Y.Y_OUT, sgn*Y.Y_KN0, -5.75, 5.75, '#f3d9a6')
-    rect(ax, sgn*(Y.Y_IN-1), sgn*Y.Y_POCKET, -5.75, 5.75, '#f3d9a6')
+    rect(ax, sgn*(Y.Y_IN-1), sgn*(Y.Y_POCKET-(Y.Y_IN-Y.Y_JOINT)), -5.75, 5.75, '#f3d9a6')
 rect(ax, -(Y.Y_IN-1), Y.Y_IN-1, -13, 13, '#e8e8e8')
 ax.add_patch(plt.Rectangle((-82, -4), 164, 8, fc='#9aa1ad', ec=INK, lw=.4))
-for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('race spacer', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M8 axle', -70, 7)]:
+for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('steel shim', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M8 axle', -70, 7)]:
     ax.text(x, y, t, fontsize=5.8, ha='center')
 ax.text(0, -58, 'Pivot / cap hinge stack (section along the axle)', fontsize=6.5, ha='center', weight='bold')
 for a, b, tx in [((-Y.Y_KN0-Y.KN_T, 40), (Y.Y_KN0+Y.KN_T, 40), '140')]: dim(ax, a, b, 4, tx, horiz=True)

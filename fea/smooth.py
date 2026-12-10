@@ -21,12 +21,12 @@ def save(fn, p):
 def ring(c, r0, r1): return sg.Point(c).buffer(r1, 128).difference(sg.Point(c).buffer(r0, 128))
 # ---------------- side plate ----------------
 plate = load('plate_post.json')
-lug = sg.Polygon([(-12, -175), (0.8, -175), (1.6, -165), (-12, -165)])
+lug = fm.stop_lug()                                             # R 2 corners: rounded stop notches (W10)
 free = so.unary_union([rot(lug, a, H) for a in np.arange(-2.5, 30.01, 0.5)]).buffer(0.35)
 stop_closed = so.unary_union([rot(lug, a, H) for a in np.arange(-16, -2.8, 0.5)])
 stop_open = so.unary_union([rot(lug, a, H) for a in np.arange(30.3, 45, 0.5)])
 rbox = lambda *b: sg.box(*b).buffer(-R_FAIR, 64, join_style=1).buffer(R_FAIR, 64, join_style=1)   # rounded corners: no sharp notch in the plate
-keep = so.unary_union([fold_keepout(), free, rbox(-300, -400, -9, -238), rbox(41, -400, 300, 100), rbox(-300, -118, -42, 100)])
+keep = so.unary_union([fold_keepout(), free, rbox(-300, -400, -42, -238), rbox(41, -400, 300, 100), rbox(-300, -118, -42, 100)])
 # 1) fill slits narrower than 9 mm and small windows (e.g. around the cap hinge), 2) smooth
 closed = plate.buffer(4.5, join_style=1).buffer(-4.5, join_style=1)
 zone = sg.Point(H).buffer(40)                                   # cap hinge area: close gaps up to ~16 mm
@@ -46,6 +46,7 @@ res = largest(res.difference(keep))
 res = res.buffer(-0.6, join_style=1).buffer(0.6, join_style=1)          # round any keep-out cut corners
 res = largest(res.difference(free))
 res = fair(res, keep, exact=free)
+import joint_features; res = joint_features.apply(res)          # stop notches, corner gusset, solid foot
 save('../plate_profile.json', res)
 print('plate: %.1f -> %.1f cm2, windows %d -> %d, vertices %d' % (plate.area/100, res.area/100, len(plate.interiors), len(res.interiors), len(res.exterior.coords)))
 # ---------------- hanger ----------------

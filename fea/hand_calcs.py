@@ -44,10 +44,10 @@ bp=plu6/(6*12); rows.append(('Plunger hole bearing in PLA', plu/(6*12), bp, 'per
 # pivot M6 bolt bending between bearing and hanger (gap 1 mm, lever ~4.5 mm)
 Wb8=math.pi*6.47**3/32   # M8 axle, minor dia 6.47
 sbp=piv6*4.5/Wb8; rows.append(('Pivot M8 axle bending', piv*4.5/Wb8, sbp, 'MPa, lever 4.5 mm', f'{640/sbp:.1f}x vs 8.8'))
-# platform bolts (2 per side, single shear in PLA rib 8 mm thick bearing)
+# platform bolts (3 per side, single shear, bearing in the PLA rib)
 bf6=max(np.linalg.norm(f) for f in bolt_forces(*plate_loads(lc('LC6 misuse 300 N on front edge'),+1)))
 bf5=max(max(np.linalg.norm(f) for f in bolt_forces(*plate_loads(lc(n),s))) for n in CASES if not n.startswith('LC6') for s in (1,-1))
-rows.append(('Platform M6 bolt, bearing in 8 mm rib', bf5/(6*8), bf6/(6*8), f'bolt force {bf5:.0f} / {bf6:.0f} N', f'{40/(bf6/(6*8)):.1f}x'))
+rt=fm.RIB_T; rows.append((f'Platform M6 bolt, bearing in {rt:g} mm rib', bf5/(6*rt), bf6/(6*rt), f'bolt force {bf5:.0f} / {bf6:.0f} N', f'{40/(bf6/(6*rt)):.1f}x'))
 # bridge screws: hanger bolt reactions go into the bridge, bridge into the table via 6 screws + plate contact
 hb6=max(max(b) for n,v,b in res if n.startswith('LC6')); hb=max(max(b) for n,v,b in res if not n.startswith('LC6'))
 rows.append(('Hanger->bridge M6 bolts (shear)', hb, hb6, 'N per bolt', f'{7000/hb6:.0f}x vs 8.8 M6 shear'))

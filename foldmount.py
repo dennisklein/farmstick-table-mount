@@ -40,7 +40,8 @@ PL_T = 12.0                        # side plate thickness
 Y_IN = GAP / 2                     # 45  plate inner face
 Y_OUT = Y_IN + PL_T                # 57  plate outer face
 Y_POCKET = Y_OUT - BRG_W           # 50  bearing inner face
-RING_T = 1.0                       # race spacer
+RING_T = 1.0                       # race shim: steel DIN 988 8x14x1 between inner race and hanger / cap leg
+Y_JOINT = Y_IN - 0.2               # 44.8  x-brace flanges and platform ribs end here; their bolts pull the plates onto them
 Y_KN0 = Y_OUT + RING_T             # 58  knuckle / cap leg inner face
 KN_T = 12.0                        # hanger knuckle thickness
 CAPLEG_T = 10.0
@@ -332,9 +333,12 @@ def _area(pts):
 
 
 XB_HOLES = [(-55.0, -133.0), (-21.0, -136.0)]     # clear of the folded plunger hole Q (-40, -135)
-XB_CB = (11.0, 6.5)                               # counterbore (D, depth) in the plate's outer face for M6 socket heads
+WASHER6 = (12.0, 1.6)                             # DIN 125 M6 washer (OD, thickness) under every M6 head
+XB_CB = (12.6, 6.5 + WASHER6[1])                  # counterbore (D, depth) in the plate's outer face: M6 socket head on a washer
 XB_FL_T, XB_WEB_T = 8.0, 6.0                      # x-brace flange and web thickness
-PL_HOLES = [(-2.0, -276.0), (33.0, -254.0)]
+PL_HOLES = [(-2.0, -276.0), (33.0, -254.0), (-2.0, -254.0)]   # platform bolts: three per side in the solid foot (fea/joint_features.py)
+SKIRT_X0 = 45.0                                   # platform edge skirts start here (clear straight access to the rib inserts)
+RIB_T = 9.0                                       # platform rib thickness: M6 insert (7.8 deep from the plate side) + 1.2 mm floor
 
 
 def tube():
@@ -344,17 +348,13 @@ def tube():
 
 
 def inner_spacer():
-    """Bridges tube end -> inner race through the plate's 16 mm hole. The M8 axle fills
-    the 608 bore itself, so no sleeve is needed."""
-    L_ = Y_POCKET - (Y_IN - 1)
+    """Bridges tube end -> inner race through the plate's 16 mm hole. 5.8 mm long: the frame
+    bolts pull the plates 0.2 mm in onto the x-brace and the ribs (Y_JOINT), so the inner race
+    lines up with the outer race and the stack has no axial misfit. The M8 axle fills the 608
+    bore itself, so no sleeve is needed."""
+    L_ = (Y_POCKET - (Y_IN - Y_JOINT)) - (Y_IN - 1)
     s = zcyl(0, 0, 5.75, 0, L_)
     return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, L_ + 1))
-
-
-def race_spacer():
-    """1 mm ring between the inner race and the hanger / cap leg (clears the bearing shield)."""
-    s = zcyl(0, 0, 5.75, 0, RING_T)
-    return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, RING_T + 1))
 
 
 CAP_TOP = 12.0
@@ -384,10 +384,25 @@ def cap_leg(side=+1):
     # plate's down-leg edge (closed stop); its top corner meets the arm underside at CAP_OPEN
     xe = lambda z: UP_X[0] + (-8 - UP_X[0]) * (ARM_Z[0] - z) / (ARM_Z[0] + 235)
     lug = [(-12, -175), (xe(-175) - 0.6, -175), (xe(-165) - 0.6, -165), (-12, -165)]
+    lug = list(_round(lug, STOP_R).exterior.coords)[:-1]           # R 2 corners: the plate's stop notches get the same radius
     s = s.union(prism(lug, Y_IN + 5, y0 + 2.0))                   # root runs 2 mm into the leg, past the 1 mm chamfer
     if side < 0:
         s = mirror_y(s)
     return s
+
+
+STOP_R = 2.0                  # corner radius of the stop lug (and of the four stop notches in the plate)
+
+
+def _round(pts, r):
+    import shapely.geometry as _sg
+    return _sg.Polygon(pts).buffer(-r, 64, join_style=1).buffer(r, 64, join_style=1)
+
+
+def stop_lug():
+    """Envelope of the stop lug for carving the side plate (fea/postprocess.py, smooth.py,
+    joint_features.py): slightly larger than the CAD lug in cap_leg(), corners R STOP_R."""
+    return _round([(-12, -175), (0.8, -175), (1.6, -165), (-12, -165)], STOP_R)
 
 
 def cap_bridge():
@@ -452,7 +467,7 @@ def xbrace():
     the arm's top edge: the brace prints on it, flanges up, so nothing overhangs."""
     import shapely.geometry as _sg, shapely.affinity as _sa
     d, (ox, oz), tilt = xbrace_frame()
-    yi = Y_IN - 0.2
+    yi = Y_JOINT
     fl = _sg.Polygon(d["flange"]["exterior"], d["flange"]["holes"])
     web = _sg.Polygon(d["web"]["exterior"], d["web"]["holes"])
     out = profile_solid(fl, yi - XB_FL_T, yi, 0.8)
@@ -478,14 +493,14 @@ def platform():
     zt, zb = PLAT_TOP, PLAT_TOP - 6
     x0, x1 = -10.0, 230.0
     s = box(x0, x1, -100, 100, zb, zt)
-    rib_in, rib_out = Y_IN - 0.2 - 8, Y_IN - 0.2
+    rib_in, rib_out = Y_JOINT - RIB_T, Y_JOINT
     for sg in (+1, -1):
         prof = [(x0, zb), (x1, zb), (x1, zb - 10), (55, -284), (x0, -284)]
         r = prism(prof, rib_in, rib_out)
         if sg < 0:
             r = mirror_y(r)
         s = s.union(r)
-        s = s.union(box(x0, x1, 92 if sg > 0 else -100, 100 if sg > 0 else -92, zb - 12, zb))
+        s = s.union(box(SKIRT_X0, x1, 92 if sg > 0 else -100, 100 if sg > 0 else -92, zb - 12, zb))   # edge skirt: starts in front of the plates, so the rib inserts can be melted in straight from outside
     s = s.union(box(x1 - 8, x1, -100, 100, zb - 12, zb))
     for xr in (95.0, 175.0):
         s = s.union(box(xr - 4, xr + 4, -100, 100, zb - 10, zb))
@@ -494,10 +509,12 @@ def platform():
         s = s.cut(box(x0 - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
         for (hx, hz) in PL_HOLES:
             s = s.cut(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))
-            if sg > 0:      # M6 insert pressed in from the rib's inner face, depth L + 1
-                s = s.cut(ycyl(hx, hz, INS6_D/2, rib_in - 1, rib_in + INS6_L + 1))
+            # M6 insert melted in from the rib's outer face (the plate side), depth L + 1, leaving a
+            # 1.2 mm floor at the inner face; the bolt pulls the insert onto the plate (as at the x-brace)
+            if sg > 0:
+                s = s.cut(ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
             else:
-                s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_in - INS6_L - 1, -rib_in + 1))
+                s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_out - 1, -rib_out + INS6_L + 1))
     try:
         s = s.faces(">Z").edges("not(%LINE and |Y)").chamfer(1.2) if False else s
     except Exception:

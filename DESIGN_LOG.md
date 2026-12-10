@@ -148,3 +148,35 @@ Why the mount looks the way it does, in the order the decisions were made.
 - Stepped bridges (W25) under the chamber roof and the knob's nut pocket. `check.py` now includes knobs
   and pins: parked during the fold sweep, engaged in the holes at 0° and 140° (no overlap). Past 140° the
   plates touch the plank at about 143°.
+
+## Frame joints and axle stacks (v7, design review W10, W12 to W15, O8)
+- Axle stacks (W13): the x-brace and the platform ribs end at `Y_JOINT` = Y_IN − 0.2, so the frame
+  bolts pull each plate 0.2 mm inward. The 6 mm inner spacers then pushed the inner races 0.2 mm out of
+  line with the outer races (side play, or 90 to 140 N axial load on the bearings). Inner spacers are
+  now 5.8 mm. The tube stays 88 mm: a shorter tube would load the bearings axially.
+- The old order (bearings first, tube and spacers last) could not work: the 26 mm tube does not pass
+  through a plate. Now the tube stacks go between the plates on the axle rods before the frame is bolted.
+- The printed 1 mm race rings carried the full nut force on 48 mm² (64 MPa at 5 N·m). They are now
+  steel shims DIN 988 8 × 14 × 1 (same thickness, so nothing else moves). The nuts are set by turn, not
+  torque (nyloc drag alone can reach 6 N·m): tighten until the play is gone, then 1/8 turn.
+- Platform rib inserts (W12): the hole was 7.8 mm deep in an 8 mm rib (0.2 mm skin that cannot print),
+  and from the inner face the other rib blocks the soldering iron. Ribs are now 9 mm (`RIB_T`), the
+  inserts go in from the plate side (1.2 mm floor), and the edge skirts start at x = 45 (`SKIRT_X0`),
+  so the iron has a straight path to every rib hole.
+- Bolted joints in PLA (W14): a DIN 125 washer under every M6 head (x-brace counterbores now
+  Ø12.6 × 8.1). Torque: M3 0.3 to 0.4 N·m, M6 2 to 3 N·m; tighten again after 1 day and 2 weeks.
+- Plate (W10, O8, W15), in `fea/joint_features.py` (called by `smooth.py`, adds material only):
+  - Stop notches: the lug corners are R 2 (`stop_lug()`, `STOP_R`), so the four notches where the lug
+    sweep meets the stop pads are R 2.35 (were 0.5 to 0.95 mm). Lug faces and stop angles are unchanged.
+  - Gusset in the inner corner of the bottom chord and the down leg (was R 1.5); the keep-out there
+    (x < −9, z < −238) protected nothing and is now limited to x < −42.
+  - Neck: the dip in the front edge of the upright below the cap hinge, near (23.5, −170.5), is filled
+    up to an R 27 arc (+2.2 mm width). It is in tension when the cap carries the load.
+  - Solid foot: the down-leg window is closed below z = −248, where the plate overlaps the platform
+    rib, and a third platform bolt per side sits at (−2, −254).
+  - Plate +10 cm³ (152.9 cm³). 2D FE (99.8th percentile, as before): 60 N hand 1.11 → 0.96 mm,
+    300 N misuse 14.2 → 11.7 MPa.
+- Side sway (W15), 3D frame model (`fea/frame3d.py`, current brace, 40 N side load):
+  tilt free 5.55 → 4.89 mm, tilt held 4.79 → 4.26 mm; hand 1.38 → 1.11 mm, misuse 11.1 → 9.0 mm.
+  A flat X-lacing under the ribs, fully bonded (26 cm³), gave only 4.89 → 4.38 mm; a bolt-on version
+  would give less. It is left for the platform redesign once the stick's hole pattern is measured (O7).

@@ -41,7 +41,7 @@ def analyse(label,solid):
     out=[]
     for name,names,sd in RUNS:
         fx,fz,my=plate_loads(names,sd); bf=bolt_forces(fx,fz,my)
-        U,reac=solve(g,E,fm.PL_T,pins,[(2,*bf[0]),(3,*bf[1])],return_info=True)
+        U,reac=solve(g,E,fm.PL_T,pins,[(2+i,*f) for i,f in enumerate(bf)],return_info=True)
         vm=stresses(g,E,U); vm=vm[mask]; gd=grip_disp(U)
         out.append(dict(case=name,grip_mm=float(np.hypot(*gd)),vm_max=float(np.percentile(vm,99.8)),plunger_N=float(np.linalg.norm(reac[1])),pivot_N=float(np.linalg.norm(reac[0]))))
         if name.startswith('LC5'): np.save(f'vm_{label}.npy',np.where(mask,stresses(g,E,U),np.nan))
