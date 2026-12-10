@@ -68,6 +68,14 @@ hres = hs.union(hreq.intersection(hg.buffer(4))).buffer(1.5, join_style=1).buffe
 hres = largest(hres.difference(hsweep).intersection(clip).union(ins3))
 hres = largest(hres.buffer(-0.6, join_style=1).buffer(0.6, join_style=1).intersection(clip))
 hres = fair(hres, hsweep.union(sg.box(-400, -400, 400, 400).difference(clip)), min_hole=350)
+# Stiffen for the side load (v8): the hanger gave 3.5-4.2 mm of the grip sway at 40 N (fea/budget.py).
+# Close the window and widen the left column down to the plunger boss (K). The window was a
+# topology-optimisation hole, not a keep-out: nothing passes through the hanger's own Y band there.
+if fm.HANGER_SOLID:
+    x0, e = clip.bounds[0], (K[0] - 8.6, K[1] - 5.6)            # left column: its lower edge continues the edge below K
+    hres = sg.Polygon(hres.exterior).union(sg.Polygon([(x0, fm.HANGER_TOP), (x0, e[1] - (x0 - e[0])/0.621), e, (e[0], fm.HANGER_TOP)]))
+    hres = largest(hres.difference(hsweep).intersection(clip).union(ins3))
+    hres = fair(hres, hsweep.union(sg.box(-400, -400, 400, 400).difference(clip)), min_hole=350)
 save('../hanger_profile.json', hres)
 json.dump({k: getattr(fm, k) for k in ('TOP_T', 'PLANK_SET', 'PLANK_H', 'PLANK_T')}, open('../outline_table.json', 'w'), indent=1)   # checked by holecheck.py
 print('hanger: %.1f -> %.1f cm2, windows %d -> %d' % (hg.area/100, hres.area/100, len(hg.interiors), len(hres.interiors)))

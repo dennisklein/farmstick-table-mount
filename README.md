@@ -20,12 +20,13 @@ numbers for this table (`fea/topopt.py`, `fea/hanger_opt.py`, `fea/smooth.py`): 
 Extrudr PLA NX2, 5 walls, 5 top/bottom layers, 40 % gyroid, 0.2 mm. TPU: Extrudr Flex Medium (98A) for
 `tpu_bushing`, `upstop`, `lug_pad` and the pads. The pad differs per mount (its land follows the table edge):
 plate 9 has `tpu_pad_R` (right mount) and `tpu_pad_L` (left mount); print plate 9 once, every other plate twice. No supports. Use a brim on the platform (240 × 200 mm first layer).
+Print the two hangers at 100 % infill: it more than halves their share of the side sway (`HANGER_INFILL`).
 Print the two pivot tubes on their own plate (plate 7) with a 5 mm brim. The fit coupon is on plate 8.
-About 61 h and 1.3 kg PLA per mount (rough estimate).
+About 70 h and 1.5 kg PLA per mount (rough estimate).
 Keep the mount below about 45 °C (no direct sun, not near a radiator): PLA loses its press fits and bolt preload first.
 
 ### Test print first
-Do not start with the 122 h for two mounts. Print in steps:
+Do not start with the 140 h for two mounts. Print in steps:
 1. `fit_coupon` (about 2 h). Each fit is there three times: 1 dot = one step smaller than the CAD value,
    2 dots = the CAD value, 3 dots = one step larger. Rows, from the top: 608 pocket (`BRG_FIT`, step 0.1),
    M6 insert and M3 insert (`INS6_D` step 0.15, `INS3_D` step 0.1), bushing seat and pin hole (step 0.1),
@@ -65,7 +66,7 @@ Shopping notes (links are plain amazon.de product pages, checked by search only,
 - Axle ends: nylocs, or two plain M8 nuts jammed against each other. The race shims must be steel (not printed): the axle nut force goes through them.
 - Springs: choose the listed variant (wire × OD × length in mm) and compare with the sizes above. Test-fit one before you buy more.
 - Heat-set inserts are not on Amazon. Buy them from CNC Kitchen.
-- Filament: [Extrudr PLA NX2 matte](https://www.amazon.de/dp/B0741C6L41) (about 1.3 kg per mount) and TPU (Extrudr Flex Medium 98A, about 20 g per mount; [eSUN TPU 95A](https://www.amazon.de/dp/B07PM2PS12) also works).
+- Filament: [Extrudr PLA NX2 matte](https://www.amazon.de/dp/B0741C6L41) (about 1.5 kg per mount) and TPU (Extrudr Flex Medium 98A, about 20 g per mount; [eSUN TPU 95A](https://www.amazon.de/dp/B07PM2PS12) also works).
 
 ## Assembly
 The axle stacks (inner spacer, tube, inner spacer) go between the plates before the frame is bolted:

@@ -49,8 +49,8 @@ def rep(a, b):
     if b in s: return                         # already applied (makes the script safe to rerun)
     assert a in s, a[:80]; s = s.replace(a, b)
 rep("const COL={plunger:", "const COL={tpu_pad:'#23262d',bushing:'#23262d',plunger:")
-rep(" hanger:['Hanger (×2)','Bolted to the bridge, resting against the plank. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],",
-    " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],\n tpu_pad:['TPU pad','Snaps into a dovetail pocket in the cap bridge (glue as well). A tilted land near the table edge carries the cap: the hook holds by friction there.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
+rep(" hanger:['Hanger (×2)','Bolted to the bridge, resting against the plank. Holds the main pivot bolt and a plunger. Solid, without a window, and printed at 100 % infill: stiff against a side push.'],",
+    " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. Solid, without a window, and printed at 100 % infill: stiff against a side push.'],\n tpu_pad:['TPU pad','Snaps into a dovetail pocket in the cap bridge (glue as well). A tilted land near the table edge carries the cap: the hook holds by friction there.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
 rep(" plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. Clicks into one hole in use and another folded. Pull the knob to release.'],",
     " plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release; pull and turn it a quarter turn to park it, and the pin stays out.'],")
 rep(" desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Both hangers bolt to its ends from the side, so they are aligned and tied together.'],",
@@ -58,7 +58,7 @@ rep(" desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against 
 rep(" bbolt:['Bridge bolt (×4)','M6×35 from the side, through the hanger into a nut in the bridge.'],",
     " bbolt:['Bridge bolt (×4)','M6×25 from the side, through the bridge cheek and the hanger into an M6 heat-set insert.'],")
 rep("const PARTS=[['hanger','hanger','2','147 × 96 × 12','Flat, either face down'],['desk_bridge','desk_bridge','1','115 × 96 × 16','Table side down'],",
-    "const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],")
+    "const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down, 100% infill'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],")
 rep("['cap_bridge','tpu_pad (TPU)','1','94 × 56 × 1.5','Flat; glue into the cap bridge'],",
     "['tpu_pad','tpu_pad_R or _L (TPU)','1','94 × 56 × 3.8','Flange down; plate 9 has both, print it once'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],")
 rep("['bbolt','M6×35 + nut','4','Hangers to bridge'", "['bbolt','M6×25','4','Bridge cheeks to hangers'")
@@ -81,7 +81,7 @@ if 'id="plateGal"' not in s: rep('''<section class="band" style="padding-top:0">
 .navbtns{display:flex;gap:8px;margin:8px 0 0}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="panel"><h2>Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount</h2>
+  <div class="panel"><h2>Print plates on the A1: no supports, about 70 h and 1.5 kg PLA per mount</h2>
   <p style="max-width:80ch;margin:0 0 12px">Six PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
   <div class="scroll"><table><thead><tr><th>Plate</th><th>Parts</th><th class="n">Mass</th><th class="n">Time</th></tr></thead><tbody id="plates"></tbody></table></div>
   <div class="gal" id="plateGal" style="margin-top:14px"></div>

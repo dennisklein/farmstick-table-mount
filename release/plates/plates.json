@@ -130,8 +130,8 @@
  {
   "plate": "Plate 4 - hangers + desk bridge",
   "material": "PLA",
-  "mass_g": 383,
-  "hours": 17.4,
+  "mass_g": 533,
+  "hours": 24.2,
   "max_height": 44.0,
   "parts": [
    {
@@ -143,17 +143,17 @@
    },
    {
     "name": "hanger_L",
-    "bed_mm2": 9213,
+    "bed_mm2": 9794,
     "overhang_mm2": 25,
     "height": 12.0,
-    "mass_g": 76.1
+    "mass_g": 151.0
    },
    {
     "name": "hanger_R",
-    "bed_mm2": 9213,
+    "bed_mm2": 9794,
     "overhang_mm2": 25,
     "height": 12.0,
-    "mass_g": 76.1
+    "mass_g": 151.0
    }
   ],
   "img": "plate_4.png"

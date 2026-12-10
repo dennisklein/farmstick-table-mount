@@ -35,7 +35,7 @@ records why things are the way they are (read it before changing the mechanism).
 | File | What it does |
 |---|---|
 | `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = at tabletop height, 48 mm in front of the plank (the bottom front edge), centred on the mount. `build_all()` returns the assembly (deployed). |
-| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
+| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. The hanger is solid since v8 (`HANGER_SOLID`, window closed in `fea/smooth.py`) and prints at 100 % infill (`HANGER_INFILL`). Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
 | `capcheck.py` | Cap and deploy stop in 2D (fast): cap rest angle, contact point and the friction the hook needs for tabletops 38.5-41 mm and the live edge ±3 mm, spring chain length/force/torque over the cap travel, deploy-stop angle. Exits 1 on a broken limit. Run by `make check`. |
@@ -85,8 +85,8 @@ spline solids; measure volume on the exported mesh.
    spot 19.1 / 18.5 MPa on the 0.5 mm mesh). Each part must hold for both load paths (pins, cap hook).
    If the x-brace, the plate or the platform changed: `make brace` and compare `fea/brace_verify.json`
    (side load LC4, bearing tilt free: 7.0 mm grip sway; v5 brace 8.1, no brace 14.1), then
-   `cd fea && python3 budget.py` and compare `fea/budget.json` (60 N hand: 1.9 to 2.9 mm at the grip with
-   the whole load path; 40 N side push: 10.3 to 13.8 mm).
+   `cd fea && python3 budget.py` and compare `fea/budget.json` (60 N hand: 1.7 to 2.6 mm at the grip with
+   the whole load path; 40 N side push: 8.0 to 10.9 mm).
 5. `make viewer`, then test the page headlessly (CDN is blocked in some sandboxes: copy
    `three.min.js` and `OrbitControls.js` from `npm i three@0.128.0` next to a test copy).
 
