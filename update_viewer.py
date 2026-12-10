@@ -4,7 +4,7 @@ sys.path.insert(0, '.'); import foldmount as fm
 names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'knob_L', 'knob_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
          'platform', 'stick', 'cap_leg_L', 'cap_leg_R', 'cap_bridge', 'hinge_tube', 'tpu_pad']
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
-       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_IN - 0.2, 'BUSH': fm.BUSH_OD, 'PIN': {'tip': fm.PIN_TIP, 'L': fm.PIN_L, 'park': fm.PARK_LIFT, 'ride': fm.PIN_ENG},
+       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_JOINT - fm.INS6_L, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_JOINT, 'BUSH': fm.BUSH_OD, 'PIN': {'tip': fm.PIN_TIP, 'L': fm.PIN_L, 'park': fm.PARK_LIFT, 'ride': fm.PIN_ENG},
        'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T}, 'parts': {}}
 Q = 20                                        # positions in 1/20 mm as int16 (range +-1638 mm)
 out['Q'] = Q
@@ -49,8 +49,6 @@ rep("const PARTS=[['hanger','hanger','2','147 × 96 × 12','Flat, either face do
 rep("['cap_bridge','tpu_pad (TPU)','1','94 × 56 × 1.5','Flat; glue into the cap bridge'],",
     "['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],")
 rep("['bbolt','M6×35 + nut','4','Hangers to bridge'", "['bbolt','M6×25','4','Bridge cheeks to hangers'")
-rep(" ['Lift the unit onto the bridge','Lift the whole unit up so the hanger tops straddle the bridge, close the cap over the table edge, and bolt each hanger to the bridge from the side with 2× M6×35.'],",
-    " ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the M6 inserts.'],")
 rep(" ['Side plates: inserts and bearings','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit.'],",
     " ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],")
 rep(" ['Cap: inserts, bridge and legs','Melt 4 inserts into the cap bridge ends and 1 into each cap leg. Screw the legs to the bridge with M3×12. Glue in the TPU pad.'],",
@@ -101,11 +99,8 @@ fetch('plates.json').then(r=>r.json()).then(pl=>{
 document.querySelectorAll('[data-gal]').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.gal);g.scrollBy({left:(+b.dataset.d)*g.clientWidth*.9,behavior:'smooth'})}));
 fetch('viewer_parts.json')""")
 rep("insert:'#c9a227',", "insert:'#c9a227',insert6:'#c9a227',")
-rep(" insert:['M3 heat-set insert',", " insert6:['M6 heat-set insert (×12)','CNC Kitchen M6×6.8 short (Ø8.1 holes): 4 in the hangers and 4 in the platform ribs, melted in from the inner face; 4 in the x-brace flanges, melted in from the face that touches the plate. The M6 bolts thread into them.'],\n insert:['M3 heat-set insert',")
 rep("    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');",
     "    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');\n    D.BB.forEach((b,i)=>ycyl(4.35,sg*Y.kn0,sg*(Y.kn0+6.8),b[0],b[1],scene,'ins6H'+s+i,'insert6'));\n    D.PLH.forEach((c,i)=>ycyl(4.35,sg*D.RIBIN,sg*(D.RIBIN+6.8),c[0],c[1],frameC,'ins6P'+s+i,'insert6'));\n    D.XBH.forEach((c,i)=>ycyl(4.35,sg*(D.XBY-6.8),sg*D.XBY,c[0],c[1],frameC,'ins6X'+s+i,'insert6'));")
-rep(" [['platform',[0,0,-150]]],", " [['platform',[0,0,-150]],['ins6PR0',[0,-60,0],.35],['ins6PR1',[0,-60,0],.35],['ins6PL0',[0,60,0],.35],['ins6PL1',[0,60,0],.35]],")
-rep("['pivot_tube',[-130,0,0],.45],", "['ins6HR0',[0,-60,0],.3],['ins6HR1',[0,-60,0],.3],['ins6HL0',[0,60,0],.3],['ins6HL1',[0,60,0],.3],['pivot_tube',[-130,0,0],.45],")
 rep('<p>Bolts under a 40 mm tabletop behind a 70 mm front plank.', '<p>Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge.')
 open('viewer/index.html', 'w').write(s)
 print('ok')
