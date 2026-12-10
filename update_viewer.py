@@ -4,13 +4,27 @@ sys.path.insert(0, '.'); import foldmount as fm
 names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
          'platform', 'stick', 'cap_leg_L', 'cap_leg_R', 'cap_bridge', 'hinge_tube', 'tpu_pad']
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
-       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'BUSH': fm.BUSH_OD,
+       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_IN - 0.2, 'BUSH': fm.BUSH_OD,
        'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T}, 'parts': {}}
+Q = 20                                        # positions in 1/20 mm as int16 (range +-1638 mm)
+out['Q'] = Q
 for k in names:
     m = trimesh.load(f'asm/{k}.stl'); m.merge_vertices()
-    out['parts'][k] = {'p': base64.b64encode(np.round(m.vertices*10).astype(np.int16).tobytes()).decode(),
-                       'i': base64.b64encode(m.faces.astype(np.uint32).ravel().tobytes()).decode()}
+    assert np.abs(m.vertices).max()*Q < 32767, k
+    idx = m.faces.astype(np.uint16 if len(m.vertices) < 65536 else np.uint32)
+    out['parts'][k] = {'p': base64.b64encode(np.round(m.vertices*Q).astype(np.int16).tobytes()).decode(),
+                       'i': base64.b64encode(idx.ravel().tobytes()).decode(), 'w': idx.itemsize}
 json.dump(out, open('viewer/viewer_parts.json', 'w'))
+# analysis data for the page, from the FE results (fea/final_fe.py, hand_calcs.py, brace_verify.py)
+ver = json.load(open('fea/verify.json')); hc = json.load(open('fea/hand_calcs.json')); bv = json.load(open('fea/brace_verify.json'))
+an = {'cmp': [[a['case'], round(a['grip_mm'], 2), round(b['grip_mm'], 2), round(a['vm_max'], 1), round(b['vm_max'], 1), round(b['plunger_N']), round(b['pivot_N'])]
+              for a, b in zip(ver[0]['res'], ver[1]['res'])],
+      'vol': [round(ver[0]['vol_cm3'], 1), round(ver[1]['vol_cm3'], 1)],
+      'joints': [[r[0], round(r[1], 1), round(r[2], 1), r[3], r[4]] for r in hc['rows']],
+      'hanger': [[r[0], round(r[1], 1), round(max(r[2]))] for r in hc['hanger']],
+      'brace': [[lab, bv[k]['cad_volume_cm3'], bv[k]['cases']['LC4 side 40 N']['grip_mm'], bv[k]['cases']['LC4 side 40 N'].get('vm_brace')]
+                for lab, k in (('No brace', 'no brace, tilt free'), ('v5 brace (flat strip, captive nuts)', 'v5 brace, tilt free'), ('Optimised X-brace', 'new brace, tilt free'))]}
+json.dump(an, open('viewer/analysis.json', 'w'))
 pl = json.load(open('out/plates/plates.json'))
 json.dump([dict(plate=p['plate'], material=p['material'], mass_g=p['mass_g'], hours=p['hours'], img=p['img'], parts=[q['name'] for q in p['parts']]) for p in pl],
           open('viewer/plates.json', 'w'))
@@ -46,7 +60,7 @@ rep("    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.kn0-25),sg*(Y.kn1+6),b[0],b[1],scene,'
     "    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.cheek-25),sg*(Y.cheek+4),b[0],b[1],scene,'bb'+s+i,'bbolt'));\n    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');")
 rep(" [['cap_bridge',[0,0,120]],", " [['cap_bridge',[0,0,120]],['tpu_pad',[0,0,-40],.9],")
 rep(" [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],", " [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],['bushL',[0,-70,0],.75],['bushR',[0,70,0],.75],")
-rep("const MOVING=['side_plate_L',", "const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','tpu_pad','bushL','bushR','side_plate_L',")
+rep("const MOVING=['side_plate_L',", "const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','ins6XL0','ins6XL1','ins6XR0','ins6XR1','tpu_pad','bushL','bushR','side_plate_L',")
 rep('''<section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Checked, and still open</h2><ol>''', '''<style>
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
@@ -87,9 +101,9 @@ fetch('plates.json').then(r=>r.json()).then(pl=>{
 document.querySelectorAll('[data-gal]').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.gal);g.scrollBy({left:(+b.dataset.d)*g.clientWidth*.9,behavior:'smooth'})}));
 fetch('viewer_parts.json')""")
 rep("insert:'#c9a227',", "insert:'#c9a227',insert6:'#c9a227',")
-rep(" insert:['M3 heat-set insert',", " insert6:['M6 heat-set insert (×8)','CNC Kitchen M6×6.8 short: 4 in the hangers and 4 in the platform ribs, melted in from the inner face (Ø8.1 hole, 7.8 mm deep). The M6 bolts thread into them.'],\n insert:['M3 heat-set insert',")
+rep(" insert:['M3 heat-set insert',", " insert6:['M6 heat-set insert (×12)','CNC Kitchen M6×6.8 short (Ø8.1 holes): 4 in the hangers and 4 in the platform ribs, melted in from the inner face; 4 in the x-brace flanges, melted in from the face that touches the plate. The M6 bolts thread into them.'],\n insert:['M3 heat-set insert',")
 rep("    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');",
-    "    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');\n    D.BB.forEach((b,i)=>ycyl(4.35,sg*Y.kn0,sg*(Y.kn0+6.8),b[0],b[1],scene,'ins6H'+s+i,'insert6'));\n    D.PLH.forEach((c,i)=>ycyl(4.35,sg*D.RIBIN,sg*(D.RIBIN+6.8),c[0],c[1],frameC,'ins6P'+s+i,'insert6'));")
+    "    ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');\n    D.BB.forEach((b,i)=>ycyl(4.35,sg*Y.kn0,sg*(Y.kn0+6.8),b[0],b[1],scene,'ins6H'+s+i,'insert6'));\n    D.PLH.forEach((c,i)=>ycyl(4.35,sg*D.RIBIN,sg*(D.RIBIN+6.8),c[0],c[1],frameC,'ins6P'+s+i,'insert6'));\n    D.XBH.forEach((c,i)=>ycyl(4.35,sg*(D.XBY-6.8),sg*D.XBY,c[0],c[1],frameC,'ins6X'+s+i,'insert6'));")
 rep(" [['platform',[0,0,-150]]],", " [['platform',[0,0,-150]],['ins6PR0',[0,-60,0],.35],['ins6PR1',[0,-60,0],.35],['ins6PL0',[0,60,0],.35],['ins6PL1',[0,60,0],.35]],")
 rep("['pivot_tube',[-130,0,0],.45],", "['ins6HR0',[0,-60,0],.3],['ins6HR1',[0,-60,0],.3],['ins6HL0',[0,60,0],.3],['ins6HL1',[0,60,0],.3],['pivot_tube',[-130,0,0],.45],")
 rep('<p>Bolts under a 40 mm tabletop behind a 70 mm front plank.', '<p>Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge.')

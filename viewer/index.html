@@ -134,12 +134,12 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
 .kpi .lab{font-size:13px;color:var(--mut)}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="panel"><h2>Structural analysis: the truss plate is 4–6× stiffer and 10% lighter</h2>
+  <div class="panel"><h2>Structural analysis: the truss plate is 3–10× stiffer and 5% lighter</h2>
   <p style="max-width:80ch;margin:0">I loaded the frame with the stick's weight, a 40 N push or pull at the grip, a 40 N side push, a 60 N hand resting on top, and a 300 N lean on the platform's front edge (misuse). A topology optimisation then placed material where those loads flow, inside the space the fold, the cap lug, the plank and the table leave free. The result is a truss of triangles, as you guessed, though not a uniform pattern: the chords and diagonals follow the load paths. The hanger was optimised the same way and became a stiff frame around one big window.</p>
   <div class="kpis">
-    <div class="kpi"><div class="big">1.2 mm</div><div class="lab">frame deflection at the grip with a 60 N hand (v2 layout: 7.4 mm)</div></div>
-    <div class="kpi"><div class="big">14.7 MPa</div><div class="lab">peak plate stress at the 300 N misuse load (v2: 59 MPa, would break)</div></div>
-    <div class="kpi"><div class="big">136 cm³</div><div class="lab">side plate volume (v2 layout: 151 cm³)</div></div>
+    <div class="kpi"><div class="big">1.1 mm</div><div class="lab">frame deflection at the grip with a 60 N hand (v2 layout: 7.4 mm)</div></div>
+    <div class="kpi"><div class="big">14.2 MPa</div><div class="lab">peak plate stress at the 300 N misuse load (v2: 59 MPa, would break)</div></div>
+    <div class="kpi"><div class="big">143 cm³</div><div class="lab">side plate volume (v2 layout: 150 cm³)</div></div>
     <div class="kpi"><div class="big">55 mm</div><div class="lab">plunger distance from the pivot, up from 30 mm: half the pin force and half the play</div></div>
   </div>
   <div class="figs">
@@ -150,6 +150,9 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
   <div class="scroll"><table><thead><tr><th>Load case</th><th class="n">Grip deflection v2</th><th class="n">Grip deflection, truss</th><th class="n">Peak stress v2</th><th class="n">Peak stress, truss</th><th class="n">Plunger force</th><th class="n">Pivot force</th></tr></thead><tbody id="cmp"></tbody></table></div>
   <h3 style="margin:20px 0 8px;font-size:18px">Joints and other parts (operation max / 300 N misuse)</h3>
   <div class="scroll"><table><thead><tr><th>Check</th><th class="n">Operation</th><th class="n">Misuse</th><th>Basis</th><th>Margin at misuse</th></tr></thead><tbody id="joints"></tbody></table></div>
+  <h3 style="margin:20px 0 8px;font-size:18px">X-brace, 3D frame model (side load 40 N at the grip)</h3>
+  <div class="scroll"><table><thead><tr><th>Brace</th><th class="n">Volume</th><th class="n">Grip sway</th><th class="n">Peak brace stress</th></tr></thead><tbody id="brace"></tbody></table></div>
+  <p class="small" style="margin-top:8px">The x-brace only matters for the side load: the plates hang on the bearings like two pendulums and the brace makes them act as one frame. It was optimised and checked in a 3D model of plates, platform and brace (3 mm voxels; the bolts as bonded discs; the 608 bearings as pins).</p>
   <p class="small" style="margin-top:12px">Method: 2D plane-stress finite elements on 1 mm grids. The material is PLA NX2 at a 2.2 GPa modulus within 2.2 mm of an edge (5 walls) and 0.7 GPa in the infilled core. Allowable stress is about 40 MPa short-term; keep it under about 10 MPa for constant loads because PLA creeps. Stresses are the 99.8th percentile, which ignores single-pixel spikes at stair-stepped edges. Not modelled: out-of-plane bending of the plates, bearing and hole play. Each plunger pin has about 0.05 mm of play with a 6.1 mm hole drilled to 6.0; at the grip that adds about 0.25 mm on top of the deflections above.</p>
   </div>
 </div></section>
@@ -184,7 +187,7 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
   <li>Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.</li>
   <li>With the springs pulling the cap shut, it clears the table everywhere except the first ~15° of the fold. Hold it up there.</li>
   <li><b>Joystick holes:</b> The spacing isn't published, so the platform has a cross of M6 slots. If your holes don't fit, only the platform needs reprinting.</li>
-  <li>Use 8.8 steel bolts, not A2 stainless: the pivot bolt has only 1.5× margin in bending at the misuse load.</li>
+  <li>Use 8.8 steel, not A2 stainless. The M8 pivot axle has 3.6× margin in bending at the misuse load (the M6 had 1.5×).</li>
   </ol></div>
 </div></section>
 
@@ -220,11 +223,11 @@ const DE={
 "Hex socket down":"Sechskantaufnahme nach unten",
 "608ZZ bearing":"608ZZ-Lager",
 "Side plates":"Seitenplatten",
-"M6 rod 160 mm or M6×160":"M6-Gewindestange 160 mm oder M6×160",
+"M8 threaded rod 8.8, 165 mm":"M8-Gewindestange 8.8, 165 mm",
 "Pivot":"Drehpunkt",
-"M6×150":"M6×150",
+"M8 threaded rod 8.8, 160 mm":"M8-Gewindestange 8.8, 160 mm",
 "Cap hinge":"Kappengelenk",
-"M6 nyloc + 2 washers":"M6-Sicherungsmutter + 2 Scheiben",
+"M8 nyloc + 2 washers":"M8-Sicherungsmutter + 2 Scheiben",
 "2 sets":"2 Sätze",
 "Pivot, hinge":"Drehpunkt, Gelenk",
 "M6×50 full thread + 2 nuts":"M6×50 Vollgewinde + 2 Muttern",
@@ -250,11 +253,11 @@ const DE={
 "Side plates: inserts, bearings, bushing":"Seitenplatten: Einsätze, Lager, Buchse",
 "Melt an M3 insert into each plate’s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.":"Schmelze in jede Platte an der Federstelle einen M3-Einsatz ein. Presse zwei 608ZZ von der Außenseite in jede Platte; die Taschen sitzen mit leichter Presspassung. Presse die TPU-Buchse in das Rastloch für die Gebrauchsstellung.",
 "X-brace":"X-Strebe",
-"Bolt the x-brace between the arms with 4× M6×25. The nuts drop into hex traps on its flanges.":"Schraube die X-Strebe mit 4× M6×25 zwischen die Arme. Die Muttern fallen in Sechskantaufnahmen an ihren Flanschen.",
+"Melt an M6 insert into each of the 4 flange holes, from the face that touches the plate. Bolt the x-brace between the arms with 4× M6×12 from the outside; the heads sit flush in the counterbores.":"Schmelze in jedes der 4 Flanschlöcher einen M6-Einsatz ein, von der Seite, die an der Platte anliegt. Schraube die X-Strebe mit 4× M6×12 von außen zwischen die Arme; die Köpfe liegen bündig in den Senkungen.",
 "Platform":"Plattform",
 "Cap: inserts, bridge, legs and pad":"Kappe: Einsätze, Brücke, Schenkel und Pad",
 "Melt 4 inserts into the cap bridge ends and 1 into each cap leg. Screw the legs to the bridge with M3×12. Push the TPU pad’s flange in under the lip, with a little glue.":"Schmelze 4 Einsätze in die Enden der Kappenbrücke und je 1 in jeden Kappenschenkel ein. Schraube die Schenkel mit M3×12 an die Brücke. Drücke den Flansch des TPU-Pads unter die Lippe, mit etwas Kleber.",
-"Run the M6×150 through cap leg, race spacer, bearing, inner spacer, tube, and out the other side the same way. Snug the nyloc.":"Führe die M6×150 durch Kappenschenkel, Laufring-Distanzstück, Lager, inneres Distanzstück und Rohr, und auf der anderen Seite in gleicher Weise wieder hinaus. Ziehe die Sicherungsmutter leicht an.",
+"Run the 160 mm M8 rod through cap leg, race spacer, bearing, inner spacer, tube, and out the other side the same way. Snug the nylocs.":"Führe die 160 mm lange M8-Stange durch Kappenschenkel, Laufring-Distanzstück, Lager, inneres Distanzstück und Rohr, und auf der anderen Seite in gleicher Weise wieder hinaus. Ziehe die Sicherungsmuttern leicht an.",
 "Spools and springs":"Spulen und Federn",
 "Screw the spools on with M3 and hook a spring between cap leg and side plate on each side.":"Schraube die Spulen mit M3 an und hänge auf jeder Seite eine Feder zwischen Kappenschenkel und Seitenplatte ein.",
 "Hangers, pivot and plungers":"Aufhänger, Drehpunkt und Rastbolzen",
@@ -295,14 +298,14 @@ const DE={
 "Using it":"Benutzung",
 "<b>Fold:</b> Pull both plunger knobs and lift the cap, which stops at 30°. Swing the stick down and back, then release the knobs. They click in at 140°, and the springs pull the cap shut.":"<b>Zusammenklappen:</b> Ziehe beide Rastbolzen-Knäufe und hebe die Kappe an, sie stoppt bei 30°. Schwenke den Stick nach unten und zurück und lasse die Knäufe los. Sie rasten bei 140° ein, und die Federn ziehen die Kappe zu.",
 "<b>Deploy:</b> Pull the knobs and swing the stick up. The table edge pushes the cap about 10° open, and the cap snaps over. The plungers click into the in-use holes.":"<b>Ausklappen:</b> Ziehe die Knäufe und schwenke den Stick nach oben. Die Tischkante drückt die Kappe etwa 10° auf, dann schnappt die Kappe über. Die Rastbolzen rasten in den Gebrauchslöchern ein.",
-"Structural analysis: the truss plate is 4–6× stiffer and 10% lighter":"Festigkeitsanalyse: Die Fachwerkplatte ist 4–6× steifer und 10 % leichter",
+"Structural analysis: the truss plate is 3–10× stiffer and 5% lighter":"Festigkeitsanalyse: Die Fachwerkplatte ist 3–10× steifer und 5 % leichter",
 "I loaded the frame with the stick's weight, a 40 N push or pull at the grip, a 40 N side push, a 60 N hand resting on top, and a 300 N lean on the platform's front edge (misuse). A topology optimisation then placed material where those loads flow, inside the space the fold, the cap lug, the plank and the table leave free. The result is a truss of triangles, as you guessed, though not a uniform pattern: the chords and diagonals follow the load paths. The hanger was optimised the same way and became a stiff frame around one big window.":"Ich habe den Rahmen mit dem Gewicht des Sticks belastet, mit 40 N Druck oder Zug am Griff, 40 N seitlichem Druck, einer aufliegenden Hand mit 60 N und einer Last von 300 N auf der Vorderkante der Plattform (Fehlgebrauch). Eine Topologieoptimierung hat dann dort Material platziert, wo diese Lasten fließen, und zwar in dem Raum, den Klappbereich, Kappennase, Frontbrett und Tisch frei lassen. Das Ergebnis ist ein Fachwerk aus Dreiecken, wie vermutet, aber kein gleichmäßiges Muster: Gurte und Diagonalen folgen den Lastpfaden. Der Aufhänger wurde genauso optimiert und wurde zu einem steifen Rahmen um ein großes Fenster.",
-"1.2 mm":"1,2 mm",
+"1.1 mm":"1,1 mm",
 "frame deflection at the grip with a 60 N hand (v2 layout: 7.4 mm)":"Rahmendurchbiegung am Griff mit 60 N Handauflage (Layout v2: 7,4 mm)",
-"14.7 MPa":"14,7 MPa",
+"14.2 MPa":"14,2 MPa",
 "peak plate stress at the 300 N misuse load (v2: 59 MPa, would break)":"Spitzenspannung der Platte bei 300 N Fehlgebrauch (v2: 59 MPa, würde brechen)",
-"136 cm³":"136 cm³",
-"side plate volume (v2 layout: 151 cm³)":"Volumen der Seitenplatte (Layout v2: 151 cm³)",
+"143 cm³":"143 cm³",
+"side plate volume (v2 layout: 150 cm³)":"Volumen der Seitenplatte (Layout v2: 150 cm³)",
 "55 mm":"55 mm",
 "plunger distance from the pivot, up from 30 mm: half the pin force and half the play":"Abstand des Rastbolzens vom Drehpunkt, vorher 30 mm: halbe Bolzenkraft und halbes Spiel",
 "Topology optimisation of the side plate. Red areas are kept free for the fold, the cap lug, the plank and the platform.":"Topologieoptimierung der Seitenplatte. Rote Bereiche bleiben frei für den Klappbereich, die Kappennase, das Frontbrett und die Plattform.",
@@ -337,7 +340,7 @@ const DE={
 "Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.":"Rastbolzen und Kappe arbeiten nicht gegeneinander: Der Rastbolzen legt den Rahmenwinkel fest, und die federbelastete Kappe landet innerhalb eines Fensters von etwa 3° (etwa ±7 mm am Pad) vor ihrem Anschlag auf dem Tisch. Die TPU-Buchse im Rastloch der Gebrauchsstellung gleicht den letzten Bruchteil eines Millimeters aus. Die Kappe öffnet bis 30°.",
 "With the springs pulling the cap shut, it clears the table everywhere except the first ~15° of the fold. Hold it up there.":"Wenn die Federn die Kappe zuziehen, bleibt sie überall frei vom Tisch, außer in den ersten ~15° des Klappens. Halte sie dort hoch.",
 "<b>Joystick holes:</b> The spacing isn't published, so the platform has a cross of M6 slots. If your holes don't fit, only the platform needs reprinting.":"<b>Joystick-Löcher:</b> Der Lochabstand ist nicht veröffentlicht, daher hat die Plattform ein Kreuz aus M6-Langlöchern. Passen deine Löcher nicht, muss nur die Plattform neu gedruckt werden.",
-"Use 8.8 steel bolts, not A2 stainless: the pivot bolt has only 1.5× margin in bending at the misuse load.":"Verwende Stahlschrauben der Festigkeitsklasse 8.8, keinen A2-Edelstahl: Die Drehpunktschraube hat bei Fehlgebrauch nur 1,5-fache Reserve auf Biegung.",
+"Use 8.8 steel, not A2 stainless. The M8 pivot axle has 3.6× margin in bending at the misuse load (the M6 had 1.5×).":"Verwende Stahl der Festigkeitsklasse 8.8, keinen A2-Edelstahl. Die M8-Drehachse hat bei Fehlgebrauch 3,6-fache Reserve auf Biegung (die M6 hatte 1,5-fache).",
 "Topology optimisation result of the side plate: a truss of chords and diagonals between pivot, plunger, cap hinge and platform bolts":"Ergebnis der Topologieoptimierung der Seitenplatte: ein Fachwerk aus Gurten und Diagonalen zwischen Drehpunkt, Rastbolzen, Kappengelenk und Plattformschrauben",
 "Von Mises stress maps of the v2 plate and the optimised plate under a 60 N hand load":"Von-Mises-Spannungskarten der v2-Platte und der optimierten Platte bei 60 N Handlast",
 "weight only":"nur Eigengewicht",
@@ -355,9 +358,9 @@ const DE={
 "Plunger hole bearing in PLA":"Lochleibung des Rastlochs in PLA",
 "per 12 mm plate":"je 12-mm-Platte",
 "3.2x vs ~40 MPa":"3,2× gegenüber ~40 MPa",
-"Pivot M6 bolt bending":"Biegung der Drehpunkt-Schraube M6",
+"Pivot M8 axle bending":"Biegung der Drehachse M8",
 "MPa, lever 4.5 mm":"MPa, Hebelarm 4,5 mm",
-"1.5x vs 8.8":"1,5× gegenüber 8.8",
+"3.6x vs 8.8":"3,6× gegenüber 8.8",
 "Platform M6 bolt, bearing in 8 mm rib":"Plattform-Schraube M6, Lochleibung in 8-mm-Rippe",
 "bolt force 128 / 863 N":"Schraubenkraft 128 / 863 N",
 "2.2x":"2,2×",
@@ -395,8 +398,8 @@ const DE={
 "Side plate (L/R)":"Seitenplatte (L/R)",
 "The main frame. Turns around the pivot on two 608s and carries the cap hinge and the platform. Its truss shape comes from the optimisation.":"Der Hauptrahmen. Dreht sich auf zwei 608-Lagern um den Drehpunkt und trägt das Kappengelenk und die Plattform. Ihre Fachwerkform stammt aus der Optimierung.",
 "Spacer tube (×2)":"Abstandsrohr (×2)",
-"Sits between the two bearings’ inner races at the pivot and at the cap hinge. The M6 axle runs through it.":"Sitzt am Drehpunkt und am Kappengelenk zwischen den Innenringen der beiden Lager. Die M6-Achse läuft hindurch.",
-"Ties the two side plates together under the arm. Its flanges follow the plate outline; printed upside down so nothing overhangs.":"Verbindet die beiden Seitenplatten unter dem Arm. Ihre Flansche folgen der Plattenkontur; kopfüber gedruckt, damit nichts überhängt.",
+"Sits between the two bearings’ inner races at the pivot and at the cap hinge. The M8 axle runs through it.":"Sitzt am Drehpunkt und am Kappengelenk zwischen den Innenringen der beiden Lager. Die M8-Achse läuft hindurch.",
+"Ties the two side plates together under the arm. An X-shaped shear web from a 3D topology optimisation for the side load, with a flange on each plate. M6 inserts in the flanges; the bolt heads sit flush in the plates. Printed on its flat top face, so nothing overhangs.":"Verbindet die beiden Seitenplatten unter dem Arm. Ein X-förmiges Schubfeld aus einer 3D-Topologieoptimierung für die Seitenlast, mit einem Flansch an jeder Platte. M6-Einsätze in den Flanschen; die Schraubenköpfe liegen bündig in den Platten. Gedruckt auf der flachen Oberseite, daher ohne Überhänge.",
 "The joystick plate, with ribs underneath. Its slots fit the stick’s M6 holes.":"Die Joystick-Platte mit Rippen auf der Unterseite. Ihre Langlöcher passen zu den M6-Löchern des Sticks.",
 "Cap leg (L/R)":"Kappenschenkel (L/R)",
 "Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open.":"Schwenkt am Kappengelenk. Eine Feder zieht ihn zu, und eine Nase stoppt ihn in der geschlossenen Stellung und bei 30° offen.",
@@ -409,9 +412,9 @@ const DE={
 "CNC Kitchen M3×5.7 standard: 12 per mount (cap bridge 4, hangers 4, side plates 2, cap legs 2). Ø4.0 hole, 6.7 mm deep. The M3 screws thread into them.":"CNC Kitchen M3×5.7 Standard: 12 pro Halterung (Kappenbrücke 4, Aufhänger 4, Seitenplatten 2, Kappenschenkel 2). Ø4,0-Loch, 6,7 mm tief. Die M3-Schrauben greifen in sie ein.",
 "Four per mount, pressed into the side plates at the pivot and the cap hinge.":"Vier pro Halterung, in die Seitenplatten am Drehpunkt und am Kappengelenk gepresst.",
 "Pivot axle":"Drehachse",
-"An M6×160 bolt or threaded rod, through hanger, bearing, tube, bearing, hanger.":"Eine M6×160-Schraube oder Gewindestange, durch Aufhänger, Lager, Rohr, Lager, Aufhänger.",
+"M8 threaded rod (8.8), 165 mm, through hanger, bearing, tube, bearing, hanger. It fits the 608 bore directly.":"M8-Gewindestange (8.8), 165 mm, durch Aufhänger, Lager, Rohr, Lager, Aufhänger. Sie passt direkt in die Bohrung des 608.",
 "Cap hinge axle":"Kappengelenk-Achse",
-"An M6×150 through cap leg, bearing, tube, bearing, cap leg.":"Eine M6×150 durch Kappenschenkel, Lager, Rohr, Lager, Kappenschenkel.",
+"M8 threaded rod (8.8), 160 mm, through cap leg, bearing, tube, bearing, cap leg.":"M8-Gewindestange (8.8), 160 mm, durch Kappenschenkel, Lager, Rohr, Lager, Kappenschenkel.",
 "Bridge bolt (×4)":"Brückenschraube (×4)",
 "FarmStick":"FarmStick",
 "A rough 230 × 190 × 185 mm stand-in for the real shape.":"Ein grober Platzhalter von 230 × 190 × 185 mm für die echte Form.",
@@ -419,18 +422,30 @@ const DE={
 "Front plank":"Frontbrett",
 "48 mm behind the edge, 70 mm high, 26 mm thick.":"48 mm hinter der Kante, 70 mm hoch, 26 mm dick.",
 "M6×25 + nut":"M6×25 + Mutter",
+"X-brace, 3D frame model (side load 40 N at the grip)":"X-Strebe, 3D-Rahmenmodell (Seitenlast 40 N am Griff)",
+"Brace":"Strebe",
+"Volume":"Volumen",
+"Grip sway":"Auslenkung am Griff",
+"Peak brace stress":"Spitzenspannung Strebe",
+"No brace":"Ohne Strebe",
+"v5 brace (flat strip, captive nuts)":"v5-Strebe (flache Leiste, Muttern)",
+"Optimised X-brace":"Optimierte X-Strebe",
+"The x-brace only matters for the side load: the plates hang on the bearings like two pendulums and the brace makes them act as one frame. It was optimised and checked in a 3D model of plates, platform and brace (3 mm voxels; the bolts as bonded discs; the 608 bearings as pins).":"Die X-Strebe zählt nur bei Seitenlast: Die Platten hängen wie zwei Pendel an den Lagern, und die Strebe macht sie zu einem Rahmen. Optimiert und geprüft wurde sie in einem 3D-Modell aus Platten, Plattform und Strebe (3-mm-Voxel; Schrauben als verklebte Scheiben; 608-Lager als Gelenke).",
+"M6×12 socket head (ISO 4762)":"M6×12 Zylinderkopf (ISO 4762)",
+"Side plates to x-brace (heads flush)":"Seitenplatten an X-Strebe (Köpfe bündig)",
 "M6×25":"M6×25",
 "Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.":"Liegt an der Brücke an und stützt sich am Frontbrett ab. Wird seitlich durch die Brückenwange in einen M6-Einschmelzeinsatz auf ihrer Innenseite geschraubt. Trägt die Hauptdrehschraube und einen Rastbolzen. Ein Rahmen um ein großes Fenster, aus der Optimierung.",
 "M6×25 from the side, through the bridge cheek and the hanger into an M6 heat-set insert.":"M6×25 von der Seite, durch die Brückenwange und den Aufhänger in einen M6-Einschmelzeinsatz.",
-"M6 heat-set insert (×8)":"M6-Einschmelzeinsatz (×8)",
-"CNC Kitchen M6×6.8 short: 4 in the hangers and 4 in the platform ribs, melted in from the inner face (Ø8.1 hole, 7.8 mm deep). The M6 bolts thread into them.":"CNC Kitchen M6×6.8 short: 4 in den Aufhängern und 4 in den Plattformrippen, von der Innenseite eingeschmolzen (Ø8,1-Loch, 7,8 mm tief). Die M6-Schrauben greifen in sie ein.",
+"M6 heat-set insert (×12)":"M6-Einschmelzeinsatz (×12)",
+"CNC Kitchen M6×6.8 short (Ø8.1 holes): 4 in the hangers and 4 in the platform ribs, melted in from the inner face; 4 in the x-brace flanges, melted in from the face that touches the plate. The M6 bolts thread into them.":"CNC Kitchen M6×6.8 short (Ø8,1-Löcher): 4 in den Aufhängern und 4 in den Plattformrippen, von der Innenseite eingeschmolzen; 4 in den Flanschen der X-Strebe, von der Seite eingeschmolzen, die an der Platte anliegt. Die M6-Schrauben greifen in sie ein.",
 "X-brace flanges":"X-Strebe, Flansche",
 "M6×20":"M6×20",
 "Platform ribs to side plates":"Plattformrippen an Seitenplatten",
 "M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)":"M6×6,8 Short-Einschmelzeinsatz (CNC Kitchen TC-M6x6.8)",
 "Hangers 4, platform ribs 4":"Aufhänger 4, Plattformrippen 4",
+"Hangers 4, platform ribs 4, x-brace 4":"Aufhänger 4, Plattformrippen 4, X-Strebe 4",
 "Melt an M6 insert into each of the 4 holes in the platform’s ribs, from the rib’s inner face. Slide the ribs inside the plates’ lower ends and bolt the platform on with 4× M6×20.":"Schmelze in jedes der 4 Löcher der Plattformrippen von der Rippeninnenseite einen M6-Einsatz ein. Schiebe die Rippen in die unteren Enden der Platten und schraube die Plattform mit 4× M6×20 fest.",
-"Melt 2 M3 inserts and, from the inner face, 2 M6 inserts into each hanger. Run the pivot stack through both hangers on the M6 rod. Build each plunger (M6×50, knob, spring, two jammed nuts) and screw its housing to the hanger with M3×8.":"Schmelze in jeden Aufhänger 2 M3-Einsätze und von der Innenseite 2 M6-Einsätze ein. Führe den Drehpunkt-Stapel auf der M6-Stange durch beide Aufhänger. Baue jeden Rastbolzen zusammen (M6×50, Knauf, Feder, zwei gekonterte Muttern) und schraube sein Gehäuse mit M3×8 an den Aufhänger.",
+"Melt 2 M3 inserts and, from the inner face, 2 M6 inserts into each hanger. Run the pivot stack through both hangers on the 165 mm M8 rod. Build each plunger (M6×50, knob, spring, two jammed nuts) and screw its housing to the hanger with M3×8.":"Schmelze in jeden Aufhänger 2 M3-Einsätze und von der Innenseite 2 M6-Einsätze ein. Führe den Drehpunkt-Stapel auf der 165 mm langen M8-Stange durch beide Aufhänger. Baue jeden Rastbolzen zusammen (M6×50, Knauf, Feder, zwei gekonterte Muttern) und schraube sein Gehäuse mit M3×8 an den Aufhänger.",
 "Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the M6 inserts.":"Hebe die ganze Einheit zwischen die Brückenwangen, bis die Aufhänger an der Brücke anliegen. Schließe die Kappe über der Tischkante und schraube jeden Aufhänger durch seine Wange mit 2× M6×25 in die M6-Einsätze."
 };
 const SUP=['en','de'];
@@ -481,33 +496,33 @@ const INFO={
  plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release.'],
  pin:['Plunger pin','An M6×50 bolt with a printed knob (slightly concave grip, dished top), a spring and two jammed nuts as a collar.'],
  side_plate:['Side plate (L/R)','The main frame. Turns around the pivot on two 608s and carries the cap hinge and the platform. Its truss shape comes from the optimisation.'],
- tube:['Spacer tube (×2)','Sits between the two bearings’ inner races at the pivot and at the cap hinge. The M6 axle runs through it.'],
- xbrace:['X-brace','Ties the two side plates together under the arm. Its flanges follow the plate outline; printed upside down so nothing overhangs.'],
+ tube:['Spacer tube (×2)','Sits between the two bearings’ inner races at the pivot and at the cap hinge. The M8 axle runs through it.'],
+ xbrace:['X-brace','Ties the two side plates together under the arm. An X-shaped shear web from a 3D topology optimisation for the side load, with a flange on each plate. M6 inserts in the flanges; the bolt heads sit flush in the plates. Printed on its flat top face, so nothing overhangs.'],
  platform:['Platform','The joystick plate, with ribs underneath. Its slots fit the stick’s M6 holes.'],
  cap_leg:['Cap leg (L/R)','Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open.'],
  cap_bridge:['Cap bridge','Rests on the tabletop on a glued-in TPU pad and clips the frame to the table edge.'],
  spool:['Spring spool','Anchors a spring hook on an M3 screw.'],
  spring:['Extension spring (×2)','Pulls the cap shut onto the tabletop.'],
- insert6:['M6 heat-set insert (×8)','CNC Kitchen M6×6.8 short: 4 in the hangers and 4 in the platform ribs, melted in from the inner face (Ø8.1 hole, 7.8 mm deep). The M6 bolts thread into them.'],
+ insert6:['M6 heat-set insert (×12)','CNC Kitchen M6×6.8 short (Ø8.1 holes): 4 in the hangers and 4 in the platform ribs, melted in from the inner face; 4 in the x-brace flanges, melted in from the face that touches the plate. The M6 bolts thread into them.'],
  insert:['M3 heat-set insert','CNC Kitchen M3×5.7 standard: 12 per mount (cap bridge 4, hangers 4, side plates 2, cap legs 2). Ø4.0 hole, 6.7 mm deep. The M3 screws thread into them.'],
  bearing:['608ZZ bearing','Four per mount, pressed into the side plates at the pivot and the cap hinge.'],
- boltP:['Pivot axle','An M6×160 bolt or threaded rod, through hanger, bearing, tube, bearing, hanger.'],
- boltH:['Cap hinge axle','An M6×150 through cap leg, bearing, tube, bearing, cap leg.'],
+ boltP:['Pivot axle','M8 threaded rod (8.8), 165 mm, through hanger, bearing, tube, bearing, hanger. It fits the 608 bore directly.'],
+ boltH:['Cap hinge axle','M8 threaded rod (8.8), 160 mm, through cap leg, bearing, tube, bearing, cap leg.'],
  bbolt:['Bridge bolt (×4)','M6×25 from the side, through the bridge cheek and the hanger into an M6 heat-set insert.'],
  stick:['FarmStick','A rough 230 × 190 × 185 mm stand-in for the real shape.'],
  table:['Table','A 40 mm tabletop.'],plank:['Front plank','48 mm behind the edge, 70 mm high, 26 mm thick.']
 };
-const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],['side_plate','side_plate_L / _R','1 + 1','186 × 170 × 12','Inner face down'],['cap_leg','cap_leg_L / _R','1 + 1','188 × 75 × 18','Outer face down'],['cap_bridge','cap_bridge','1','115 × 72 × 12','Top face down'],['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],['xbrace','xbrace','1','90 × 47 × 24','Panel down'],['platform','platform','1','240 × 200 × 44','Top face down'],['tube','tube','2','Ø26 × 88','Standing'],['tube','inner_spacer, race_spacer','4 + 4','Ø11.5','Stub up'],['plunger','plunger_housing','2','Ø40 × 30','Flange down'],['plunger','pin_knob','2','Ø26 × 14','Hex socket down'],['spool','spool_plate / spool_cap','2 + 2','Ø9 × 19 / 8','Standing']];
-const HW=[['bearing','608ZZ bearing','4','Side plates',[["IBB 608ZZ ×20", "B0CFFBVNVM"]]],['boltP','M6 rod 160 mm or M6×160','1','Pivot',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['boltH','M6×150','1','Cap hinge',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['boltP','M6 nyloc + 2 washers','2 sets','Pivot, hinge',[["Nyloc ×5", "B08DMWXTX1"], ["Washers ×100", "B08TMTJ3C7"]]],['xbrace','M6×25 + nut','4','X-brace flanges',[["M6 8.8 assortment", "B085HY74CF"]]],['platform','M6×20','4','Platform ribs to side plates',[["M6 8.8 assortment", "B085HY74CF"]]],['insert6','M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)','8','Hangers 4, platform ribs 4',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts"]]],['pin','M6×50 full thread + 2 nuts','2','Plunger pins',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['bbolt','M6×25','4','Bridge cheeks to hangers',[["M6 8.8 assortment", "B085HY74CF"]]],['desk_bridge','M6×30 countersunk + wood insert','6','Bridge to tabletop',[["M6 DIN 7991 8.8", "B00ITRUQZU"], ["M6 wood inserts", "B0C5X7BM2W"]]],['stick','M6 countersunk','2','Joystick',[["M6 DIN 7991 8.8", "B00ITRUQZU"]]],['insert','M3×5.7 standard heat-set insert (CNC Kitchen TC-M3x5.7)','12','Cap bridge 4, hangers 4, side plates 2, cap legs 2',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-standard"]]],['cap_bridge','M3×12','4','Cap legs to bridge',[["M3 screw assortment", "B07FXGBGJC"]]],['plunger','M3×8','4','Plunger housings',[["M3 screw assortment", "B07FXGBGJC"]]],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs',[["M3 screw assortment", "B07FXGBGJC"]]],['spring','Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm','2','Cap',[["Extension springs 1×8×35", "B0DTF8H77M"]]],['plunger','Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm','2','Plungers',[["Compression springs 0.8×10×20", "B0CNQ4FFP8"]]],['tpu_pad','TPU 95A filament 1.75 mm (optional)','1 spool','Pad, bushing',[["eSUN TPU 95A", "B07PM2PS12"]]],['side_plate','PLA NX2 matte 1.75 mm','1.3 kg','All other parts',[["Extrudr PLA NX2", "B0741C6L41"]]]];
+const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],['side_plate','side_plate_L / _R','1 + 1','186 × 170 × 12','Inner face down'],['cap_leg','cap_leg_L / _R','1 + 1','188 × 75 × 18','Outer face down'],['cap_bridge','cap_bridge','1','115 × 72 × 12','Top face down'],['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],['xbrace','xbrace','1','54 × 90 × 17','Top face down'],['platform','platform','1','240 × 200 × 44','Top face down'],['tube','tube','2','Ø26 × 88','Standing'],['tube','inner_spacer, race_spacer','4 + 4','Ø11.5','Stub up'],['plunger','plunger_housing','2','Ø40 × 30','Flange down'],['plunger','pin_knob','2','Ø26 × 14','Hex socket down'],['spool','spool_plate / spool_cap','2 + 2','Ø9 × 19 / 8','Standing']];
+const HW=[['bearing','608ZZ bearing','4','Side plates',[["IBB 608ZZ ×20", "B0CFFBVNVM"]]],['boltP','M8 threaded rod 8.8, 165 mm','1','Pivot',[["M8×1000 rod 8.8", "B07X4KKG3V"]]],['boltH','M8 threaded rod 8.8, 160 mm','1','Cap hinge',[["M8×1000 rod 8.8", "B07X4KKG3V"]]],['boltP','M8 nyloc + 2 washers','2 sets','Pivot, hinge',[["M8 nyloc ×100", "B07FY7YVDN"], ["M8 washers ×100", "B00BMNED5M"]]],['xbrace','M6×12 socket head (ISO 4762)','4','Side plates to x-brace (heads flush)',[["M6 8.8 assortment", "B085HY74CF"]]],['platform','M6×20','4','Platform ribs to side plates',[["M6 8.8 assortment", "B085HY74CF"]]],['insert6','M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)','12','Hangers 4, platform ribs 4, x-brace 4',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts"]]],['pin','M6×50 full thread + 2 nuts','2','Plunger pins',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['bbolt','M6×25','4','Bridge cheeks to hangers',[["M6 8.8 assortment", "B085HY74CF"]]],['desk_bridge','M6×30 countersunk + wood insert','6','Bridge to tabletop',[["M6 DIN 7991 8.8", "B00ITRUQZU"], ["M6 wood inserts", "B0C5X7BM2W"]]],['stick','M6 countersunk','2','Joystick',[["M6 DIN 7991 8.8", "B00ITRUQZU"]]],['insert','M3×5.7 standard heat-set insert (CNC Kitchen TC-M3x5.7)','12','Cap bridge 4, hangers 4, side plates 2, cap legs 2',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-standard"]]],['cap_bridge','M3×12','4','Cap legs to bridge',[["M3 screw assortment", "B07FXGBGJC"]]],['plunger','M3×8','4','Plunger housings',[["M3 screw assortment", "B07FXGBGJC"]]],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs',[["M3 screw assortment", "B07FXGBGJC"]]],['spring','Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm','2','Cap',[["Extension springs 1×8×35", "B0DTF8H77M"]]],['plunger','Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm','2','Plungers',[["Compression springs 0.8×10×20", "B0CNQ4FFP8"]]],['tpu_pad','TPU 95A filament 1.75 mm (optional)','1 spool','Pad, bushing',[["eSUN TPU 95A", "B07PM2PS12"]]],['side_plate','PLA NX2 matte 1.75 mm','1.3 kg','All other parts',[["Extrudr PLA NX2", "B0741C6L41"]]]];
 const buy=l=>(l||[]).map(x=>`<a href="${x[1].startsWith('http')?x[1]:'https://www.amazon.de/dp/'+x[1]}" target="_blank" rel="noopener noreferrer">${esc(x[0])}</a>`).join(' · ');
 const ASM=[
  ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],
- ['X-brace','Bolt the x-brace between the arms with 4× M6×25. The nuts drop into hex traps on its flanges.'],
+ ['X-brace','Melt an M6 insert into each of the 4 flange holes, from the face that touches the plate. Bolt the x-brace between the arms with 4× M6×12 from the outside; the heads sit flush in the counterbores.'],
  ['Platform','Melt an M6 insert into each of the 4 holes in the platform’s ribs, from the rib’s inner face. Slide the ribs inside the plates’ lower ends and bolt the platform on with 4× M6×20.'],
  ['Cap: inserts, bridge, legs and pad','Melt 4 inserts into the cap bridge ends and 1 into each cap leg. Screw the legs to the bridge with M3×12. Push the TPU pad\u2019s flange in under the lip, with a little glue.'],
- ['Cap hinge','Run the M6×150 through cap leg, race spacer, bearing, inner spacer, tube, and out the other side the same way. Snug the nyloc.'],
+ ['Cap hinge','Run the 160 mm M8 rod through cap leg, race spacer, bearing, inner spacer, tube, and out the other side the same way. Snug the nylocs.'],
  ['Spools and springs','Screw the spools on with M3 and hook a spring between cap leg and side plate on each side.'],
- ['Hangers, pivot and plungers','Melt 2 M3 inserts and, from the inner face, 2 M6 inserts into each hanger. Run the pivot stack through both hangers on the M6 rod. Build each plunger (M6×50, knob, spring, two jammed nuts) and screw its housing to the hanger with M3×8.'],
+ ['Hangers, pivot and plungers','Melt 2 M3 inserts and, from the inner face, 2 M6 inserts into each hanger. Run the pivot stack through both hangers on the 165 mm M8 rod. Build each plunger (M6×50, knob, spring, two jammed nuts) and screw its housing to the hanger with M3×8.'],
  ['Desk bridge onto the table','Set the moving unit aside. Push the bridge against the back of the plank, centred where you want the stick. Mark, drill, fit wood inserts and screw it on with 6× M6.'],
  ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 into the M6 inserts.'],
  ['Joystick','Bolt the stick to the platform with two countersunk M6 through the slots.']];
@@ -525,6 +540,7 @@ function renderAn(){const d=AN;if(!d)return;
   const unit=['N','N','MPa','MPa','MPa','N','MPa'];
   document.getElementById('joints').innerHTML=d.joints.map((r,i)=>`<tr><td>${esc(t(r[0]))}</td><td class="n">${esc(nf(r[1]))} ${unit[i]||''}</td><td class="n">${esc(nf(r[2]))} ${unit[i]||''}</td><td>${esc(t(r[3]))}</td><td>${esc(t(r[4]))}</td></tr>`).join('')+
    d.hanger.filter(r=>/LC5|LC6/.test(r[0])).map(r=>`<tr><td>${esc(t('Hanger'))}, ${esc(t(r[0].replace(/^LC\d /,'')))}</td><td class="n" colspan="2">${esc(nf(r[1]))} MPa</td><td>${esc(t('bolt to bridge'))} ${esc(r[2])} N</td><td>${nf((40/r[1]).toFixed(1))}x</td></tr>`).join('');
+  if(d.brace)document.getElementById('brace').innerHTML=d.brace.map(r=>`<tr><td>${esc(t(r[0]))}</td><td class="n">${r[1]?esc(nf(r[1]))+' cm³':'–'}</td><td class="n"><b>${esc(nf(r[2]))} mm</b></td><td class="n">${r[3]==null?'–':esc(nf(r[3]))+' MPa'}</td></tr>`).join('');
 }
 fetch('analysis.json').then(r=>r.json()).then(d=>{AN=d;renderAn()}).catch(()=>{});
 
@@ -534,11 +550,32 @@ let renderer,scene,camera,controls,frameP,capP,frameC,capC,springs=[],D,MS={},an
 const deg=Math.PI/180;
 const pidOf=k=>k.replace(/_(L|R)$/,'').replace(/^(pivot|hinge)_tube$/,'tube').replace(/^plunger$/,'plunger');
 function b64(s,T){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)}
-function mat(pid,ghost,op){return new THREE.MeshStandardMaterial({color:COL[pid]||'#888',flatShading:true,roughness:.65,metalness:/pin|bolt|bearing|spring|insert/.test(pid)?.6:.05,transparent:!!ghost,opacity:ghost?op:1,depthWrite:!ghost,emissive:0x1240e0,emissiveIntensity:0})}
+function mat(pid,ghost,op){return new THREE.MeshStandardMaterial({color:COL[pid]||'#888',flatShading:false,roughness:.65,metalness:/pin|bolt|bearing|spring|insert/.test(pid)?.6:.05,transparent:!!ghost,opacity:ghost?op:1,depthWrite:!ghost,emissive:0x1240e0,emissiveIntensity:0})}
+// Smooth normals that keep sharp edges: a corner averages the normals of the faces around
+// its vertex that lie within CREASE of its own face (curved walls shade smooth, chamfers stay crisp).
+const CREASE=Math.cos(32*Math.PI/180);
+function creased(p,idx){
+  const nf=idx.length/3,nv=p.length/3,fn=new Float32Array(nf*3),fu=new Float32Array(nf*3),cnt=new Uint32Array(nv+1);
+  for(let f=0;f<nf;f++){const a=idx[3*f]*3,b=idx[3*f+1]*3,c=idx[3*f+2]*3;
+    const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;
+    fn[3*f]=nx;fn[3*f+1]=ny;fn[3*f+2]=nz;fu[3*f]=nx/l;fu[3*f+1]=ny/l;fu[3*f+2]=nz/l;
+    cnt[idx[3*f]+1]++;cnt[idx[3*f+1]+1]++;cnt[idx[3*f+2]+1]++}
+  for(let v=0;v<nv;v++)cnt[v+1]+=cnt[v];
+  const adj=new Uint32Array(cnt[nv]),fill=cnt.slice(0,nv);
+  for(let f=0;f<nf;f++)for(let j=0;j<3;j++)adj[fill[idx[3*f+j]]++]=f;
+  const pos=new Float32Array(nf*9),nor=new Float32Array(nf*9);
+  for(let f=0;f<nf;f++)for(let j=0;j<3;j++){const v=idx[3*f+j],o=9*f+3*j;let sx=0,sy=0,sz=0;
+    for(let q=cnt[v];q<cnt[v+1];q++){const g=adj[q];
+      if(fu[3*f]*fu[3*g]+fu[3*f+1]*fu[3*g+1]+fu[3*f+2]*fu[3*g+2]>=CREASE){sx+=fn[3*g];sy+=fn[3*g+1];sz+=fn[3*g+2]}}
+    const l=Math.hypot(sx,sy,sz)||1;nor[o]=sx/l;nor[o+1]=sy/l;nor[o+2]=sz/l;pos[o]=p[3*v];pos[o+1]=p[3*v+1];pos[o+2]=p[3*v+2]}
+  return [pos,nor];
+}
 function mesh(k,d){
-  const p=b64(d.p,Int16Array),idx=b64(d.i,Uint32Array),f=new Float32Array(p.length);
-  for(let i=0;i<p.length;i++)f[i]=p[i]/10;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
+  const q=D.Q||10,p=b64(d.p,Int16Array),idx=b64(d.i,d.w===2?Uint16Array:Uint32Array),f=new Float32Array(p.length);
+  for(let i=0;i<p.length;i++)f[i]=p[i]/q;
+  const [pos,nor]=creased(f,idx);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   const pid=pidOf(k),ghost=k==='table'||k==='plank'||k==='stick';
   const m=new THREE.Mesh(g,mat(pid,ghost,k==='stick'?.55:.3));m.userData.pid=pid;return m;
 }
@@ -570,9 +607,10 @@ function init(data){
     ycyl(D.BUSH/2,sg*Y.in,sg*Y.out+sg*.3,Kx,Kz,frameC,'bush'+s,'bushing');
     D.BB.forEach((b,i)=>ycyl(4.35,sg*Y.kn0,sg*(Y.kn0+6.8),b[0],b[1],scene,'ins6H'+s+i,'insert6'));
     D.PLH.forEach((c,i)=>ycyl(4.35,sg*D.RIBIN,sg*(D.RIBIN+6.8),c[0],c[1],frameC,'ins6P'+s+i,'insert6'));
+    D.XBH.forEach((c,i)=>ycyl(4.35,sg*(D.XBY-6.8),sg*D.XBY,c[0],c[1],frameC,'ins6X'+s+i,'insert6'));
   }
-  const g1=new THREE.Mesh(new THREE.CylinderGeometry(3,3,160,20),mat('bolt'));g1.position.set(Px,0,Pz);g1.userData.pid='boltP';scene.add(g1);MS.boltP=g1;
-  const g2=new THREE.Mesh(new THREE.CylinderGeometry(3,3,150,20),mat('bolt'));g2.position.set(Hx,0,Hz);g2.userData.pid='boltH';capC.add(g2);MS.boltH=g2;
+  const g1=new THREE.Mesh(new THREE.CylinderGeometry(4,4,165,24),mat('bolt'));g1.position.set(Px,0,Pz);g1.userData.pid='boltP';scene.add(g1);MS.boltP=g1;
+  const g2=new THREE.Mesh(new THREE.CylinderGeometry(4,4,160,24),mat('bolt'));g2.position.set(Hx,0,Hz);g2.userData.pid='boltH';capC.add(g2);MS.boltH=g2;
   springs=[1,-1].map(sg=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,1,12),mat('spring'));m.userData.pid='spring';scene.add(m);MS['spr'+(sg>0?'R':'L')]=m;return {sg,m}});
   m3();load.remove();resize();new ResizeObserver(resize).observe(view);requestAnimationFrame(loop);
 }
@@ -617,7 +655,7 @@ document.addEventListener('focusin',ev=>{const tr=ev.target.closest&&ev.target.c
 const all=(...ks)=>ks;
 const STEPS=[
  [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],['bushL',[0,-70,0],.75],['bushR',[0,70,0],.75],['insSL',[0,-70,0],.45],['insSR',[0,70,0],.45],['brgPL',[0,-160,0],.55],['brgPR',[0,160,0],.55],['brgHL',[0,-160,0],.55],['brgHR',[0,160,0],.55]],
- [['xbrace',[0,0,-110]]],
+ [['xbrace',[0,0,-110]],['ins6XR0',[0,0,-110]],['ins6XR1',[0,0,-110]],['ins6XL0',[0,0,-110]],['ins6XL1',[0,0,-110]]],
  [['platform',[0,0,-150]],['ins6PR0',[0,-60,0],.35],['ins6PR1',[0,-60,0],.35],['ins6PL0',[0,60,0],.35],['ins6PL1',[0,60,0],.35]],
  [['cap_bridge',[0,0,120]],['tpu_pad',[0,0,-40],.9],['insBR0',[0,60,0],.35],['insBR1',[0,60,0],.35],['insBL0',[0,-60,0],.35],['insBL1',[0,-60,0],.35],['cap_leg_L',[0,-120,0],.5],['cap_leg_R',[0,120,0],.5],['insCL',[0,-60,0],.75],['insCR',[0,60,0],.75]],
  [['hinge_tube',[130,0,0]],['boltH',[0,280,0],.4]],
@@ -627,7 +665,7 @@ const STEPS=[
  [['bbR0',[0,90,0],.7],['bbR1',[0,90,0],.7],['bbL0',[0,-90,0],.7],['bbL1',[0,-90,0],.7]],
  [['stick',[0,0,260]]]];
 const LOWER_STEP=7,LIFT_STEP=8,LOWER=-230;
-const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','tpu_pad','bushL','bushR','side_plate_L','side_plate_R','xbrace','platform','cap_bridge','cap_leg_L','cap_leg_R','hinge_tube','hanger_L','hanger_R','pivot_tube','plunger_L','plunger_R','boltP','boltH','pinL','pinR','brgPL','brgPR','brgHL','brgHR','spoolSL','spoolSR','spoolCL','spoolCR','insSL','insSR','insCL','insCR','insKL0','insKL1','insKR0','insKR1','insBL0','insBL1','insBR0','insBR1'];
+const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','ins6XL0','ins6XL1','ins6XR0','ins6XR1','tpu_pad','bushL','bushR','side_plate_L','side_plate_R','xbrace','platform','cap_bridge','cap_leg_L','cap_leg_R','hinge_tube','hanger_L','hanger_R','pivot_tube','plunger_L','plunger_R','boltP','boltH','pinL','pinR','brgPL','brgPR','brgHL','brgHR','spoolSL','spoolSR','spoolCL','spoolCR','insSL','insSR','insCL','insCR','insKL0','insKL1','insKR0','insKR1','insBL0','insBL1','insBR0','insBR1'];
 let step=0,t0=0,playing=false;
 const stepNo=document.getElementById('stepNo'),stepH=document.getElementById('stepH'),stepT=document.getElementById('stepT');
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);

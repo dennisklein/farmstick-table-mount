@@ -13,7 +13,7 @@ for side,sg in (('R',1),('L',-1)):
     parts['plunger_'+side]=cq.Workplane().add(v)
 M={}
 for k,v in parts.items():
-    fn=f'asm/{k}.stl'; cq.exporters.export(v, fn, tolerance=0.2, angularTolerance=0.3)
+    fn=f'asm/{k}.stl'; cq.exporters.export(v, fn, tolerance=0.1, angularTolerance=0.15)   # fine enough for smooth shading in the viewer
     M[k]=trimesh.load(fn)
 fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','table','plank','plunger_L','plunger_R']
 frame=['side_plate_L','side_plate_R','xbrace','platform','stick']

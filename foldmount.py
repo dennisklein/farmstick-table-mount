@@ -6,7 +6,7 @@ World frame (assembly, deployed):
   X = forward (toward you), Y = sideways, Z = up.
   Origin = top front edge of the tabletop, centred on the mount.
 
-Parts per mount: see README.txt. Hardware is M3 (heat-set inserts) and M6 only.
+Parts per mount: see README.md. Hardware is M3 and M6 (heat-set inserts), plus M8 axles at the pivot and the cap hinge.
 """
 import math, os, json
 import cadquery as cq
@@ -24,12 +24,12 @@ PLANK_BOTTOM = UNDER - PLANK_H
 # ---------------- bearings / fits ----------------
 BRG_OD, BRG_W = 22.0, 7.0
 BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
-BOLT6 = 6.5           # M6 clearance (all big joints)
+BOLT6 = 6.5           # M6 clearance
+BOLT8 = 8.5           # M8 clearance: pivot and cap hinge axles (8.8 threaded rod, fits the 608 bore)
 NUT6_AF, NUT6_T = 10.2, 5.2
 INS3_D, INS3_L, INS3_W = 4.0, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2, length, min. wall
 INS3_DEPTH = INS3_L + 1.0                # hole depth: insert length + 1 mm
 INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
-STUB_D = 7.9          # printed sleeve stub that fills the 608 bore around the M6
 PIN6 = 6.4            # M6 clearance (lock pin)
 
 # ---------------- frame layout ----------------
@@ -87,35 +87,48 @@ def tear_y(x, z, r, y0, y1, up=+1):
     return prism(pts, y0, y1)
 
 
-def profile_solid(poly, y0, y1, c=1.0, steps=4):
-    """Extrude a shapely polygon (with holes) over Y in [y0, y1] with a stepped 45 deg
-    chamfer of size c on both faces (steps of c/steps, i.e. what the printer does anyway)."""
-    import shapely.geometry as _sg
-    def slab(pg, ya, yb):
-        if pg.is_empty: return None
-        geoms = [pg] if pg.geom_type == "Polygon" else list(pg.geoms)
-        out = None
-        for g_ in geoms:
-            if g_.area < 1: continue
-            w = cq.Workplane("XZ").polyline(list(g_.exterior.coords)[:-1]).close()
-            for h_ in g_.interiors:
-                w = w.polyline(list(h_.coords)[:-1]).close()
-            so = w.extrude(yb - ya)
-            bb = so.val().BoundingBox()
-            so = so.translate((0, ya - bb.ymin, 0))
-            out = so if out is None else out.union(so)
-        return out
-    dy = c/steps
-    poly = poly.simplify(0.08)
-    body = slab(poly, y0 + c, y1 - c)
-    for i in range(steps):
-        off = c - (i + 0.5)*dy
-        pg = poly.buffer(-off, join_style=2).simplify(0.08)
-        for ya in (y0 + i*dy, y1 - (i + 1)*dy):
-            sl = slab(pg, ya, ya + dy)
-            if sl is not None:
-                body = body.union(sl)
-    return body
+def _ring_samples(coords, step):
+    """Closed ring resampled at a uniform arc length (about step mm)."""
+    import numpy as np, shapely.geometry as _sg
+    r = _sg.LinearRing(coords); n = max(int(round(r.length/step)), 24)
+    p = np.array([r.interpolate(i*r.length/n).coords[0] for i in range(n)])
+    # put the spline seam on the straightest stretch: a seam in a tight corner breaks the chamfer
+    d1 = np.roll(p, -1, 0) - np.roll(p, 1, 0); d2 = np.roll(p, -1, 0) - 2*p + np.roll(p, 1, 0)
+    k = np.abs(d1[:, 0]*d2[:, 1] - d1[:, 1]*d2[:, 0])/np.hypot(*d1.T)**3
+    w = max(3, int(6/step)); kw = sum(np.roll(k, i) for i in range(-w, w + 1))
+    return np.roll(p, -int(np.argmin(kw)), 0)
+
+
+def _spline_loft(p, sections):
+    """Ruled loft through closed splines in the XZ plane: sections = [(y, d), ...], d = offset
+    of the ring along its left normal (into the material). All rings share the parameters,
+    so the rulings join matching points and the chamfers are true 45 deg faces."""
+    import numpy as np
+    t = np.roll(p, -1, 0) - np.roll(p, 1, 0); t /= np.hypot(*t.T)[:, None]
+    n = np.c_[-t[:, 1], t[:, 0]]
+    par = list(np.linspace(0, 1, len(p) + 1))
+    wires = [cq.Wire.assembleEdges([cq.Edge.makeSpline([cq.Vector(x, y, z) for x, z in p + d*n], periodic=True, parameters=par)])
+             for y, d in sections]
+    from OCP.BRepLib import BRepLib
+    from OCP.TopoDS import TopoDS
+    so = TopoDS.Solid_s(cq.Solid.makeLoft(wires, ruled=True).wrapped)
+    BRepLib.OrientClosedSolid_s(so)                                 # ThruSections may return it inside out
+    return cq.Solid(so)
+
+
+def profile_solid(poly, y0, y1, c=1.0, step=0.8):
+    """Extrude a shapely polygon (with holes) over Y in [y0, y1] with a 45 deg chamfer of
+    size c on both faces. Every ring becomes one closed spline, so the walls are smooth
+    and the build is fast. The outline must be fair (corner radius > c, see fea/smooth.py)."""
+    import shapely.geometry.polygon as _sp
+    poly = _sp.orient(poly, 1.0)                                    # material on the left of every ring
+    body = _spline_loft(_ring_samples(poly.exterior.coords, step), [(y0, c), (y0 + c, 0), (y1 - c, 0), (y1, c)])
+    e = 0.3                                                         # windows run 0.3 mm past both faces
+    holes = [_spline_loft(_ring_samples(h.coords, step), [(y0 - e, c + e), (y0 + c, 0), (y1 - c, 0), (y1 + e, c + e)])
+             for h in poly.interiors]
+    if holes:
+        body = body.cut(*holes)
+    return cq.Workplane().add(body)
 
 
 def chamfer_faces(s, sel, d):
@@ -242,7 +255,7 @@ def hanger(side=+1):
     prof = json.load(open(HANGER_FILE))
     holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]
     s = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
-    s = s.cut(ycyl(P[0], P[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(P[0], P[1], BOLT8/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(K[0], K[1], 6.7/2, y0 - 1, y1 + 1))          # plunger pin guide
     for dx, dz in PL_INS:
         s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_DEPTH, y1 + 1))
@@ -291,6 +304,8 @@ def side_plate(side=+1, optimised=True):
     body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y0 - 1, y1 + 1))
     for c in XB_HOLES + PL_HOLES:
         body = body.cut(ycyl(c[0], c[1], BOLT6/2, y0 - 1, y1 + 1))
+    for c in XB_HOLES:      # flush socket heads: the hanger passes over XB0 when folded (124..140 deg)
+        body = body.cut(ycyl(c[0], c[1], XB_CB[0]/2, y1 - XB_CB[1], y1 + 1))
     if side < 0:
         body = mirror_y(body)
     return body
@@ -300,27 +315,30 @@ def _area(pts):
     return 0.5*sum(pts[i][0]*pts[i-1][1] - pts[i-1][0]*pts[i][1] for i in range(len(pts)))
 
 
-XB_X = (-63.0, -12.0)
 XB_HOLES = [(-55.0, -133.0), (-21.0, -136.0)]     # clear of the folded plunger hole Q (-40, -135)
+XB_CB = (11.0, 6.5)                               # counterbore (D, depth) in the plate's outer face for M6 socket heads
+XB_FL_T, XB_WEB_T = 8.0, 6.0                      # x-brace flange and web thickness
 PL_HOLES = [(-2.0, -276.0), (33.0, -254.0)]
 
 
 def tube():
     """Spacer tube between the side plates (pivot and cap hinge). Prints standing."""
     s = ycyl(0, 0, 13, -Y_IN + 1, Y_IN - 1)
-    return s.cut(ycyl(0, 0, BOLT6/2 - 0.05, -60, 60))
+    return s.cut(ycyl(0, 0, BOLT8/2 - 0.05, -60, 60))
 
 
 def inner_spacer():
-    """Bridges tube end -> inner race through the plate's 16 mm hole; stub fills the 608 bore."""
+    """Bridges tube end -> inner race through the plate's 16 mm hole. The M8 axle fills
+    the 608 bore itself, so no sleeve is needed."""
     L_ = Y_POCKET - (Y_IN - 1)
-    s = zcyl(0, 0, 5.75, 0, L_).union(zcyl(0, 0, STUB_D/2, L_ - 0.01, L_ + 3.4))
-    return s.cut(zcyl(0, 0, BOLT6/2 - 0.05, -1, L_ + 5))
+    s = zcyl(0, 0, 5.75, 0, L_)
+    return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, L_ + 1))
 
 
 def race_spacer():
-    s = zcyl(0, 0, 5.75, 0, RING_T).union(zcyl(0, 0, STUB_D/2, RING_T - 0.01, RING_T + 3.4))
-    return s.cut(zcyl(0, 0, BOLT6/2 - 0.05, -1, 6))
+    """1 mm ring between the inner race and the hanger / cap leg (clears the bearing shield)."""
+    s = zcyl(0, 0, 5.75, 0, RING_T)
+    return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, RING_T + 1))
 
 
 CAP_TOP = 12.0
@@ -332,7 +350,7 @@ def cap_leg_profile():
     parts = [_sg.Polygon([(UP_X[0], L[1] - 12), (UP_X[1], L[1] - 12), (UP_X[1], CAP_TOP), (UP_X[0], CAP_TOP)]),
              _sg.Polygon([(-39, 0), (UP_X[1], 0), (UP_X[1], CAP_TOP), (-45, CAP_TOP), (-45, 6)]),
              _sg.Point(H).buffer(15, 64),
-             _sg.Polygon([(UP_X[0] + 2, -176), (UP_X[0] + 2, -154), (-12, -164), (-12, -176)])]
+             _sg.Polygon([(UP_X[0] + 2, -177), (UP_X[0] + 2, -154), (-13.5, -163), (-13.5, -177)])]   # tail: 1.5 mm margin around the stop lug's root
     p = _so.unary_union(parts)
     return p.buffer(2.5, join_style=1).buffer(-2.5, join_style=1).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
 
@@ -340,7 +358,7 @@ def cap_leg_profile():
 def cap_leg(side=+1):
     y0, y1 = Y_KN0, Y_KN0 + CAPLEG_T
     s = profile_solid(cap_leg_profile(), y0, y1, 1.0)
-    s = s.cut(ycyl(H[0], H[1], BOLT6/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(H[0], H[1], BOLT8/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_DEPTH, y1 + 1))   # spring spool insert
     for x in BR_X:
@@ -350,7 +368,7 @@ def cap_leg(side=+1):
     # plate's down-leg edge (closed stop); its top corner meets the arm underside at CAP_OPEN
     xe = lambda z: UP_X[0] + (-8 - UP_X[0]) * (ARM_Z[0] - z) / (ARM_Z[0] + 235)
     lug = [(-12, -175), (xe(-175) - 0.6, -175), (xe(-165) - 0.6, -165), (-12, -165)]
-    s = s.union(prism(lug, Y_IN + 5, y0 + 0.01))
+    s = s.union(prism(lug, Y_IN + 5, y0 + 2.0))                   # root runs 2 mm into the leg, past the 1 mm chamfer
     if side < 0:
         s = mirror_y(s)
     return s
@@ -393,38 +411,51 @@ def tpu_pad(installed=False):
     return s
 
 
+XBRACE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "xbrace_profile.json")
+
+
+def xbrace_frame():
+    """Top plane of the x-brace: world (x, z) = origin + rotation of local (x', z') by the tilt."""
+    d = json.load(open(XBRACE_FILE))
+    return d, d["origin"], d["tilt"]
+
+
+def xbrace_local(x, z):
+    """World (x, z) -> brace-local (x', z'): x' along the top plane, z' = 0 on it."""
+    d, (ox, oz), tilt = xbrace_frame()
+    t = math.radians(tilt)
+    dx, dz = x - ox, z - oz
+    return dx*math.cos(t) + dz*math.sin(t), -dx*math.sin(t) + dz*math.cos(t)
+
+
 def xbrace():
-    """Ties the two side plates under the arm. The flanges follow the plate outline
-    (1.2 mm inside it) with a flat top edge; a strip with triangle windows joins them
-    at the top. Printed upside down: strip and flat flange edges on the bed, curved
-    edges up, so nothing overhangs."""
-    import shapely.geometry as _sg
-    prof = json.load(open(PROFILE_FILE))
-    plate = _sg.Polygon(prof["exterior"], prof["holes"])
-    z_top = -129.2
-    R = plate.intersection(_sg.box(XB_X[0], -152, XB_X[1], -118)).buffer(-1.2, join_style=1)
-    R = (R if R.geom_type == "Polygon" else max(R.geoms, key=lambda g: g.area)).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
-    R = _sg.Polygon(R.exterior).intersection(_sg.box(XB_X[0], -200, XB_X[1], z_top))
-    R = R if R.geom_type == "Polygon" else max(R.geoms, key=lambda g: g.area)
+    """Ties the two side plates under the arm. Shape from the 3D topology optimisation for the
+    side load (fea/brace_topo3d.py, brace_outline.py): a horizontal shear web (X-truss, top view)
+    and two flanges on the plates' inner faces, 1.2 mm inside the plate outline. M6 heat-set
+    inserts at XB_HOLES, pressed in from the plate side. The top face is one plane, tilted with
+    the arm's top edge: the brace prints on it, flanges up, so nothing overhangs."""
+    import shapely.geometry as _sg, shapely.affinity as _sa
+    d, (ox, oz), tilt = xbrace_frame()
     yi = Y_IN - 0.2
-    out = None
-    for sg_ in (+1, -1):
-        fl = profile_solid(R, yi - 8, yi, 0.8, 3)
-        fl = fl if sg_ > 0 else mirror_y(fl)
-        out = fl if out is None else out.union(fl)
-    sx0, sx1 = -47.0, -29.0
-    strip = box(sx0, sx1, -yi + 4, yi - 4, z_top - 5, z_top)
-    w = 2*(yi - 4)
-    for k in (-1, 1):                                               # two triangle windows -> an "N" truss
-        tri = [(sx0 + 4, k*4), (sx1 - 4, k*4), (sx0 + 4 if k > 0 else sx1 - 4, k*(w/2 - 5))]
-        strip = strip.cut(cq.Workplane("XY").polyline(tri).close().extrude(7).translate((0, 0, z_top - 6)))
-    out = out.union(strip)
+    fl = _sg.Polygon(d["flange"]["exterior"], d["flange"]["holes"])
+    web = _sg.Polygon(d["web"]["exterior"], d["web"]["holes"])
+    out = profile_solid(fl, yi - XB_FL_T, yi, 0.8)
+    out = out.union(mirror_y(out))
+    # web: built as an X-Z profile extruded over [-t, 0.1], then turned so the extrusion is +Z.
+    # One cut 0.1 below the tops makes the whole top face one exact plane (the spline tops only
+    # nearly coincide, which leaves cracks in the mesh); the 0.8 chamfers stay 0.7 mm.
+    w = profile_solid(_sa.scale(web, 1, -1, origin=(0, 0)), -XB_WEB_T, 0.1, 0.8)
+    w = w.rotate((0, 0, 0), (1, 0, 0), 90)
+    out = out.union(w).intersect(box(-300, 300, -100, 100, -100, -0.1)).translate((0, 0, 0.1))
     for hx, hz in XB_HOLES:
-        out = out.cut(tear_y(hx, hz, BOLT6/2, -yi - 1, yi + 1, up=-1))   # printed flipped: print-up = -Z
-        for sg_ in (+1, -1):
-            yn0 = yi - 8 - 0.01 if sg_ > 0 else -yi + 8 - NUT6_T + 0.01
-            out = out.cut(hexy(hx, hz, NUT6_AF, yn0, yn0 + NUT6_T))
-    return out
+        lx, lz = xbrace_local(hx, hz)
+        out = out.cut(ycyl(lx, lz, INS6_D/2, -yi - 1, -yi + XB_FL_T + 1))     # insert holes through the flanges
+        out = out.cut(ycyl(lx, lz, INS6_D/2, yi - XB_FL_T - 1, yi + 1))
+    qx, qz = xbrace_local(*Q)       # relief for the folded plunger pin tip
+    for s_ in (1, -1):
+        y0 = yi - XB_FL_T - 1 if s_ > 0 else -yi - 1
+        out = out.cut(tear_y(qx, qz, 4.5, y0, y0 + XB_FL_T + 2, up=-1))     # printed top-down: print-up = local -Z
+    return out.rotate((0, 0, 0), (0, 1, 0), -tilt).translate((ox, 0, oz))
 
 
 def platform():

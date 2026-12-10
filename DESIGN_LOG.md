@@ -71,3 +71,42 @@ Why the mount looks the way it does, in the order the decisions were made.
 - The short M3x3.0 would also fit, but the standard one holds more thread. All parts at the insert spots are 10 mm or thicker.
 - Wall around D2 (checked in `holecheck.py`, not counting the 1 mm stepped edge chamfer at the face): hanger 10.9 / 2.0 mm, side plate 7.8 mm, cap leg 2.0 mm, cap bridge ends 3.2 mm.
 - Parameters: `INS3_D`, `INS3_L`, `INS3_W`, `INS3_DEPTH` in `foldmount.py`.
+
+## Smooth outlines (v6)
+- The 3D page showed rough edges. Causes, in the geometry: outlines were polylines simplified to 0.08 mm
+  (15-40° facets in tight corners), chamfers were 4 steps of 0.25 mm, and the swept keep-outs
+  (fold, cap-leg sweep at 2° steps) left a sawtooth on the hanger. In the page: flat shading.
+- Fix: `fair()` in `fea/smooth.py` rounds every corner (r 1.5 mm; only the stop-pad notches stay sharp)
+  and smooths the sweep sawtooth; sweeps sampled at 0.25° / 0.5°. `profile_solid()` builds each ring
+  as one spline with a true 45° chamfer (side plate 6 s instead of 27 s). The page shades smooth
+  with a 32° crease angle.
+- The finer cap sweep cuts the hanger 1.7 mm deeper near the lower M3 plunger-housing insert. `smooth.py`
+  keeps a 1.8 mm wall around it (1.6 min.), which takes the clearance to the swept cap from 3 to 1.5 mm
+  at that spot (`check.py`: no collision).
+
+## M8 axles (v6)
+- The pivot and the cap hinge run on M8 8.8 threaded rod instead of M6. M8 fits the 608 bore
+  (8 mm) directly, so the printed stub sleeves are gone and there is no radial play at the bearing.
+- Pivot axle bending at misuse: 3.6× margin (M6: 1.5×). Holes in hangers and cap legs 8.5 mm,
+  tube and spacer bores 8.4 mm. Axles 165 mm (pivot) and 160 mm (hinge), nyloc + washer each end.
+- All other joints stay M6 / M3.
+
+## X-brace from a 3D optimisation (v6)
+- 3D voxel model of the frame (`fea/frame3d.py`: plates, platform, brace; 3 mm voxels; bolts as bonded
+  discs; the 608s as pins, tilt free or held). The brace only matters for the side load (LC4): the plates
+  hang on the bearings like two pendulums, and the brace makes them one frame with the platform.
+  Grip sway at 40 N side load, tilt free: no brace 14.0 mm, v5 brace 6.7 mm. All other cases: no change.
+- 3D topology optimisation for LC4 (`fea/brace_topo3d.py`). Fully bonded to the plates (concept, 6 mm
+  voxels): material goes to a horizontal shear web at the top, between pivot and hinge. With the real
+  joints (2 bolts per plate, 3 mm voxels, 17 cm³): a clean X from bolt to bolt, deeper at the flanges.
+- CAD (`fea/brace_outline.py` -> `xbrace_profile.json` -> `xbrace()`): web (top view) and flange (side
+  view) outlines from the density field, faired like the plate, lofted with chamfers. The top face is
+  one plane, tilted 4.6° with the arm's top edge (the highest plane that stays 1.2 mm inside the plate
+  outline and leaves the insert wall above XB0): the brace prints on it, and only the insert holes
+  overhang. The flange arches over the folded plunger hole Q (pin tip).
+- M6×6.8 inserts in the flanges (wall 3.4 / 3.7 mm), pressed in from the plate side, so the bolt pulls
+  them onto the plate. M6×12 socket heads from outside.
+- Bug found: the XB0 bolt head stood 6 mm proud of the plate's outer face, and the hanger passes over it
+  at fold 124-140° (1 mm gap). The heads now sit flush in Ø11 × 6.5 counterbores (`XB_CB`).
+- Result (bearing tilt free / held): grip sway 5.6 / 4.8 mm (v5 6.7 / 5.2), peak brace stress 4.3 MPa
+  (v5 7.0), 16.0 cm³ (v5 16.8). `make brace` re-checks (`fea/brace_verify.json`).

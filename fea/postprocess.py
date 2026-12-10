@@ -21,7 +21,7 @@ json.dump({'exterior':list(plate2.exterior.coords),'holes':[list(i.coords) for i
 print('plate area %.1f -> %.1f cm2'%(plate.area/100,plate2.area/100))
 # hanger: remove cap-leg sweep (cap 0..30 deg, fold 60..140) + 3 mm, keep a solid top band for the bridge bolts
 hg=json.load(open('hanger_profile.json')); hanger=sg.Polygon(hg['exterior'],hg['holes'])
-cap=sg.Polygon([(fm.UP_X[0],-176),(fm.UP_X[1],-176),(fm.UP_X[1],fm.CAP_TOP),(-45,fm.CAP_TOP),(-45,0),(fm.UP_X[0],0)]).union(sg.Point(H).buffer(15)).union(sg.Polygon([(5,-176),(5,-154),(-12,-164),(-12,-176)]))
+cap=sg.Polygon([(fm.UP_X[0],-176),(fm.UP_X[1],-176),(fm.UP_X[1],fm.CAP_TOP),(-45,fm.CAP_TOP),(-45,0),(fm.UP_X[0],0)]).union(sg.Point(H).buffer(15)).union(sg.Polygon([(5,-177),(5,-154),(-13.5,-163),(-13.5,-177)]))
 sweep=so.unary_union([rot(rot(cap,ph,H),th,P) for th in range(60,141,2) for ph in (0,10,20,30)]).buffer(3)
 top=sg.box(-170,fm.BRIDGE_BOLTS[0][1]-14,fm.PLANK_BACK-0.3,fm.HANGER_TOP)
 hanger2=hanger.union(top).difference(sweep).intersection(sg.box(-171,-300,fm.PLANK_BACK-0.3,fm.HANGER_TOP))
