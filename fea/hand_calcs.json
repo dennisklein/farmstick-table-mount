@@ -52,38 +52,38 @@
  "rows": [
   [
    "608ZZ bearing, radial",
-   354.6331388959956,
-   1037.2588912191027,
+   343.3239481194722,
+   1037.2620377361318,
    "C0 = 1370 N static",
    "1.3x at misuse"
   ],
   [
    "Plunger pin M6 (steel 8.8)",
-   304.7754530963598,
-   912.5518610366737,
+   295.37077864479664,
+   912.5566532122484,
    "shear 51 MPa, bending 171 MPa",
    "3.7x vs 8.8 steel"
   ],
   [
    "Plunger hole bearing in PLA",
-   4.232992404116108,
-   12.674331403287134,
+   4.102371925622176,
+   12.674397961281228,
    "per 12 mm plate",
    "3.2x vs ~40 MPa"
   ],
   [
    "Pivot M8 axle bending",
-   60.01766477243953,
-   175.5443854153681,
+   58.10371160104117,
+   175.54491792793823,
    "MPa, lever 4.5 mm",
    "3.6x vs 8.8"
   ],
   [
-   "Platform M6 bolt, bearing in 8 mm rib",
-   2.657885792366339,
-   17.985083045912344,
-   "bolt force 128 / 863 N",
-   "2.2x"
+   "Platform M6 bolt, bearing in 9 mm rib",
+   2.0470017749832063,
+   14.36975823231556,
+   "bolt force 111 / 776 N",
+   "2.8x"
   ],
   [
    "Hanger->bridge M6 bolts (shear)",
