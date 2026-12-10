@@ -1,7 +1,7 @@
 """Pack assembly meshes + plate/drawing images for the 3D page and patch its text (v4)."""
 import trimesh, numpy as np, base64, json, sys, shutil, glob
 sys.path.insert(0, '.'); import foldmount as fm
-names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'knob_L', 'knob_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
+names = ['table', 'plank', 'desk_bridge', 'cable_clip', 'upstop_L', 'upstop_R', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'knob_L', 'knob_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
          'platform', 'stick', 'cap_leg_L', 'cap_leg_R', 'cap_bridge', 'hinge_tube', 'tpu_pad']
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
        'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_JOINT - fm.INS6_L, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_JOINT, 'BUSH': fm.BUSH_OD, 'PIN': {'tip': fm.PIN_TIP, 'L': fm.PIN_L, 'park': fm.PARK_LIFT, 'ride': fm.PIN_ENG},
