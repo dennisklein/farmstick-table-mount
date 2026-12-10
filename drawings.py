@@ -104,22 +104,42 @@ fig, fr = sheet('Desk bridge, drilling template', '1:1  (print at 100 %)', 2, N,
                 'View from below. Hold the edge marked PLANK against the back of the plank, centre line on the stick centre. Check the 100 mm bar before drilling.')
 ax = view(fig, 30, 36, 116, 168, (-178, -62), (-84, 84))
 ax.set_xlim(-178, -178+116); ax.set_ylim(-84, 84)
-yc = fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T; yo = fm.Y_KN0+fm.KN_T+0.3
-bb = [(-170, -yc), (-74.5, -yc), (-74.5, yc), (-170, yc), (-170, -yc)]
+(bx0, bx1), yc, yo = fm.BRIDGE_X, fm.CHEEK_Y1, fm.CHEEK_Y0
+bb = [(bx0, -yc), (bx1, -yc), (bx1, yc), (bx0, yc), (bx0, -yc)]
 draw(ax, [np.array(bb)], lw=.8)
-for y in (-yo, yo): ax.plot([-170, -74.5], [y, y], lw=.4, ls='--', color='#666')
-ax.plot([-170, -74.5], [0, 0], lw=.4, ls='-.', color=BLUE); ax.text(-176, 0, 'CL', fontsize=6, color=BLUE, va='center', ha='right')
+for y in (-yo, yo): ax.plot([bx0, bx1], [y, y], lw=.4, ls='--', color='#666')
+xf, aw = bx1-fm.ANCHOR_T, fm.ANCHOR_W                               # anchor flange (hangs down against the plank)
+draw(ax, [np.array([(bx1, -aw), (xf, -aw), (xf, aw), (bx1, aw)])], lw=.5)
+ax.text(xf-1.5, 0, 'anchor flange', rotation=90, fontsize=5.5, va='center', ha='right', color='#444')
+ax.plot([bx0, bx1], [0, 0], lw=.4, ls='-.', color=BLUE); ax.text(-176, 0, 'CL', fontsize=6, color=BLUE, va='center', ha='right')
 ax.text(-72, 0, 'PLANK', rotation=90, fontsize=7, va='center', weight='bold')
+for i, (y, _) in enumerate(fm.ANCHOR_BOLTS):                     # anchor holes: on the plank's back face (see the view on the right)
+    ax.plot([bx1-4, bx1+3], [y, y], lw=.6, color=BLUE); ax.text(bx1+1.2, y+3.5, f'A{i+1}', fontsize=6, color=BLUE, weight='bold', ha='left')
 for x, y in fm.BRIDGE_SCREWS:
     ax.add_patch(plt.Circle((x, y), 3.25, fill=False, lw=.6)); ax.add_patch(plt.Circle((x, y), 6.3, fill=False, lw=.3, ls=':'))
     ax.plot([x-5, x+5], [y, y], lw=.3, color=INK); ax.plot([x, x], [y-5, y+5], lw=.3, color=INK)
-for x in sorted(set(x for x, _ in fm.BRIDGE_SCREWS)): dim(ax, (x, 80.3), (-74.5, 80.3), 0, f'{-74.5-x:.1f}', horiz=True) if False else None
-fr.text(160, 150, 'Hole positions (from plank face / centre line)', fontsize=7, weight='bold')
-rows = [['Hole', 'From plank face', 'From CL', 'Drill']] + [[f'S{i+1}', f'{-74.5-x:.1f}', f'{y:+.1f}', 'per wood insert (Ø8-9)'] for i, (x, y) in enumerate(fm.BRIDGE_SCREWS)]
-table(fr, 160, 142, rows, [14, 26, 18, 40])
-fr.text(160, 100, f'Bridge outline 95.5 × {2*yc:.1f} mm. Dashed: inner faces of the cheeks (hangers sit between).', fontsize=6.2)
-fr.plot([160, 260], [80, 80], lw=1.2, color=INK); [fr.plot([160+10*i, 160+10*i], [80, 82 if i % 5 else 84], lw=.5, color=INK) for i in range(11)]
-fr.text(210, 74, '100 mm check bar', ha='center', fontsize=6.5)
+fr.text(160, 196, 'Hole positions', fontsize=7, weight='bold')
+az = fm.UNDER - fm.ANCHOR_BOLTS[0][1]
+rows = [['Hole', 'From plank face', 'From CL', 'Drill']] + [[f'S{i+1}', f'{bx1-x:.1f}', f'{y:+.1f}', 'per wood insert (Ø8-9)'] for i, (x, y) in enumerate(fm.BRIDGE_SCREWS)] + \
+       [[f'A{i+1}', f'{az:.0f} down*', f'{y:+.1f}', 'per M6x15 insert (Ø8-9), 16 deep'] for i, (y, _) in enumerate(fm.ANCHOR_BOLTS)]
+table(fr, 160, 188, rows, [12, 26, 16, 48])
+fr.text(160, 145, f'S1-S6: up into the tabletop.  *A1, A2: horizontal, into the back face of the plank,\n'
+                  f'{az:.0f} mm below the underside of the tabletop.  Bridge outline {bx1-bx0:.1f} × {2*yc:.1f} mm.\n'
+                  'Dashed: inner faces of the cheeks (hangers sit between).', fontsize=6, va='top', linespacing=1.5)
+# view on the plank's back face, 1:1 (from behind, under the tabletop)
+ax2 = view(fig, 165, 82, 100, 44, (-50, 50), (-40, 4))
+ax2.fill([-50, 50, 50, -50], [-40, -40, 0, 0], color='#f2e6d0', lw=0); ax2.plot([-50, 50], [0, 0], lw=.8, color=INK)
+ax2.text(-49, 1.5, 'underside of the tabletop', fontsize=5.5, va='bottom')
+draw(ax2, [np.array([(-aw, 0), (-aw, fm.ANCHOR_ZB-fm.UNDER), (aw, fm.ANCHOR_ZB-fm.UNDER), (aw, 0)])], lw=.35, ls=':', color='#666')
+ax2.plot([0, 0], [-40, 2], lw=.4, ls='-.', color=BLUE); ax2.text(1, -39, 'CL', fontsize=5.5, color=BLUE)
+for i, (y, z) in enumerate(fm.ANCHOR_BOLTS):
+    ax2.add_patch(plt.Circle((y, z-fm.UNDER), 4.25, fill=False, lw=.6)); ax2.plot([y-6, y+6], [z-fm.UNDER]*2, lw=.3, color=INK); ax2.plot([y, y], [z-fm.UNDER-6, z-fm.UNDER+6], lw=.3, color=INK)
+    ax2.text(y+5, z-fm.UNDER+5, f'A{i+1}', fontsize=6, color=BLUE, weight='bold')
+y1, z1 = fm.ANCHOR_BOLTS[1][0], fm.ANCHOR_BOLTS[1][1]-fm.UNDER
+dim(ax2, (y1, 0), (y1, z1), -9, f'{-z1:.0f}', horiz=False); dim(ax2, (-y1, z1), (y1, z1), -9, f'{2*y1:.0f}', horiz=True)
+fr.text(165, 128, "Back face of the plank, seen from behind (1:1). Dotted: anchor flange.", fontsize=6)
+fr.plot([160, 260], [52, 52], lw=1.2, color=INK); [fr.plot([160+10*i, 160+10*i], [52, 54 if i % 5 else 56], lw=.5, color=INK) for i in range(11)]
+fr.text(210, 46, '100 mm check bar', ha='center', fontsize=6.5)
 sheets.append(('bridge_template', fig))
 # ---------------- sheet 3: side plate ----------------
 fig, fr = sheet('Side plate R (L mirrored), 12 mm', '1:1', 3, N, 'Coordinates relative to the pivot P. Bearing pockets on the outer face. Stepped 1 mm chamfers on both faces.')
@@ -150,14 +170,14 @@ dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176
 table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
 sheets.append(('hanger_capleg', fig))
 # ---------------- sheet 5: platform ----------------
-fig, fr = sheet('Platform, top view', '1:1.25', 5, N, 'Printed top face down. Slots: 6.5 wide through, 12.5 wide × 4 countersink channel from below. Ribs dashed.')
+fig, fr = sheet('Platform, top view', '1:1.25', 5, N, f'Top face down. Slots 6.5 thru, {fm.STICK_CH:g} wide channel below, {fm.STICK_SKIN:g} mm skin (M6 SHCS + washer). Cable notch {fm.CABLE_NOTCH[0]:g} × {fm.CABLE_NOTCH[1]:g}. Ribs dashed.')
 ax = scaled_view(fig, 120, 112, .8, (-14, 234), (-104, 104))
 pl = 'asm/platform.stl'
 draw(ax, section(pl, [0, 0, fm.PLAT_TOP-1], [0, 0, 1], axes=(0, 1)), lw=.6)
 draw(ax, section(pl, [0, 0, fm.PLAT_TOP-12], [0, 0, 1], axes=(0, 1)), lw=.3, ls='--', color='#777')
 xc = fm.STICK_X0+92.5
 dim(ax, (-10, 100), (230, 100), 8, '240', horiz=True); dim(ax, (230, -100), (230, 100), -8, '200', horiz=False)
-dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -30), (xc, 30), 22, '60 slot', horiz=False)
+dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -fm.STICK_YS), (xc, fm.STICK_YS), 22, f'{2*fm.STICK_YS:g} slot', horiz=False)
 dim(ax, (-10, -100), (xc, -100), -10, f'{xc+10:.1f}', horiz=True)
 ax.add_patch(plt.Rectangle((fm.STICK_X0, -95), 185, 190, fill=False, lw=.4, ls=':', color='#7F77DD')); ax.text(fm.STICK_X0+2, 88, 'FarmStick base 185 × 190', fontsize=5.5, color='#7F77DD')
 for b in fm.PL_HOLES: pass

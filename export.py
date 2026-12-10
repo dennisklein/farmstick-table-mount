@@ -9,7 +9,8 @@ spec=[('hanger_L',P['hanger_L'],('x',90),1),('hanger_R',P['hanger_R'],('x',-90),
       ('tube',extra['tube'],('x',90),2),
       ('cap_leg_L',P['cap_leg_L'],('x',90),1),('cap_leg_R',P['cap_leg_R'],('x',-90),1),('cap_bridge',P['cap_bridge'],('x',180),1),
       ('xbrace',P['xbrace'],[('y',fm.xbrace_frame()[2]),('x',180)],1),('platform',P['platform'],('x',180),1),
-      ('pin_knob',extra['pin_knob'],None,2),('inner_spacer',extra['inner_spacer'],None,4),('plunger_housing',extra['plunger_housing'],None,2),('spool_plate',extra['spool_plate'],None,2),('spool_cap',extra['spool_cap'],None,2),('tpu_pad (TPU)',extra['tpu_pad'],None,1),('tpu_bushing (TPU)',extra['tpu_bushing'],None,2)]
+      ('cable_clip',fm.cable_clip(),('x',90),1),
+      ('pin_knob',extra['pin_knob'],None,2),('inner_spacer',extra['inner_spacer'],None,4),('plunger_housing',extra['plunger_housing'],None,2),('spool_plate',extra['spool_plate'],None,2),('spool_cap',extra['spool_cap'],None,2),('tpu_pad_R (TPU)',fm.tpu_pad(False,'R'),None,1),('tpu_pad_L (TPU)',fm.tpu_pad(False,'L'),None,1),('tpu_bushing (TPU)',extra['tpu_bushing'],None,2),('fit_coupon',fm.fit_coupon(),None,1),('upstop (TPU)',fm.upstop_bumper(+1),None,2),('lug_pad (TPU)',fm.lug_pad(),None,2)]
 rows=[]
 for name,s,rot,q in spec:
     v=s.val()

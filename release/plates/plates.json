@@ -8,10 +8,10 @@
   "parts": [
    {
     "name": "side_plate_L",
-    "bed_mm2": 11953,
+    "bed_mm2": 11995,
     "overhang_mm2": 0,
     "height": 12.0,
-    "mass_g": 132.4
+    "mass_g": 132.5
    },
    {
     "name": "spool_plate",
@@ -33,16 +33,23 @@
  {
   "plate": "Plate 2 - right side plate + small parts",
   "material": "PLA",
-  "mass_g": 154,
-  "hours": 7.0,
+  "mass_g": 156,
+  "hours": 7.1,
   "max_height": 19.0,
   "parts": [
    {
     "name": "side_plate_R",
-    "bed_mm2": 11953,
+    "bed_mm2": 11995,
     "overhang_mm2": 0,
     "height": 12.0,
-    "mass_g": 132.4
+    "mass_g": 132.5
+   },
+   {
+    "name": "cable_clip",
+    "bed_mm2": 204,
+    "overhang_mm2": 0,
+    "height": 10.0,
+    "mass_g": 2.5
    },
    {
     "name": "pin_knob",
@@ -106,16 +113,16 @@
  {
   "plate": "Plate 3 - platform",
   "material": "PLA",
-  "mass_g": 405,
+  "mass_g": 404,
   "hours": 18.4,
   "max_height": 44.0,
   "parts": [
    {
     "name": "platform",
-    "bed_mm2": 45031,
-    "overhang_mm2": 231,
+    "bed_mm2": 45064,
+    "overhang_mm2": 229,
     "height": 44.0,
-    "mass_g": 404.5
+    "mass_g": 404.1
    }
   ],
   "img": "plate_3.png"
@@ -123,30 +130,30 @@
  {
   "plate": "Plate 4 - hangers + desk bridge",
   "material": "PLA",
-  "mass_g": 359,
-  "hours": 16.3,
+  "mass_g": 383,
+  "hours": 17.4,
   "max_height": 44.0,
   "parts": [
    {
     "name": "desk_bridge",
-    "bed_mm2": 15711,
-    "overhang_mm2": 0,
+    "bed_mm2": 15430,
+    "overhang_mm2": 10,
     "height": 44.0,
-    "mass_g": 226.9
+    "mass_g": 230.7
    },
    {
     "name": "hanger_L",
-    "bed_mm2": 5998,
+    "bed_mm2": 9213,
     "overhang_mm2": 25,
     "height": 12.0,
-    "mass_g": 65.9
+    "mass_g": 76.1
    },
    {
     "name": "hanger_R",
-    "bed_mm2": 5998,
+    "bed_mm2": 9213,
     "overhang_mm2": 25,
     "height": 12.0,
-    "mass_g": 65.9
+    "mass_g": 76.1
    }
   ],
   "img": "plate_4.png"
@@ -154,30 +161,30 @@
  {
   "plate": "Plate 5 - cap + x-brace + plunger housings",
   "material": "PLA",
-  "mass_g": 212,
-  "hours": 9.6,
+  "mass_g": 229,
+  "hours": 10.4,
   "max_height": 41.0,
   "parts": [
    {
     "name": "cap_leg_L",
-    "bed_mm2": 4703,
+    "bed_mm2": 4930,
     "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.2
+    "mass_g": 49.2
    },
    {
     "name": "cap_leg_R",
-    "bed_mm2": 4703,
+    "bed_mm2": 4930,
     "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.2
+    "mass_g": 49.2
    },
    {
     "name": "cap_bridge",
     "bed_mm2": 7616,
-    "overhang_mm2": 296,
-    "height": 12.0,
-    "mass_g": 69.2
+    "overhang_mm2": 3,
+    "height": 15.0,
+    "mass_g": 82.7
    },
    {
     "name": "xbrace",
@@ -204,32 +211,53 @@
   "img": "plate_5.png"
  },
  {
-  "plate": "Plate 6 - TPU (95A)",
+  "plate": "Plate 6 - TPU (Flex Medium 98A)",
   "material": "TPU",
-  "mass_g": 18,
-  "hours": 2.0,
-  "max_height": 12.0,
+  "mass_g": 4,
+  "hours": 0.5,
+  "max_height": 12.5,
   "parts": [
    {
-    "name": "tpu_pad",
-    "bed_mm2": 5219,
+    "name": "upstop",
+    "bed_mm2": 70,
     "overhang_mm2": 0,
-    "height": 2.6,
-    "mass_g": 16.4
+    "height": 12.5,
+    "mass_g": 1.6
+   },
+   {
+    "name": "upstop",
+    "bed_mm2": 70,
+    "overhang_mm2": 0,
+    "height": 12.5,
+    "mass_g": 1.6
    },
    {
     "name": "tpu_bushing",
-    "bed_mm2": 50,
-    "overhang_mm2": 0,
-    "height": 12.0,
-    "mass_g": 0.7
+    "bed_mm2": 33,
+    "overhang_mm2": 50,
+    "height": 10.0,
+    "mass_g": 0.6
    },
    {
     "name": "tpu_bushing",
-    "bed_mm2": 50,
+    "bed_mm2": 33,
+    "overhang_mm2": 50,
+    "height": 10.0,
+    "mass_g": 0.6
+   },
+   {
+    "name": "lug_pad",
+    "bed_mm2": 72,
     "overhang_mm2": 0,
-    "height": 12.0,
-    "mass_g": 0.7
+    "height": 1.0,
+    "mass_g": 0.1
+   },
+   {
+    "name": "lug_pad",
+    "bed_mm2": 72,
+    "overhang_mm2": 0,
+    "height": 1.0,
+    "mass_g": 0.1
    }
   ],
   "img": "plate_6.png"
@@ -257,5 +285,46 @@
    }
   ],
   "img": "plate_7.png"
+ },
+ {
+  "plate": "Plate 8 - fit coupon (print this first)",
+  "material": "PLA",
+  "mass_g": 64,
+  "hours": 2.9,
+  "max_height": 10.0,
+  "parts": [
+   {
+    "name": "fit_coupon",
+    "bed_mm2": 7501,
+    "overhang_mm2": 0,
+    "height": 10.0,
+    "mass_g": 63.8
+   }
+  ],
+  "img": "plate_8.png"
+ },
+ {
+  "plate": "Plate 9 - TPU pads, right and left mount (print once)",
+  "material": "TPU",
+  "mass_g": 35,
+  "hours": 3.9,
+  "max_height": 3.8,
+  "parts": [
+   {
+    "name": "tpu_pad_R",
+    "bed_mm2": 5219,
+    "overhang_mm2": 0,
+    "height": 3.8,
+    "mass_g": 17.6
+   },
+   {
+    "name": "tpu_pad_L",
+    "bed_mm2": 5219,
+    "overhang_mm2": 0,
+    "height": 3.8,
+    "mass_g": 17.6
+   }
+  ],
+  "img": "plate_9.png"
  }
 ]

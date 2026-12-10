@@ -40,7 +40,8 @@ button.lang svg{width:30px;height:20px;display:block;border-radius:2px;box-shado
 <button type="button" class="lang" data-lang="de" lang="de" aria-pressed="false" title="Deutsch" aria-label="Deutsch"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="3" fill="#FFCE00"/><rect width="5" height="2" fill="#DD0000"/><rect width="5" height="1" fill="#000"/></svg></button>
 </div>
 <h1>Fold-away FarmStick mount</h1>
-<p>Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge. A spring-loaded cap clips over the table edge when you use it. Plungers lock the frame in use and folded 140° under the desk. 608ZZ bearings at both joints. Truss parts come from a topology optimisation. Hardware is M3 heat-set inserts and M6 only.</p>
+<p>Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge. A spring-loaded cap clips over the table edge when you use it. Plungers lock the frame in use and folded 140° under the desk. 608ZZ bearings at both joints. Truss parts come from a topology optimisation. Hardware is M3 and M6 screws in heat-set inserts, plus two M8 threaded-rod axles.</p>
+<p class="dlnav"><a href="#downloads">Downloads: drawings (PDF), print plates (3MF), parts (STL)</a></p>
 </div></header>
 
 <style>
@@ -49,8 +50,9 @@ button.lang svg{width:30px;height:20px;display:block;border-radius:2px;box-shado
 .view canvas{display:block;width:100%;height:100%;touch-action:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
 .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);pointer-events:none}
-.tip{position:absolute;max-width:260px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tip{position:absolute;z-index:5;max-width:min(260px,calc(100% - 16px));background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .tip b{display:block;font-size:14px;margin-bottom:2px}
+.tip.row{position:fixed;z-index:20;max-width:min(320px,calc(100vw - 16px))}
 .ctl{display:grid;gap:14px}
 .ctl label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .ctl .v{font-variant-numeric:tabular-nums;color:var(--co2);font-weight:600}
@@ -71,7 +73,7 @@ button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid #7f9
 @media(max-width:880px){.stage{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band"><div class="wrap stage">
-  <div class="view" id="view"><div class="load" id="load">Loading model…</div><div class="hint">Drag to orbit · scroll or pinch to zoom · hover a part</div><div class="tip" id="tip" hidden></div></div>
+  <div class="view" id="view"><div class="load" id="load">Loading model…</div><div class="hint">Drag to orbit · scroll or pinch to zoom · hover or tap a part</div><div class="tip" id="tip" hidden></div></div>
   <div class="ctl">
     <div class="tabs" role="tablist"><button id="tFold" role="tab" aria-selected="true">Fold demo</button><button id="tAsm" role="tab" aria-selected="false" class="ghost">Assembly steps</button></div>
     <div id="asmBox" hidden>
@@ -104,8 +106,8 @@ tr.hl td{background:var(--hi)}
 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
 .small{font-size:14px;color:var(--mut)}
 ol{margin:0;padding-left:20px}li{margin:0 0 8px}
-.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;background:linear-gradient(to right,var(--zone) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--zone) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/10px 100% no-repeat scroll}
+@media(max-width:600px){table{font-size:13px}.scroll th{white-space:normal;min-width:6.5em}.scroll td:first-child{min-width:9em}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap two">
   <div class="panel"><h2>Printed parts (per mount)</h2>
@@ -217,7 +219,7 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount</h2>
-  <p style="max-width:80ch;margin:0 0 12px">Six PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
+  <p style="max-width:80ch;margin:0 0 12px">Seven PLA plates (one is the fit coupon) and one TPU plate per mount, plus plate 9 with the two TPU pads (once), packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files (see Downloads below) open in Bambu Studio with this layout.</p>
   <div class="scroll"><table><thead><tr><th>Plate</th><th>Parts</th><th class="n">Mass</th><th class="n">Time</th></tr></thead><tbody id="plates"></tbody></table></div>
   <div class="gal" id="plateGal" style="margin-top:14px"></div>
   <div class="navbtns"><button class="ghost" data-gal="plateGal" data-d="-1">Previous</button><button class="ghost" data-gal="plateGal" data-d="1">Next</button></div>
@@ -226,10 +228,28 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Technical drawings</h2>
-  <p style="max-width:80ch;margin:0 0 12px">Six A4 sheets generated from the CAD. The drilling template prints at 1:1; check its 100 mm bar first. The PDF is in the zip.</p>
+  <p style="max-width:80ch;margin:0 0 12px">Six A4 sheets generated from the CAD. The drilling template prints at 1:1; check its 100 mm bar first. The PDF is under Downloads below.</p>
   <div class="gal" id="dwgGal"></div>
   <div class="navbtns"><button class="ghost" data-gal="dwgGal" data-d="-1">Previous</button><button class="ghost" data-gal="dwgGal" data-d="1">Next</button></div>
   </div>
+</div></section>
+
+<style>
+.dl{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.dl li{margin:0;display:grid;gap:2px}
+.dl a{font-weight:600;color:var(--co2);text-underline-offset:3px;padding:6px 0;display:inline-block}
+.dl .small{overflow-wrap:anywhere}
+.strip .dlnav{margin-top:10px}
+.strip .dlnav a{color:#fff;font-weight:600;text-underline-offset:3px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="panel" id="downloads"><h2>Downloads</h2>
+  <p style="max-width:80ch;margin:0 0 12px">Ready-made files from the release folder of the GitHub repository. Print every part twice for two sticks.</p>
+  <ul class="dl">
+  <li><a href="https://github.com/dennisklein/farmstick-table-mount/blob/main/release/drawings/FarmStick_mount_drawings.pdf" target="_blank" rel="noopener">Technical drawings (PDF, six A4 sheets)</a><span class="small">release/drawings/FarmStick_mount_drawings.pdf</span></li>
+  <li><a href="https://github.com/dennisklein/farmstick-table-mount/tree/main/release/plates" target="_blank" rel="noopener">Print plates for Bambu Studio (3MF)</a><span class="small">release/plates/*.3mf</span></li>
+  <li><a href="https://github.com/dennisklein/farmstick-table-mount/tree/main/release/stl" target="_blank" rel="noopener">Single parts, print-oriented (STL)</a><span class="small">release/stl/*.stl</span></li>
+  </ul></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -248,6 +268,25 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
 /* ---------- language: English (default) and German; ?lang=de ---------- */
 const I18N=(()=>{
 const DE={
+"Extension springs (2 × 2)":"Zugfedern (2 × 2)",
+"Two 1.0 × 8 × 35 springs hooked together on each side pull the cap shut onto the tabletop (about 7 N each side).":"Auf jeder Seite ziehen zwei eingehängte Federn 1,0 × 8 × 35 die Kappe auf die Tischplatte (etwa 7 N je Seite).",
+"Cable clip":"Kabelclip",
+"Snaps onto the pivot tube. The USB cable runs from the back of the stick through the platform’s rear notch into this clip, so it passes the pivot on its axis and folding does not pull on it.":"Rastet auf das Drehpunkt-Rohr. Das USB-Kabel läuft von der Rückseite des Sticks durch die hintere Kerbe der Plattform in diesen Clip. So läuft es auf der Drehachse am Drehpunkt vorbei, und das Klappen zieht nicht daran.",
+"Deploy stop (×2)":"Ausklapp-Anschlag (×2)",
+"TPU bumpers taped under the plank. The side plates meet them 2° past the in-use position, so the swing up ends at a stop and the pins drop in.":"TPU-Puffer, unter die Zarge geklebt. Die Seitenplatten treffen sie 2° nach der Gebrauchslage. So endet das Hochschwenken an einem Anschlag, und die Stifte rasten ein.",
+"The joystick plate, with ribs underneath. Its slots fit the stick’s two M6 holes in both directions (probably 50 mm apart, not measured yet). Socket heads with washers sit in a channel underneath. A notch in the rear edge takes the USB cable.":"Die Joystick-Platte mit Rippen darunter. Ihre Langlöcher passen in beiden Richtungen zu den zwei M6-Löchern des Sticks (wahrscheinlich 50 mm Abstand, noch nicht gemessen). Zylinderköpfe mit Scheiben sitzen unten in einem Kanal. Eine Kerbe in der Hinterkante nimmt das USB-Kabel auf.",
+"Flat":"Flach",
+"Top face up":"Oberseite oben",
+"M6×30 countersunk + M6×15 wood insert":"M6×30 Senkkopf + M6×15 Einschraubmuffe",
+"M6×25 socket head + washer + M6×15 wood insert":"M6×25 Zylinderkopf + Scheibe + M6×15 Einschraubmuffe",
+"Bridge flange to the plank":"Brückenflansch an die Zarge",
+"M6×12 socket head + washer":"M6×12 Zylinderkopf + Scheibe",
+"Extension spring 1.0 × 8 × 35 (max 2.5 kg)":"Zugfeder 1,0 × 8 × 35 (max. 2,5 kg)",
+"Cap (two in series per side)":"Kappe (zwei hintereinander je Seite)",
+"Screw the spools on with M3. On each side, hook two springs together and hook the chain between cap leg and side plate. Glue a TPU strip on the bottom face of each cap leg’s stop lug.":"Schraube die Spulen mit M3 an. Hänge auf jeder Seite zwei Federn ineinander und hänge die Kette zwischen Kappenbein und Seitenplatte ein. Klebe einen TPU-Streifen auf die Unterseite der Anschlagnase jedes Kappenbeins.",
+"Deploy stop":"Ausklapp-Anschlag",
+"Tape a TPU bumper on the top edge of each side plate, below the plank. Pull the knobs and push the stick up until the bumpers stick to the plank.":"Lege einen TPU-Puffer mit Klebeband auf die Oberkante jeder Seitenplatte unter der Zarge. Ziehe die Knöpfe und drücke den Stick hoch, bis die Puffer an der Zarge kleben.",
+"Bolt the stick to the platform with 2× M6×12 and washers through the slots. Run the USB cable through the rear notch and press it into the clip on the pivot tube.":"Schraube den Stick mit 2× M6×12 und Scheiben durch die Langlöcher an die Plattform. Führe das USB-Kabel durch die hintere Kerbe und drücke es in den Clip am Drehpunkt-Rohr.",
 "Part":"Teil",
 "Qty":"Anz.",
 "Size, mm":"Maße, mm",
@@ -265,7 +304,7 @@ const DE={
 "Table side down, cheeks up":"Tischseite nach unten, Wangen nach oben",
 "Inner face down":"Innenseite nach unten",
 "Top face down":"Oberseite nach unten",
-"Flange down; snap in under the lip":"Flansch nach unten; unter die Lippe einrasten",
+"Flange down; plate 9 has both, print it once":"Flansch nach unten; Platte 9 hat beide, einmal drucken",
 "Standing; press into the side plates":"Stehend; in die Seitenplatten pressen",
 "Panel down":"Platte nach unten",
 "Standing":"Stehend",
@@ -332,10 +371,10 @@ const DE={
 "Platform, top view (1:1.25)":"Plattform, Draufsicht (1:1,25)",
 "Sections: pivot stack, plunger, TPU pad lip":"Schnitte: Drehpunkt-Stapel, Rastbolzen, Lippe des TPU-Pads",
 "Fold-away FarmStick mount":"Klappbare FarmStick-Halterung",
-"Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge. A spring-loaded cap clips over the table edge when you use it. Plungers lock the frame in use and folded 140° under the desk. 608ZZ bearings at both joints. Truss parts come from a topology optimisation. Hardware is M3 heat-set inserts and M6 only.":"Wird über eine Tischbrücke unter eine 40 mm starke Tischplatte hinter einem 70 mm hohen Frontbrett verschraubt. Eine federbelastete Kappe klemmt im Gebrauch über die Tischkante. Rastbolzen sichern den Rahmen im Gebrauch und um 140° unter den Tisch geklappt. 608ZZ-Lager an beiden Gelenken. Die Fachwerkteile stammen aus einer Topologieoptimierung. Verbaut werden nur M3-Einschmelzmuttern und M6-Schrauben.",
+"Bolts under a 40 mm tabletop behind a 70 mm front plank, via a desk bridge. A spring-loaded cap clips over the table edge when you use it. Plungers lock the frame in use and folded 140° under the desk. 608ZZ bearings at both joints. Truss parts come from a topology optimisation. Hardware is M3 and M6 screws in heat-set inserts, plus two M8 threaded-rod axles.":"Wird über eine Tischbrücke unter eine 40 mm starke Tischplatte hinter einem 70 mm hohen Frontbrett verschraubt. Eine federbelastete Kappe klemmt im Gebrauch über die Tischkante. Rastbolzen sichern den Rahmen im Gebrauch und um 140° unter den Tisch geklappt. 608ZZ-Lager an beiden Gelenken. Die Fachwerkteile stammen aus einer Topologieoptimierung. Verbaut werden M3- und M6-Schrauben in Einschmelzmuttern, dazu zwei Achsen aus M8-Gewindestange.",
 "Loading model…":"Modell wird geladen …",
 "The 3D model could not load.":"Das 3D-Modell konnte nicht geladen werden.",
-"Drag to orbit · scroll or pinch to zoom · hover a part":"Ziehen zum Drehen · Scrollen oder Zwei-Finger-Zoom · Teil mit der Maus berühren",
+"Drag to orbit · scroll or pinch to zoom · hover or tap a part":"Ziehen zum Drehen · Scrollen oder Zwei-Finger-Zoom · Teil berühren oder antippen",
 "Fold demo":"Klapp-Demo",
 "Assembly steps":"Montageschritte",
 "Back":"Zurück",
@@ -377,7 +416,7 @@ const DE={
 "Basis":"Grundlage",
 "Margin at misuse":"Reserve bei Fehlgebrauch",
 "Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount":"Druckplatten für den A1: ohne Stützen, etwa 61 h und 1,3 kg PLA pro Halterung",
-"Six PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.":"Sechs PLA-Platten und eine TPU-Platte pro Halterung, angeordnet auf dem 256 × 256 mm großen Druckbett. Rot markiert Flächen, die steiler als 50° sind und nicht auf dem Bett liegen. Sie sind alle klein und druckbar: die 0,25-mm-Stufen der bettseitigen Fasen, die 1 mm hohe Lippe des TPU-Pads und kurze Brücken über Mutternaufnahmen und der Kammer des Rastbolzen-Gehäuses. Maßnahmen für die Druckbarkeit: waagerechte Löcher sind Tropfenformen, Sechskant-Mutternaufnahmen zeigen mit einer Ecke nach oben, die Nuten der Federspulen haben eine 45°-Flanke, und die Kappenbrücke hat auf der Bettseite Fasen statt Rundungen. Masse und Zeit sind grobe Schätzungen (±30 %). Die 3MF-Dateien im Zip öffnen sich in Bambu Studio mit dieser Anordnung.",
+"Seven PLA plates (one is the fit coupon) and one TPU plate per mount, plus plate 9 with the two TPU pads (once), packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files (see Downloads below) open in Bambu Studio with this layout.":"Sieben PLA-Platten (eine davon die Passungsprobe) und eine TPU-Platte pro Halterung, dazu Platte 9 mit den zwei TPU-Pads (einmal), angeordnet auf dem 256 × 256 mm großen Druckbett. Rot markiert Flächen, die steiler als 50° sind und nicht auf dem Bett liegen. Sie sind alle klein und druckbar: die 0,25-mm-Stufen der bettseitigen Fasen, die 1 mm hohe Lippe des TPU-Pads und kurze Brücken über Mutternaufnahmen und der Kammer des Rastbolzen-Gehäuses. Maßnahmen für die Druckbarkeit: waagerechte Löcher sind Tropfenformen, Sechskant-Mutternaufnahmen zeigen mit einer Ecke nach oben, die Nuten der Federspulen haben eine 45°-Flanke, und die Kappenbrücke hat auf der Bettseite Fasen statt Rundungen. Masse und Zeit sind grobe Schätzungen (±30 %). Die 3MF-Dateien (siehe Downloads unten) öffnen sich in Bambu Studio mit dieser Anordnung.",
 "Plate":"Platte",
 "Parts":"Teile",
 "Mass":"Masse",
@@ -385,7 +424,13 @@ const DE={
 "Previous":"Zurück",
 "Next":"Weiter",
 "Technical drawings":"Technische Zeichnungen",
-"Six A4 sheets generated from the CAD. The drilling template prints at 1:1; check its 100 mm bar first. The PDF is in the zip.":"Sechs A4-Blätter, aus dem CAD erzeugt. Die Bohrschablone wird im Maßstab 1:1 gedruckt; prüfe zuerst ihren 100-mm-Balken. Das PDF liegt im Zip.",
+"Downloads":"Downloads",
+"Downloads: drawings (PDF), print plates (3MF), parts (STL)":"Downloads: Zeichnungen (PDF), Druckplatten (3MF), Einzelteile (STL)",
+"Ready-made files from the release folder of the GitHub repository. Print every part twice for two sticks.":"Fertige Dateien aus dem Ordner release des GitHub-Repositorys. Drucke jedes Teil zweimal für zwei Sticks.",
+"Technical drawings (PDF, six A4 sheets)":"Technische Zeichnungen (PDF, sechs A4-Blätter)",
+"Print plates for Bambu Studio (3MF)":"Druckplatten für Bambu Studio (3MF)",
+"Single parts, print-oriented (STL)":"Einzelteile, druckfertig ausgerichtet (STL)",
+"Six A4 sheets generated from the CAD. The drilling template prints at 1:1; check its 100 mm bar first. The PDF is under Downloads below.":"Sechs A4-Blätter, aus dem CAD erzeugt. Die Bohrschablone wird im Maßstab 1:1 gedruckt; prüfe zuerst ihren 100-mm-Balken. Das PDF findest du unten unter Downloads.",
 "Checked, and still open":"Geprüft und noch offen",
 "Fold clearance was checked every 10° from 0° to 140°, and the cap every 5° from 0° to 30°. Nothing touches the tabletop, the plank, the bridge, the hangers or the plungers.":"Die Freigängigkeit beim Klappen wurde alle 10° von 0° bis 140° geprüft, die der Kappe alle 5° von 0° bis 30°. Nichts berührt die Tischplatte, das Frontbrett, die Brücke, die Aufhänger oder die Rastbolzen.",
 "Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.":"Rastbolzen und Kappe arbeiten nicht gegeneinander: Der Rastbolzen legt den Rahmenwinkel fest, und die federbelastete Kappe landet innerhalb eines Fensters von etwa 3° (etwa ±7 mm am Pad) vor ihrem Anschlag auf dem Tisch. Die TPU-Buchse im Rastloch der Gebrauchsstellung gleicht den letzten Bruchteil eines Millimeters aus. Die Kappe öffnet bis 30°.",
@@ -407,19 +452,23 @@ const DE={
 "Plate 4":"Platte 4",
 "Plate 5":"Platte 5",
 "Plate 6":"Platte 6",
+"Plate 7":"Platte 7",
+"Plate 8":"Platte 8",
+"Plate 9":"Platte 9",
 "Plate 1 - left side plate + small parts":"Platte 1 - linke Seitenplatte + Kleinteile",
 "Plate 2 - right side plate + small parts":"Platte 2 - rechte Seitenplatte + Kleinteile",
 "Plate 3 - platform":"Platte 3 - Plattform",
 "Plate 4 - hangers + desk bridge":"Platte 4 - Aufhänger + Tischbrücke",
 "Plate 5 - cap + x-brace + plunger housings":"Platte 5 - Kappe + X-Strebe + Rastbolzen-Gehäuse",
-"Plate 6 - TPU (95A)":"Platte 6 - TPU (95A)",
-"Plate 7":"Platte 7",
+"Plate 6 - TPU (Flex Medium 98A)":"Platte 6 - TPU (Flex Medium 98A)",
 "Plate 7 - pivot tubes (use a 5 mm brim)":"Platte 7 - Abstandsrohre (mit 5 mm Brim drucken)",
+"Plate 8 - fit coupon (print this first)":"Platte 8 - Passungsprobe (zuerst drucken)",
+"Plate 9 - TPU pads, right and left mount (print once)":"Platte 9 - TPU-Pads, rechte und linke Halterung (einmal drucken)",
 "Desk bridge":"Tischbrücke",
 "Screwed to the tabletop first, pushed against the back of the plank. Two cheeks reach down outside the hangers; the hangers bolt to them from the side, 30 mm below the tabletop, so they are aligned and tied together.":"Wird zuerst auf die Tischplatte geschraubt und an die Rückseite des Frontbretts geschoben. Zwei Wangen reichen außen an den Aufhängern nach unten; die Aufhänger werden 30 mm unter der Tischplatte seitlich daran verschraubt, so sind sie ausgerichtet und miteinander verbunden.",
 "Hanger (L/R)":"Aufhänger (L/R)",
 "TPU pad":"TPU-Pad",
-"Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.":"Rastet unter einer 0,8 mm hohen Lippe in der Kappenbrücke ein (zusätzlich kleben). Steht 0,5 mm über für Halt und schützt die Tischplatte.",
+"Snaps into a dovetail pocket in the cap bridge (glue as well). A tilted land near the table edge carries the cap: the hook holds by friction there.":"Rastet in eine Schwalbenschwanz-Tasche in der Kappenbrücke ein (zusätzlich kleben). Ein geneigter Steg nahe der Tischkante trägt die Kappe: dort hält der Haken durch Reibung.",
 "TPU bushing (×2)":"TPU-Buchse (×2)",
 "In the side plate’s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.":"Im Rastloch der Gebrauchsstellung der Seitenplatte. Hält den Bolzen ohne Klappern und gibt etwas nach, sodass Rastbolzen und federbelastete Kappe nie gegeneinander arbeiten.",
 "Plunger (×2)":"Rastbolzen (×2)",
@@ -435,7 +484,7 @@ const DE={
 "Ties the two side plates together under the arm. An X-shaped shear web from a 3D topology optimisation for the side load, with a flange on each plate. M6 inserts in the flanges; the bolt heads sit flush in the plates. Printed on its flat top face, so nothing overhangs.":"Verbindet die beiden Seitenplatten unter dem Arm. Ein X-förmiges Schubfeld aus einer 3D-Topologieoptimierung für die Seitenlast, mit einem Flansch an jeder Platte. M6-Einsätze in den Flanschen; die Schraubenköpfe liegen bündig in den Platten. Gedruckt auf der flachen Oberseite, daher ohne Überhänge.",
 "The joystick plate, with ribs underneath. Its slots fit the stick’s M6 holes.":"Die Joystick-Platte mit Rippen auf der Unterseite. Ihre Langlöcher passen zu den M6-Löchern des Sticks.",
 "Cap leg (L/R)":"Kappenschenkel (L/R)",
-"Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open.":"Schwenkt am Kappengelenk. Eine Feder zieht ihn zu, und eine Nase stoppt ihn in der geschlossenen Stellung und bei 30° offen.",
+"Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open. A V key on the inner face sits in a groove in the bridge and carries the load; the M3 screws only clamp.":"Schwenkt am Kappengelenk. Eine Feder zieht ihn zu, ein Nocken begrenzt ihn geschlossen und bei 30° offen. Eine V-Feder auf der Innenseite sitzt in einer Nut der Brücke und trägt die Last; die M3-Schrauben klemmen nur.",
 "Cap bridge":"Kappenbrücke",
 "Rests on the tabletop on a glued-in TPU pad and clips the frame to the table edge.":"Liegt auf einem eingeklebten TPU-Pad auf der Tischplatte und klemmt den Rahmen an die Tischkante.",
 "Spring spool":"Federspule",
@@ -600,7 +649,7 @@ const missing=new Set();
 const t=s=>{if(lang==='en'||s==null||s===''||/^[\d.,\s+×x/-]+$/.test(s))return s;const d=DE[s];if(d===undefined){missing.add(s);return s}return d};
 const nf=x=>lang==='de'?String(x).replace('.',','):String(x);
 const lc=s=>{const m=/^(LC\d+ )(.*)$/.exec(s);return m?m[1]+t(m[2]):t(s)};
-const SEL='h1,h2,h3,p,li,th,figcaption,button:not(.lang),label,.hint,.lab,.big,.load';
+const SEL='h1,h2,h3,p,li,th,figcaption,button:not(.lang),label,.hint,.lab,.big,.load,.dl a,.dlnav a';
 const DYN='#parts,#hw,#asmList,#cmp,#joints,#kpis,#paths,#budget,#budNote,#capNote,#method,#plates,#plateGal,#dwgGal,#tip,#state,#stepNo,#stepH,#stepT';
 const store=new WeakMap();
 function stat(){
@@ -632,11 +681,11 @@ return {t,nf,lc,stat,set,missing,get lang(){return lang}};
 </script>
 <script>
 {
-const COL={tpu_pad:'#23262d',bushing:'#23262d',plunger:'#3a3f4a',knob:'#5a6070',pin:'#b8bec9',spring:'#c9ced8',spool:'#9aa1ad',insert:'#c9a227',insert6:'#c9a227',bearing:'#b8bec9',bolt:'#b8bec9',hanger:'#0F6E56',desk_bridge:'#085041',side_plate:'#1D9E75',tube:'#8a8f99',xbrace:'#5DCAA5',platform:'#5DCAA5',cap_leg:'#D85A30',cap_bridge:'#D85A30',table:'#BA7517',plank:'#9a6214',stick:'#7F77DD'};
+const COL={tpu_pad:'#23262d',bushing:'#23262d',plunger:'#3a3f4a',knob:'#5a6070',pin:'#b8bec9',spring:'#c9ced8',spool:'#9aa1ad',insert:'#c9a227',insert6:'#c9a227',bearing:'#b8bec9',bolt:'#b8bec9',hanger:'#0F6E56',desk_bridge:'#085041',side_plate:'#1D9E75',tube:'#8a8f99',xbrace:'#5DCAA5',platform:'#5DCAA5',cap_leg:'#D85A30',cap_bridge:'#D85A30',table:'#BA7517',plank:'#9a6214',stick:'#7F77DD',cable_clip:'#9aa1ad',upstop:'#23262d'};
 const INFO={
  desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Two cheeks reach down outside the hangers; the hangers bolt to them from the side, 30 mm below the tabletop, so they are aligned and tied together.'],
  hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],
- tpu_pad:['TPU pad','Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.'],
+ tpu_pad:['TPU pad','Snaps into a dovetail pocket in the cap bridge (glue as well). A tilted land near the table edge carries the cap: the hook holds by friction there.'],
  bushing:['TPU bushing (×2)','In the side plate\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],
  plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release; pull and turn it a quarter turn to park it, and the pin stays out.'],
  pin:['Plunger pin','70 mm of M6 rod (A2). Two jammed nuts form the collar inside the housing, a 0.8 × 10 × 20 spring pushes it in, and two more nuts clamp the knob.'],
@@ -644,11 +693,13 @@ const INFO={
  side_plate:['Side plate (L/R)','The main frame. Turns around the pivot on two 608s and carries the cap hinge and the platform. Its truss shape comes from the optimisation.'],
  tube:['Spacer tube (×2)','Sits between the two bearings’ inner races at the pivot and at the cap hinge. The M8 axle runs through it.'],
  xbrace:['X-brace','Ties the two side plates together under the arm. An X-shaped shear web from a 3D topology optimisation for the side load, with a flange on each plate. M6 inserts in the flanges; the bolt heads sit flush in the plates. Printed on its flat top face, so nothing overhangs.'],
- platform:['Platform','The joystick plate, with ribs underneath. Its slots fit the stick’s M6 holes.'],
- cap_leg:['Cap leg (L/R)','Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open.'],
+ platform:['Platform','The joystick plate, with ribs underneath. Its slots fit the stick’s two M6 holes in both directions (probably 50 mm apart, not measured yet). Socket heads with washers sit in a channel underneath. A notch in the rear edge takes the USB cable.'],
+ cap_leg:['Cap leg (L/R)','Swings on the cap hinge. A spring pulls it shut, and a lug stops it at closed and at 30° open. A V key on the inner face sits in a groove in the bridge and carries the load; the M3 screws only clamp.'],
  cap_bridge:['Cap bridge','Rests on the tabletop on a glued-in TPU pad and clips the frame to the table edge.'],
  spool:['Spring spool','Anchors a spring hook on an M3 screw.'],
- spring:['Extension spring (×2)','Pulls the cap shut onto the tabletop.'],
+ spring:['Extension springs (2 × 2)','Two 1.0 × 8 × 35 springs hooked together on each side pull the cap shut onto the tabletop (about 7 N each side).'],
+ cable_clip:['Cable clip','Snaps onto the pivot tube. The USB cable runs from the back of the stick through the platform’s rear notch into this clip, so it passes the pivot on its axis and folding does not pull on it.'],
+ upstop:['Deploy stop (×2)','TPU bumpers taped under the plank. The side plates meet them 2° past the in-use position, so the swing up ends at a stop and the pins drop in.'],
  insert6:['M6 heat-set insert (×14)','CNC Kitchen M6×6.8 short (Ø8.1 holes): 4 in the hangers, melted in from the inner face; 6 in the platform ribs and 4 in the x-brace flanges, melted in from the face that touches the plate. The M6 bolts thread into them.'],
  insert:['M3 heat-set insert','CNC Kitchen M3×5.7 standard: 12 per mount (cap bridge 4, hangers 4, side plates 2, cap legs 2). Ø4.0 hole, 6.7 mm deep. The M3 screws thread into them.'],
  bearing:['608ZZ bearing','Four per mount, pressed into the side plates at the pivot and the cap hinge.'],
@@ -658,8 +709,8 @@ const INFO={
  stick:['FarmStick','A rough 230 × 190 × 185 mm stand-in for the real shape.'],
  table:['Table','A 40 mm tabletop.'],plank:['Front plank','48 mm behind the edge, 70 mm high, 26 mm thick.']
 };
-const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],['side_plate','side_plate_L / _R','1 + 1','186 × 170 × 12','Inner face down'],['cap_leg','cap_leg_L / _R','1 + 1','188 × 75 × 18','Outer face down'],['cap_bridge','cap_bridge','1','115 × 72 × 12','Top face down'],['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],['xbrace','xbrace','1','54 × 90 × 17','Top face down'],['platform','platform','1','240 × 200 × 44','Top face down'],['tube','tube','2','Ø26 × 88','Standing'],['tube','inner_spacer','4','Ø11.5 × 5.8','Standing'],['plunger','plunger_housing','2','Ø40 × 41','Flange down, lugs up'],['knob','pin_knob','2','Ø29 × 18','Underside (slots) down'],['spool','spool_plate / spool_cap','2 + 2','Ø9 × 19 / 8','Standing']];
-const HW=[['bearing','608ZZ bearing','4','Side plates',[["IBB 608ZZ ×20", "B0CFFBVNVM"]]],['boltP','M8 threaded rod 8.8, 165 mm','1','Pivot',[["M8×1000 rod 8.8", "B07X4KKG3V"]]],['boltH','M8 threaded rod 8.8, 160 mm','1','Cap hinge',[["M8×1000 rod 8.8", "B07X4KKG3V"]]],['boltP','M8 nyloc + washer','4 + 4','Both ends of both axles',[["M8 nyloc ×100", "B07FY7YVDN"], ["M8 washers ×100", "B00BMNED5M"]]],['bearing','Steel shim DIN 988, 8 × 14 × 1.0','4','Between each 608 inner race and hanger / cap leg',[["DIN 988 shims", "B06WP9SWPY"]]],['xbrace','M6×12 socket head (ISO 4762)','4','Side plates to x-brace (heads flush)',[["M6 8.8 assortment", "B085HY74CF"]]],['xbrace','M6 washer DIN 125 (6.4 × 12)','14','Under every M6 socket head',[["M6 washers A2 ×100", "B07NWWKGYK"]]],['platform','M6×20','6','Platform ribs to side plates',[["M6 8.8 assortment", "B085HY74CF"]]],['insert6','M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)','14','Hangers 4, platform ribs 6, x-brace 4',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts"]]],['pin','M6 threaded rod A2, 70 mm + 4 nuts','2','Plunger pins',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['bbolt','M6×25','4','Bridge cheeks to hangers',[["M6 8.8 assortment", "B085HY74CF"]]],['desk_bridge','M6×30 countersunk + wood insert','6','Bridge to tabletop',[["M6 DIN 7991 8.8", "B00ITRUQZU"], ["M6 wood inserts", "B0C5X7BM2W"]]],['stick','M6 countersunk','2','Joystick',[["M6 DIN 7991 8.8", "B00ITRUQZU"]]],['insert','M3×5.7 standard heat-set insert (CNC Kitchen TC-M3x5.7)','12','Cap bridge 4, hangers 4, side plates 2, cap legs 2',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-standard"]]],['cap_bridge','M3×12','4','Cap legs to bridge',[["M3 screw assortment", "B07FXGBGJC"]]],['plunger','M3×8','4','Plunger housings',[["M3 screw assortment", "B07FXGBGJC"]]],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs',[["M3 screw assortment", "B07FXGBGJC"]]],['spring','Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm','2','Cap',[["Extension springs 1×8×35", "B0DTF8H77M"]]],['plunger','Compression spring 0.8 × 10 × 20 (ID ≥ 6.5, OD ≤ 12)','2','Plungers',[["Compression springs 0.8×10×20", "B0CNQ4FFP8"]]],['tpu_pad','TPU 95A filament 1.75 mm (optional)','1 spool','Pad, bushing',[["eSUN TPU 95A", "B07PM2PS12"]]],['side_plate','PLA NX2 matte 1.75 mm','1.3 kg','All other parts',[["Extrudr PLA NX2", "B0741C6L41"]]]];
+const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],['side_plate','side_plate_L / _R','1 + 1','186 × 170 × 12','Inner face down'],['cap_leg','cap_leg_L / _R','1 + 1','188 × 75 × 18','Outer face down'],['cap_bridge','cap_bridge','1','115 × 72 × 15','Top face down'],['tpu_pad','tpu_pad_R or _L (TPU)','1','94 × 56 × 3.8','Flange down; plate 9 has both, print it once'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],['xbrace','xbrace','1','54 × 90 × 17','Top face down'],['platform','platform','1','240 × 200 × 44','Top face down'],['tube','tube','2','Ø26 × 88','Standing'],['tube','inner_spacer','4','Ø11.5 × 5.8','Standing'],['plunger','plunger_housing','2','Ø40 × 41','Flange down, lugs up'],['knob','pin_knob','2','Ø29 × 18','Underside (slots) down'],['spool','spool_plate / spool_cap','2 + 2','Ø9 × 19 / 8','Standing'],['cable_clip','cable_clip','1','36 × 36 × 10','Flat'],['upstop','upstop (TPU), lug_pad (TPU)','2 + 2','12 × 9 × 12.5 / 9 × 8 × 1','Flat'],['tube','fit_coupon (print first)','1','100 × 85 × 10','Top face up']];
+const HW=[['bearing','608ZZ bearing','4','Side plates',[["IBB 608ZZ ×20", "B0CFFBVNVM"]]],['boltP','M8 threaded rod 8.8, 165 mm','1','Pivot',[["M8×1000 rod 8.8", "B07X4KKG3V"]]],['boltH','M8 threaded rod 8.8, 160 mm','1','Cap hinge',[["M8×1000 rod 8.8", "B07X4KKG3V"]]],['boltP','M8 nyloc + washer','4 + 4','Both ends of both axles',[["M8 nyloc ×100", "B07FY7YVDN"], ["M8 washers ×100", "B00BMNED5M"]]],['bearing','Steel shim DIN 988, 8 × 14 × 1.0','4','Between each 608 inner race and hanger / cap leg',[["DIN 988 shims", "B06WP9SWPY"]]],['xbrace','M6×12 socket head (ISO 4762)','4','Side plates to x-brace (heads flush)',[["M6 8.8 assortment", "B085HY74CF"]]],['xbrace','M6 washer DIN 125 (6.4 × 12)','14','Under every M6 socket head',[["M6 washers A2 ×100", "B07NWWKGYK"]]],['platform','M6×20','6','Platform ribs to side plates',[["M6 8.8 assortment", "B085HY74CF"]]],['insert6','M6×6.8 short heat-set insert (CNC Kitchen TC-M6x6.8)','14','Hangers 4, platform ribs 6, x-brace 4',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts"]]],['pin','M6 threaded rod A2, 70 mm + 4 nuts','2','Plunger pins',[["M6×1000 rod 8.8", "B002ZMV0JQ"]]],['bbolt','M6×25','4','Bridge cheeks to hangers',[["M6 8.8 assortment", "B085HY74CF"]]],['desk_bridge','M6×30 countersunk + M6×15 wood insert','6','Bridge to tabletop',[["M6 DIN 7991 8.8", "B00ITRUQZU"], ["M6 wood inserts", "B0C5X7BM2W"]]],['desk_bridge','M6×25 socket head + washer + M6×15 wood insert','2','Bridge flange to the plank',[["M6 wood inserts", "B0C5X7BM2W"]]],['stick','M6×12 socket head + washer','2','Joystick',[["M6 8.8 assortment", "B085HY74CF"]]],['insert','M3×5.7 standard heat-set insert (CNC Kitchen TC-M3x5.7)','12','Cap bridge 4, hangers 4, side plates 2, cap legs 2',[["CNC Kitchen via 3DJake", "https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-standard"]]],['cap_bridge','M3×12','4','Cap legs to bridge',[["M3 screw assortment", "B07FXGBGJC"]]],['plunger','M3×8','4','Plunger housings',[["M3 screw assortment", "B07FXGBGJC"]]],['spool','M3×25 / M3×12','2 + 2','Spools on plates / cap legs',[["M3 screw assortment", "B07FXGBGJC"]]],['spring','Extension spring 1.0 × 8 × 35 (max 2.5 kg)','4','Cap (two in series per side)',[["Extension springs 1×8×35", "B0DTF8H77M"]]],['plunger','Compression spring 0.8 × 10 × 20 (ID ≥ 6.5, OD ≤ 12)','2','Plungers',[["Compression springs 0.8×10×20", "B0CNQ4FFP8"]]],['tpu_pad','TPU 95A filament 1.75 mm (optional)','1 spool','Pad, bushing',[["eSUN TPU 95A", "B07PM2PS12"]]],['side_plate','PLA NX2 matte 1.75 mm','1.3 kg','All other parts',[["Extrudr PLA NX2", "B0741C6L41"]]]];
 const buy=l=>(l||[]).map(x=>`<a href="${x[1].startsWith('http')?x[1]:'https://www.amazon.de/dp/'+x[1]}" target="_blank" rel="noopener noreferrer">${esc(x[0])}</a>`).join(' · ');
 const ASM=[
  ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],
@@ -667,11 +718,12 @@ const ASM=[
  ['Platform','Melt an M6 insert into each of the 6 holes in the platform’s ribs, from the rib’s outer face (the face that touches the plate). Slide the ribs inside the plates’ lower ends and bolt the platform on with 6× M6×20 and washers. The bolts pull the plates onto the ribs and the x-brace; then pull the rods out, the spacer stacks stay trapped between the bearings.'],
  ['Cap: inserts, bridge, legs and pad','Melt 4 inserts into the cap bridge ends and 1 into each cap leg. Screw the legs to the bridge with M3×12. Push the TPU pad\u2019s flange in under the lip, with a little glue.'],
  ['Cap hinge','Push the 160 mm M8 rod through cap leg, steel shim, the hinge stack, steel shim and cap leg. Washer and nyloc on each end; tighten until the axial play is gone, then 1/8 turn more.'],
- ['Spools and springs','Screw the spools on with M3 and hook a spring between cap leg and side plate on each side.'],
+ ['Spools and springs','Screw the spools on with M3. On each side, hook two springs together and hook the chain between cap leg and side plate. Glue a TPU strip on the bottom face of each cap leg’s stop lug.'],
  ['Hangers, pivot and plungers','Melt 2 M3 inserts and, from the inner face, 2 M6 inserts into each hanger. Drill the pin guide to 6.0 mm and the axle hole to 8.0 mm. Push the 165 mm M8 rod through hanger, steel shim, the pivot stack, steel shim and hanger; washer and nyloc on each end, tightened like the hinge. Build each plunger (70 mm M6 rod, two jammed nuts 19 mm from the tip, spring) and screw its housing to the hanger with M3×8. Clamp the knob between two nuts, just clear of the housing end.'],
  ['Desk bridge onto the table','Set the moving unit aside. Push the bridge against the back of the plank, centred where you want the stick. Mark, drill, fit wood inserts and screw it on with 6× M6.'],
  ['Lift the unit onto the bridge','Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 and washers into the M6 inserts. M6 bolts: 2 to 3 N·m; tighten them again after 1 day and after 2 weeks.'],
- ['Joystick','Bolt the stick to the platform with two countersunk M6 through the slots.']];
+ ['Deploy stop','Tape a TPU bumper on the top edge of each side plate, below the plank. Pull the knobs and push the stick up until the bumpers stick to the plank.'],
+ ['Joystick','Bolt the stick to the platform with 2× M6×12 and washers through the slots. Run the USB cable through the rear notch and press it into the clip on the pivot tube.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {t,nf,lc}=I18N;
 function renderLists(){
@@ -760,7 +812,7 @@ function init(data){
   frameC=new THREE.Group();frameC.position.set(-Px,0,-Pz);frameP.add(frameC);
   capP=new THREE.Group();capP.position.set(Hx,0,Hz);frameC.add(capP);
   capC=new THREE.Group();capC.position.set(-Hx,0,-Hz);capP.add(capC);
-  const fixed=['table','plank','desk_bridge','hanger_L','hanger_R','pivot_tube','plunger_L','plunger_R','knob_L','knob_R'],cap=['cap_leg_L','cap_leg_R','cap_bridge','hinge_tube','tpu_pad'];
+  const fixed=['table','plank','desk_bridge','hanger_L','hanger_R','pivot_tube','plunger_L','plunger_R','knob_L','knob_R','cable_clip','upstop_L','upstop_R'],cap=['cap_leg_L','cap_leg_R','cap_bridge','hinge_tube','tpu_pad'];
   for(const k in D.parts){const m=mesh(k,D.parts[k]);MS[k]=m;
     if(fixed.includes(k))scene.add(m);else if(cap.includes(k))capC.add(m);else frameC.add(m);}
   const Y=D.Y;
@@ -807,19 +859,45 @@ document.getElementById('cCut').addEventListener('change',e=>{if(e.target.checke
 
 /* ---------- hover highlight, both ways ---------- */
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let rowHover=null;
+function tipHTML(pid){const i=INFO[pid]||['',''];return `<b>${esc(t(i[0]))}</b>${esc(t(i[1]))}`}
 function setHover(pid,src,ev){hoverPid=pid;
   document.querySelectorAll('tr[data-pid]').forEach(tr=>tr.classList.toggle('hl',!!pid&&tr.dataset.pid===pid));
-  if(pid&&INFO[pid]&&src==='3d'&&ev){tip.hidden=false;tip.innerHTML=`<b>${esc(t(INFO[pid][0]))}</b>${esc(t(INFO[pid][1]))}`;const r=view.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;if(x+270>r.width)x=Math.max(4,ev.clientX-r.left-274);if(y+110>r.height)y=Math.max(4,ev.clientY-r.top-110);tip.style.left=x+'px';tip.style.top=y+'px'}
+  if(pid&&INFO[pid]&&src==='3d'&&ev){tip.classList.remove('row');tip.style.right=tip.style.bottom=tip.style.maxWidth='';tip.hidden=false;tip.innerHTML=tipHTML(pid);
+    const r=view.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,cx=ev.clientX-r.left,cy=ev.clientY-r.top;
+    let x=cx+14,y=cy+14;if(x+w>r.width-4)x=cx-w-14;if(y+h>r.height-4)y=cy-h-14;
+    tip.style.left=Math.max(4,Math.min(x,r.width-w-4))+'px';tip.style.top=Math.max(4,Math.min(y,r.height-h-4))+'px'}
   else if(src!=='row')tip.hidden=true;
 }
+/* a row's tip is fixed to the viewport: next to the row on wide screens, along the bottom on phones */
+function placeRowTip(tr){const s=tip.style;
+  if(innerWidth<=600){s.left='8px';s.right='8px';s.top='auto';s.bottom='calc(8px + env(safe-area-inset-bottom,0px))';s.maxWidth='none';return}
+  s.right=s.bottom=s.maxWidth='';const rr=tr.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let y=rr.bottom+6;if(y+h>innerHeight-8)y=rr.top-h-6;
+  s.left=Math.max(8,Math.min(rr.left+24,innerWidth-w-8))+'px';s.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'}
+function showRowTip(tr){rowHover=tr;setHover(tr.dataset.pid,'row');if(!INFO[tr.dataset.pid]){tip.hidden=true;return}
+  tip.classList.add('row');tip.hidden=false;tip.innerHTML=tipHTML(tr.dataset.pid);placeRowTip(tr)}
+function hideRowTip(){rowHover=null;setHover(null,'row');tip.hidden=true;tip.classList.remove('row')}
+addEventListener('scroll',()=>{if(rowHover&&!tip.hidden&&tip.classList.contains('row'))placeRowTip(rowHover)},{passive:true});
+addEventListener('resize',()=>{if(rowHover&&!tip.hidden&&tip.classList.contains('row'))placeRowTip(rowHover)});
 function applyHover(){for(const k in MS){const m=MS[k];if(!m.material)continue;const on=hoverPid&&m.userData.pid===hoverPid;if(on){m.material.emissive.setHex(0x1240e0);m.material.emissiveIntensity=.55;m.userData.hov=true}else if(m.userData.hov){m.material.emissiveIntensity=0;m.userData.hov=false}}}
-view.addEventListener('pointermove',ev=>{if(!renderer||ev.buttons)return;const r=renderer.domElement.getBoundingClientRect();mouse.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
+function pick(ev){const r=renderer.domElement.getBoundingClientRect();mouse.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
   const objs=Object.values(MS).filter(m=>m.visible&&m.isMesh&&visibleChain(m));const hit=ray.intersectObjects(objs,false).find(h=>!['table','plank'].includes(h.object.userData.pid));
-  setHover(hit?hit.object.userData.pid:null,'3d',ev)});
-view.addEventListener('pointerleave',()=>setHover(null,'3d'));
+  return hit?hit.object.userData.pid:null}
+view.addEventListener('pointermove',ev=>{if(!renderer||ev.buttons||ev.pointerType!=='mouse')return;if(rowHover)hideRowTip();setHover(pick(ev),'3d',ev)});
+view.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')setHover(null,'3d')});
+/* tap (touch or pen, or a mouse click): short and nearly still = show that part's info; on empty space = hide it. A drag orbits. */
+let down=null;
+view.addEventListener('pointerdown',ev=>{down=ev.isPrimary?{x:ev.clientX,y:ev.clientY,t:performance.now(),id:ev.pointerId}:null});
+view.addEventListener('pointercancel',()=>{down=null});
+view.addEventListener('pointerup',ev=>{const d=down;down=null;if(!renderer||!d||d.id!==ev.pointerId)return;
+  const tap=Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<10&&performance.now()-d.t<500;
+  if(tap){if(rowHover)hideRowTip();setHover(pick(ev),'3d',ev)}else if(ev.pointerType!=='mouse')setHover(null,'3d')});
 function visibleChain(o){while(o){if(!o.visible)return false;o=o.parent}return true}
-document.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-pid]');if(tr){rowHover=tr;setHover(tr.dataset.pid,'row');tip.hidden=false;tip.innerHTML=`<b>${esc(t((INFO[tr.dataset.pid]||[''])[0]))}</b>${esc(t((INFO[tr.dataset.pid]||['',''])[1]))}`;tip.style.left='12px';tip.style.top='12px'}else if(rowHover&&!(ev.target.closest&&ev.target.closest('#view'))){rowHover=null;setHover(null,'row');tip.hidden=true}});
-document.addEventListener('focusin',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-pid]');if(tr)setHover(tr.dataset.pid,'row')});
+document.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-pid]');if(tr){if(tr!==rowHover||tip.hidden)showRowTip(tr)}else if(rowHover&&!(ev.target.closest&&ev.target.closest('#view')))hideRowTip()});
+/* on touch, pointerover only fires on the next tap, so a tap outside any row also closes the row tip */
+document.addEventListener('pointerdown',ev=>{if(rowHover&&!(ev.target.closest&&ev.target.closest('tr[data-pid],#view')))hideRowTip()});
+document.addEventListener('focusin',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-pid]');if(tr&&tr!==rowHover)showRowTip(tr)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!tip.hidden){if(rowHover)hideRowTip();else setHover(null,'3d')}});
 
 /* ---------- assembly steps ---------- */
 const all=(...ks)=>ks;

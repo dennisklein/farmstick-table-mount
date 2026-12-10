@@ -1,11 +1,11 @@
 """Pack assembly meshes + plate/drawing images for the 3D page and patch its text (v4)."""
 import trimesh, numpy as np, base64, json, sys, shutil, glob
 sys.path.insert(0, '.'); import foldmount as fm
-names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'knob_L', 'knob_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
+names = ['table', 'plank', 'desk_bridge', 'cable_clip', 'upstop_L', 'upstop_R', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'knob_L', 'knob_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
          'platform', 'stick', 'cap_leg_L', 'cap_leg_R', 'cap_bridge', 'hinge_tube', 'tpu_pad']
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
        'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_JOINT - fm.INS6_L, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_JOINT, 'BUSH': fm.BUSH_OD, 'PIN': {'tip': fm.PIN_TIP, 'L': fm.PIN_L, 'park': fm.PARK_LIFT, 'ride': fm.PIN_ENG},
-       'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T}, 'parts': {}}
+       'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.CHEEK_Y1}, 'parts': {}}
 Q = 20                                        # positions in 1/20 mm as int16 (range +-1638 mm)
 out['Q'] = Q
 for k in names:
@@ -50,7 +50,7 @@ def rep(a, b):
     assert a in s, a[:80]; s = s.replace(a, b)
 rep("const COL={plunger:", "const COL={tpu_pad:'#23262d',bushing:'#23262d',plunger:")
 rep(" hanger:['Hanger (×2)','Bolted to the bridge, resting against the plank. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],",
-    " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],\n tpu_pad:['TPU pad','Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
+    " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],\n tpu_pad:['TPU pad','Snaps into a dovetail pocket in the cap bridge (glue as well). A tilted land near the table edge carries the cap: the hook holds by friction there.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
 rep(" plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. Clicks into one hole in use and another folded. Pull the knob to release.'],",
     " plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release; pull and turn it a quarter turn to park it, and the pin stays out.'],")
 rep(" desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Both hangers bolt to its ends from the side, so they are aligned and tied together.'],",
@@ -60,7 +60,7 @@ rep(" bbolt:['Bridge bolt (×4)','M6×35 from the side, through the hanger into 
 rep("const PARTS=[['hanger','hanger','2','147 × 96 × 12','Flat, either face down'],['desk_bridge','desk_bridge','1','115 × 96 × 16','Table side down'],",
     "const PARTS=[['hanger','hanger_L / _R','1 + 1','131 × 96 × 12','Outer face down'],['desk_bridge','desk_bridge','1','167 × 96 × 44','Table side down, cheeks up'],")
 rep("['cap_bridge','tpu_pad (TPU)','1','94 × 56 × 1.5','Flat; glue into the cap bridge'],",
-    "['tpu_pad','tpu_pad (TPU)','1','94 × 56 × 2.6','Flange down; snap in under the lip'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],")
+    "['tpu_pad','tpu_pad_R or _L (TPU)','1','94 × 56 × 3.8','Flange down; plate 9 has both, print it once'],['bushing','tpu_bushing (TPU)','2','Ø11 × 12','Standing; press into the side plates'],")
 rep("['bbolt','M6×35 + nut','4','Hangers to bridge'", "['bbolt','M6×25','4','Bridge cheeks to hangers'")
 rep(" ['Side plates: inserts and bearings','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit.'],",
     " ['Side plates: inserts, bearings, bushing','Melt an M3 insert into each plate\\u2019s spring spot. Press two 608ZZ into each plate from the outer face; the pockets are a light press fit. Press the TPU bushing into the in-use plunger hole.'],")
@@ -72,7 +72,7 @@ rep("    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.kn0-25),sg*(Y.kn1+6),b[0],b[1],scene,'
 rep(" [['cap_bridge',[0,0,120]],", " [['cap_bridge',[0,0,120]],['tpu_pad',[0,0,-40],.9],")
 rep(" [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],", " [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],['bushL',[0,-70,0],.75],['bushR',[0,70,0],.75],")
 rep("const MOVING=['side_plate_L',", "const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','ins6XL0','ins6XL1','ins6XR0','ins6XR1','tpu_pad','bushL','bushR','side_plate_L',")
-rep('''<section class="band" style="padding-top:0"><div class="wrap">
+if 'id="plateGal"' not in s: rep('''<section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Checked, and still open</h2><ol>''', '''<style>
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .gal figure{flex:0 0 min(92%,760px);scroll-snap-align:start;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
