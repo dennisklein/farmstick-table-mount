@@ -86,8 +86,9 @@ Why the mount looks the way it does, in the order the decisions were made.
 
 ## M8 axles (v6)
 - The pivot and the cap hinge run on M8 8.8 threaded rod instead of M6. M8 fits the 608 bore
-  (8 mm) directly, so the printed stub sleeves are gone and there is no radial play at the bearing.
-- Pivot axle bending at misuse: 3.6× margin (M6: 1.5×). Holes in hangers and cap legs 8.5 mm,
+  (8 mm) directly, so the printed stub sleeves are gone. (Correction, v7: M8 rod is 7.76-7.97 mm over the
+  thread, so it has 0.03-0.24 mm of play in the 608 bore; not zero.)
+- Pivot axle bending at misuse: 3.6× margin (M6: 1.5×). Holes in hangers and cap legs 8.5 mm (v7: 8.1, drilled 8.0),
   tube and spacer bores 8.4 mm. Axles 165 mm (pivot) and 160 mm (hinge), nyloc + washer each end.
 - All other joints stay M6 / M3.
 
@@ -110,3 +111,40 @@ Why the mount looks the way it does, in the order the decisions were made.
   at fold 124-140° (1 mm gap). The heads now sit flush in Ø11 × 6.5 counterbores (`XB_CB`).
 - Result (bearing tilt free / held): grip sway 5.6 / 4.8 mm (v5 6.7 / 5.2), peak brace stress 4.3 MPa
   (v5 7.0), 16.0 cm³ (v5 16.8). `make brace` re-checks (`fea/brace_verify.json`).
+
+## Plunger with park position (v7, design review W1, W2, W3, W9, W11)
+- W1: the two M3 screws of the housing sat at radius 11 mm, on the surface of the 11 mm body, which
+  blocked about half of the shank and the head. The inserts moved to radius 14.5 mm at 45° and 135° (above K).
+  Hanger wall 6.3 / 4.9 mm. An M3 socket head clears the body by 0.75 mm. One STL: the left housing is the
+  same part turned 180° about its axis.
+- W2: the knob sat on a bolt head in an open hex socket, so a pull took it off, and the parts list also gave
+  a rod (no head). Now the pin is a 70 mm length of M6 rod. The knob is clamped between two M6 nuts (one in
+  a hex pocket in its underside, one in a recess on top), so it can pull and turn the pin. The collar (two
+  jammed nuts) still stops on the hanger face. One protrusion everywhere: 7 mm from the hanger's inner face
+  (1 mm race-spacer gap + 6 mm into the plate).
+- W3: park position. Two 60° lugs on the housing end sit in two slots in the knob's underside when engaged.
+  Pull the knob 8 mm and turn it 90°: it rests on the lugs in two 0.6 mm detents, and the pin tip stays
+  0.4 mm inside the hanger guide (1.4 mm clear of the plate). The lugs are wide arcs, not pegs, because
+  they are loaded across the layers when someone twists the knob without pulling it.
+- With both pins out, the stick is a pendulum with its rest at about 75° (gravity torque about P is zero
+  there; 3.3 N·m toward 75° in use and 3.1 N·m folded). With both pins out only the cap hook holds the
+  frame, and a push of 8-20 N on the cap releases it (FE analysis PR), so the sequence keeps a hand on the grip. The pin track on the plate is continuous from the in-use hole to the folded
+  hole (the bushing fills the hole edge from 0° to 8°), so released pins ride on the plate and click in
+  by themselves. New sequence (README, Use): park one pin, hold the grip, park the other, lift the cap,
+  lower the stick to its 75° rest, release both knobs, push on to 140°. Two hands throughout.
+- Friction ring at P (review option): not added. An axial TPU ring between plate and hanger would need
+  about 0.01 mm of compression for a useful 1-2 N·m and would put axial load on the 608s (see W13). With a
+  stable rest at 75° and the park position, the hand guides the swing.
+- Spring room: the chamber is 28.5 mm (was 26). With the 0.8 × 10 × 20 spring: 18.1 mm engaged, 10.7 mm
+  parked, 9.8 mm while turning the knob (solid length about 6.4-8 mm).
+- W9: the pin guide in the hanger was 6.7 mm on an M6 thread of 5.79-5.97 mm: 0.7-0.9 mm of play, 3.5-4.3 mm
+  at the grip. Now printed 6.1, drilled 6.0. The M8 axle holes in hangers and cap legs: printed 8.1,
+  drilled 8.0 (were 8.5). Constants `PIN_GUIDE`, `AXLE_HOLE`; tube and spacer bores stay 8.4 (`BOLT8`).
+- W11: the pin bends over a 4.75 mm lever (1 mm gap, 1.5 mm cone, half of the 4.5 mm contact), not 2 mm:
+  about 400 MPa at the 300 N misuse case. 8.8 steel (640 MPa yield) holds it; A2-70 (450) barely, A2-50
+  (210) does not. Normal use is about 70 MPa, fine for any grade. A deeper pin does not help in this model:
+  it lengthens the lever. The hand calculation (`fea/hand_calcs.py`) is corrected in the FE update.
+  The user chose A2 rod (already bought) and accepts that a misuse lean can bend a pin.
+- Stepped bridges (W25) under the chamber roof and the knob's nut pocket. `check.py` now includes knobs
+  and pins: parked during the fold sweep, engaged in the holes at 0° and 140° (no overlap). Past 140° the
+  plates touch the plank at about 143°.

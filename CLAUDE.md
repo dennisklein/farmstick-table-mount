@@ -15,6 +15,8 @@ records why things are the way they are (read it before changing the mechanism).
 - Behaviour: stick sits **low** (grip top about level with the tabletop), in front of the
   table edge. A cap clips over the table edge when in use. Folds back under the desk.
   Folded state must be held. Cap has end stops and a spring that holds it clipped.
+  Plungers have a park position (pull the knob, turn 90°); with both pins out the stick hangs at about 75°.
+  Fold and deploy must work with two hands (sequence in the README, Use).
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
   (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU 95A for the grip pad and bushings.
 - Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 8.8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), including the x-brace flanges (M6×12 from outside, heads flush in plate counterbores `XB_CB`).
@@ -31,7 +33,7 @@ records why things are the way they are (read it before changing the mechanism).
 | `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
-| `check.py` | Mechanism check: fold sweep 0–140° with cap open, cap travel, end stops, snap-over on deploy, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |
+| `check.py` | Mechanism check: fold sweep 0–140° with cap open (knobs and pins parked), cap travel, end stops, snap-over on deploy, pins engaged at 0° and 140°, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |
 | `export.py` | Print-oriented STLs in `out/stl/` (+ STEP assembly in `out/`). Reports bed fit. |
 | `print_plates.py` | Packs STLs onto A1 plates, flags overhangs > 50°, estimates mass/time, writes `out/plates/*.png|.3mf|plates.json`. |
 | `drawings.py` | Six-sheet A4 drawing set (PDF + PNGs) in `out/drawings/`, incl. a 1:1 drilling template. |
@@ -94,6 +96,7 @@ spline solids; measure volume on the exported mesh.
 
 - Measure the FarmStick hole pattern; redo `platform()` slots into real holes; reprint only the platform.
 - Print a side plate first; tune `BRG_FIT` (608 pocket) and `INS3_D` (insert holes) for the user's printer and inserts.
-- Choose springs: 2 extension springs (about 35 mm hook to hook, OD ≤ 9, stretch to ≥ 60 mm, installed 38 mm) and 2 compression springs for the plungers (ID ≥ 6.5, OD ≤ 12, about 22 mm). Adjust `SPR_*` if the bought springs differ.
+- Choose springs: 2 extension springs (about 35 mm hook to hook, OD ≤ 9, stretch to ≥ 60 mm, installed 38 mm). Adjust `SPR_*` if the bought springs differ. Plunger springs: 0.8 × 10 × 20 (bought); the chamber (`PLG_CH`) assumes a solid length ≤ 9 mm.
+- Print one plunger set (housing, knob) early and test the park position and the 6.0 mm drilled guide.
 - Optional: a stick-specific adapter once the real base is known (the stand-in proxy in `stick_proxy()` is only an envelope).
 - Mass/time estimates in `print_plates.py` are rough; replace with Bambu Studio numbers when sliced.

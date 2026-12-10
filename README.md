@@ -33,18 +33,18 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | M6×20 | 4 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×25 | 4 | bridge cheeks to hangers (into M6 inserts in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | **M6 short heat-set insert, CNC Kitchen "M6 Short Threaded Inserts, M6×6.8" (art. no. TC-M6x6.8)** | 12 | hangers 4, platform ribs 4, x-brace 4. Two packs of 20 cover two mounts | [3DJake](https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts) |
-| M6×50 full thread + 2 nuts | 2 | plunger pins | [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) |
+| M6 threaded rod A2, 70 mm + 4 M6 nuts (DIN 934) each | 2 | plunger pins: 2 nuts as the collar, 2 clamp the knob | M6×150 A2 rod (bought); [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) is stronger |
 | M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) · [M6 wood inserts](https://www.amazon.de/dp/B0C5X7BM2W) |
 | M6 countersunk | 2 | joystick (length after measuring) | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) |
 | **M3 standard heat-set insert, CNC Kitchen "Threaded Inserts M3 Standard, M3 x 5.7" (art. no. TC-M3x5.7, 100 pcs)** | 12 | cap bridge 4, hangers 4, side plates 2, cap legs 2. One pack covers 8 mounts | [3DJake](https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-standard) |
 | M3×12 / M3×8 / M3×25 | 6 / 4 / 2 | cap bridge + cap spools / plunger housings / plate spools | [M3 screw assortment](https://www.amazon.de/dp/B07FXGBGJC) |
 | Extension spring ~35 mm, OD ≤ 9, to ≥ 60 mm | 2 | cap | [Extension springs 1×8×35](https://www.amazon.de/dp/B0DTF8H77M) |
-| Compression spring ID ≥ 6.5, OD ≤ 12, ~22 mm | 2 | plungers | [Compression springs 0.8×10×20](https://www.amazon.de/dp/B0CNQ4FFP8) |
+| Compression spring 0.8 × 10 × 20 (ID ≥ 6.5, OD ≤ 12, solid ≤ 9 mm) | 2 | plungers | [Compression springs 0.8×10×20](https://www.amazon.de/dp/B0CNQ4FFP8) |
 
 Use 8.8 steel bolts (not A2 stainless).
 
 Shopping notes (links are plain amazon.de product pages, checked by search only, so confirm size, stock and price on the page):
-- One 1 m M8 rod (8.8) gives the pivot axle (165 mm) and the cap-hinge axle (160 mm) for two mounts. The M8 rod fits the 608 bore directly. One 1 m M6 rod gives the plunger pins (50 mm each). Cut with a hacksaw and deburr the ends.
+- One 1 m M8 rod (8.8) gives the pivot axle (165 mm) and the cap-hinge axle (160 mm) for two mounts. The M8 rod fits the 608 bore directly. One M6×150 rod gives two plunger pins (70 mm each). Cut with a hacksaw and deburr the ends. Grind the pin tip round and file the last 8 mm of thread smooth: it slides in the plate and the TPU bushing. The pins are A2 stainless: fine in normal use (about 70 MPa), but a 300 N lean on the platform can bend a pin (about 400 MPa; A2-70 yields at 450, A2-50 at 210). If a pin bends, cut a new one, or use 8.8 rod.
 - M6×12, M6×20 and M6×25: pick those lengths in the 8.8 assortment. Nuts and washers are in the box.
 - Springs: choose the listed variant (wire × OD × length in mm) and compare with the sizes above. Test-fit one before you buy more.
 - Heat-set inserts are not on Amazon. Buy them from CNC Kitchen.
@@ -56,15 +56,42 @@ Shopping notes (links are plain amazon.de product pages, checked by search only,
 3. Cap: inserts in the bridge ends and cap legs, legs to bridge (M3×12), TPU pad flange in under the lip (+ glue).
 4. Cap hinge: 160 mm M8 rod through cap leg, race spacer, bearing, inner spacer, tube, and the same out the other side; nyloc + washer on each end.
 5. Spools (M3) and springs.
-6. Hangers: M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face), pivot stack on the 165 mm M8 rod, plungers (M6×50 + knob, spring, two jammed nuts; housing M3×8).
-   Set the collar so the pin sticks out about 7 mm from the hanger's inner face. Drill the folded plunger hole to 6.0 mm.
+6. Hangers: drill the pin guide (printed 6.1) and the axle hole (printed 8.1) to 6.0 and 8.0 mm; do the same for the axle holes of the cap legs.
+   M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face), pivot stack on the 165 mm M8 rod.
+   Plungers: on each 70 mm pin, jam two M6 nuts so that 19 mm of rod sticks out below them (the tip end).
+   Put the spring on the long end and push the pin through the housing from the flange side. Screw the housing
+   to the hanger with 2× M3×8, the pin through the guide. The pin then sticks out 7 mm from the hanger's inner face.
+   Thread an M6 nut onto the outer end, slide the knob on (nut in the underside pocket, slots over the lugs),
+   and thread a second nut into the top recess. Set the knob just clear of the housing end (about 0.5 mm,
+   a sheet of paper folded twice) and tighten the top nut.
+   Drill the folded plunger hole in the side plates to 6.0 mm.
 7. Desk bridge: against the plank, centred on the stick; drill with sheet 2 (1:1), wood inserts, 6× M6.
 8. Lift the unit between the bridge cheeks, close the cap over the edge, bolt each hanger through its cheek (2× M6×25 into the M6 inserts).
 9. Stick onto the platform.
 
 ## Use
-Fold: pull both plunger knobs, lift the cap (stops at 30°), swing the stick down and back, release the knobs:
-they click in at 140°. Deploy: pull the knobs, swing up; the cap rides over the edge and snaps on.
+Each plunger has a park position: pull the knob and turn it a quarter turn. It then rests on two lugs and
+the pin stays out. Turn it back and the pin springs in, or rests on the side plate until it finds its hole.
+With both pins out, only the cap hook holds the stick, and a light push on the cap (8 to 20 N) releases it.
+The stick then swings like a pendulum (1.9 kg) and comes to rest at about 75°. So hold the grip whenever
+both pins are parked. Two hands are enough for every step below.
+
+Fold:
+1. Park one plunger. The other pin still holds the stick.
+2. Hold the grip with one hand. Park the second plunger with the other hand. Your hand now holds the stick.
+3. Lift the cap with the free hand (it stops at 30°) and let the stick swing down slowly.
+   Release the cap when it is clear of the table edge.
+4. Let the stick come to rest at about 75°. Turn both knobs back: the pins now rest on the side plates.
+5. Push the stick back until both pins click in at 140°.
+
+Deploy:
+1. Park one plunger. Hold the grip with one hand and park the second plunger with the other.
+   Let the stick swing down to its rest at about 75°.
+2. Turn both knobs back: the pins rest on the side plates.
+3. Swing the stick up and forward. The table edge pushes the cap open about 10°, the cap snaps over,
+   and both pins click into the in-use holes.
+
+Do not let the stick swing free: it releases about 2.5 J and passes through the knee zone.
 
 ## Rebuild / edit
 ```bash
