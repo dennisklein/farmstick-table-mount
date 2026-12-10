@@ -2,44 +2,16 @@
  {
   "plate": "Plate 1 - left side plate + small parts",
   "material": "PLA",
-  "mass_g": 127,
-  "hours": 5.8,
+  "mass_g": 134,
+  "hours": 6.1,
   "max_height": 19.0,
   "parts": [
    {
     "name": "side_plate_L",
-    "bed_mm2": 10900,
+    "bed_mm2": 11953,
     "overhang_mm2": 0,
     "height": 12.0,
-    "mass_g": 125.5
-   },
-   {
-    "name": "race_spacer",
-    "bed_mm2": 48,
-    "overhang_mm2": 0,
-    "height": 1.0,
-    "mass_g": 0.1
-   },
-   {
-    "name": "race_spacer",
-    "bed_mm2": 48,
-    "overhang_mm2": 0,
-    "height": 1.0,
-    "mass_g": 0.1
-   },
-   {
-    "name": "race_spacer",
-    "bed_mm2": 48,
-    "overhang_mm2": 0,
-    "height": 1.0,
-    "mass_g": 0.1
-   },
-   {
-    "name": "race_spacer",
-    "bed_mm2": 48,
-    "overhang_mm2": 0,
-    "height": 1.0,
-    "mass_g": 0.1
+    "mass_g": 132.4
    },
    {
     "name": "spool_plate",
@@ -61,16 +33,16 @@
  {
   "plate": "Plate 2 - right side plate + small parts",
   "material": "PLA",
-  "mass_g": 147,
-  "hours": 6.7,
+  "mass_g": 154,
+  "hours": 7.0,
   "max_height": 19.0,
   "parts": [
    {
     "name": "side_plate_R",
-    "bed_mm2": 10900,
+    "bed_mm2": 11953,
     "overhang_mm2": 0,
     "height": 12.0,
-    "mass_g": 125.5
+    "mass_g": 132.4
    },
    {
     "name": "pin_knob",
@@ -90,29 +62,29 @@
     "name": "inner_spacer",
     "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 6.0,
-    "mass_g": 0.4
+    "height": 5.8,
+    "mass_g": 0.3
    },
    {
     "name": "inner_spacer",
     "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 6.0,
-    "mass_g": 0.4
+    "height": 5.8,
+    "mass_g": 0.3
    },
    {
     "name": "inner_spacer",
     "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 6.0,
-    "mass_g": 0.4
+    "height": 5.8,
+    "mass_g": 0.3
    },
    {
     "name": "inner_spacer",
     "bed_mm2": 48,
     "overhang_mm2": 0,
-    "height": 6.0,
-    "mass_g": 0.4
+    "height": 5.8,
+    "mass_g": 0.3
    },
    {
     "name": "spool_plate",
@@ -134,16 +106,16 @@
  {
   "plate": "Plate 3 - platform",
   "material": "PLA",
-  "mass_g": 407,
-  "hours": 18.5,
+  "mass_g": 405,
+  "hours": 18.4,
   "max_height": 44.0,
   "parts": [
    {
     "name": "platform",
     "bed_mm2": 45031,
-    "overhang_mm2": 159,
+    "overhang_mm2": 231,
     "height": 44.0,
-    "mass_g": 406.6
+    "mass_g": 404.5
    }
   ],
   "img": "plate_3.png"
@@ -191,14 +163,14 @@
     "bed_mm2": 4703,
     "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.3
+    "mass_g": 47.2
    },
    {
     "name": "cap_leg_R",
     "bed_mm2": 4703,
     "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.3
+    "mass_g": 47.2
    },
    {
     "name": "cap_bridge",
