@@ -15,6 +15,7 @@ Change `TOP_T`, `PLANK_*` at the top of `foldmount.py`, then `make release`.
 
 ## Print (Bambu Lab A1)
 Extrudr PLA NX2, 5 walls, 5 top/bottom layers, 40 % gyroid, 0.2 mm. TPU 95A for `tpu_pad` and `tpu_bushing`.
+Print the two pivot tubes on their own plate (plate 7) with a 5 mm brim.
 No supports. Print one side plate first and test the 608 press fit (`BRG_FIT`).
 About 61 h and 1.3 kg PLA per mount (rough estimate).
 
