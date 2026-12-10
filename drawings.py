@@ -182,17 +182,23 @@ for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15)
 ax.text(0, -58, 'Pivot / cap hinge stack (section along the axle)', fontsize=6.5, ha='center', weight='bold')
 for a, b, tx in [((-Y.Y_KN0-Y.KN_T, 40), (Y.Y_KN0+Y.KN_T, 40), '140')]: dim(ax, a, b, 4, tx, horiz=True)
 # plunger section
-ax = view(fig, 150, 60, 80, 120, (40, 110), (-52, 52))
+ax = view(fig, 150, 60, 80, 120, (40, 140), (-52, 52))
 rect(ax, Y.Y_IN, Y.Y_OUT, -18, 18, '#d6e2ff'); rect(ax, Y.Y_KN0, Y.Y_KN0+Y.KN_T, -18, 18, '#cfe9df')
 rect(ax, Y.Y_IN, Y.Y_OUT, -Y.BUSH_OD/2, Y.BUSH_OD/2, '#3a3f4a')
-k1 = Y.Y_KN0+Y.KN_T
-rect(ax, k1, k1+4, -20, 20, '#5a6070'); rect(ax, k1, k1+30, -11, -6.6, '#5a6070'); rect(ax, k1, k1+30, 6.6, 11, '#5a6070'); rect(ax, k1+26, k1+30, -6.6, 6.6, '#5a6070')
-rect(ax, Y.Y_IN+5, k1+30+3, -3, 3, '#c8ccd3'); rect(ax, k1+31, k1+45, -13, 13, '#7F77DD')
-rect(ax, k1+0.2, k1+10, -5, 5, '#9aa1ad')
-for i in range(7): ax.plot([k1+10+i*2.2, k1+11.1+i*2.2], [-5.6, 5.6], lw=.5, color='#444')
-for t, x, y in [('side plate', 51, 22), ('TPU bushing', 51, -24), ('hanger', 64, 22), ('housing', 88, 24), ('2× M6 nut (collar)', 75, -26), ('spring', 88, 9), ('knob', 108, 0), ('M6×50 pin', 62, -36)]:
+k1 = Y.Y_KN0+Y.KN_T; L_, C_, R_, r_ = Y.PLG_L, Y.PLG_CH, Y.PLG_R, Y.PLG_CHR
+rect(ax, k1, k1+4, -20, 20, '#5a6070'); rect(ax, k1, k1+L_, -R_, -r_, '#5a6070'); rect(ax, k1, k1+L_, r_, R_, '#5a6070'); rect(ax, k1+C_, k1+L_, -r_, r_, '#5a6070')
+rect(ax, k1+L_, k1+L_+Y.LUG_H, Y.LUG_R[0], Y.LUG_R[1], '#5a6070'); rect(ax, k1+L_, k1+L_+Y.LUG_H, -Y.LUG_R[1], -Y.LUG_R[0], '#5a6070')
+kb = k1+L_+Y.KNOB_GAP
+rect(ax, Y.Y_KN0+Y.KN_T+Y.PIN_TIP, k1+Y.PIN_TIP+Y.PIN_L, -3, 3, '#c8ccd3')
+rect(ax, kb, kb+Y.KNOB_H, -Y.KNOB_R, -Y.LUG_R[1]-.5, '#7F77DD'); rect(ax, kb, kb+Y.KNOB_H, Y.LUG_R[1]+.5, Y.KNOB_R, '#7F77DD')
+rect(ax, kb+Y.LUG_H+.4, kb+Y.KNOB_H, -Y.LUG_R[1]-.5, Y.LUG_R[1]+.5, '#7F77DD')
+for z0 in (k1+.1, k1+5.3, kb, kb+Y.KNOB_H-5.2): rect(ax, z0, z0+5.1, -5, 5, '#9aa1ad')
+for i in range(7): ax.plot([k1+10.4+i*2.6, k1+11.6+i*2.6], [-5.6, 5.6], lw=.5, color='#444')
+for t, x, y in [('side plate', 51, 22), ('TPU bushing', 51, -24), ('hanger', 64, 22), ('housing', 92, 24), ('2× M6 nut (collar)', 76, -26), ('spring', 92, 8.5),
+                ('lug', k1+L_+4, 15), ('knob', kb+9, 18), ('2× M6 nut', kb+9, -20), (f'M6 rod {Y.PIN_L:.0f} (A2)', 62, -36)]:
     ax.text(x, y, t, fontsize=5.6, ha='center')
-ax.text(75, -50, 'Plunger (engaged, in use)', fontsize=6.5, ha='center', weight='bold')
+dim(ax, (Y.Y_KN0, -14), (Y.Y_KN0+Y.KN_T+Y.PIN_TIP, -14), -3, f'{-(Y.KN_T+Y.PIN_TIP):g}', fs=5.5, horiz=True)
+ax.text(90, -50, f'Plunger (engaged). Park: pull {Y.PARK_LIFT:g} mm, turn 90°, knob rests on the lugs', fontsize=6.2, ha='center', weight='bold')
 # pad lip detail 4:1
 ax = view(fig, 236, 70, 50, 90, (fm.PAD['x1']-9, fm.PAD['x1']+3.5), (-1.2, 3.5*2.5+1.2))
 p = fm.PAD; zl, zc = p['lip_t'], p['lip_t']+p['chamber']
