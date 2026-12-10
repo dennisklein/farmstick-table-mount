@@ -1,103 +1,989 @@
 {
- "hanger": [
-  [
-   "LC1 weight only",
-   0.3507860434508957,
-   [
-    21.642701159909993,
-    28.055217074633433
-   ]
-  ],
-  [
-   "LC2 push forward 40 N",
-   1.0004739464424508,
-   [
-    26.479803882438045,
-    36.151112097034485
-   ]
-  ],
-  [
-   "LC3 pull back 40 N",
-   0.6676556376159318,
-   [
-    18.561272907645122,
-    26.665003052621323
-   ]
-  ],
-  [
-   "LC4 side 40 N",
-   4.546581448335251,
-   [
-    299.2105089375139,
-    386.0089734314085
-   ]
-  ],
-  [
-   "LC5 hand resting 60 N down",
-   2.0302392469125654,
-   [
-    126.21413156312047,
-    162.5645841346934
-   ]
-  ],
-  [
-   "LC6 misuse 300 N on front edge",
-   11.66537935367806,
-   [
-    755.4188206103416,
-    911.4651355868157
-   ]
-  ]
- ],
  "rows": [
-  [
-   "608ZZ bearing, radial",
-   343.3239481194722,
-   1037.2620377361318,
-   "C0 = 1370 N static",
-   "1.3x at misuse"
+  {
+   "path": "pins",
+   "name": "608ZZ at the pivot, radial",
+   "oper": 350.3672353421421,
+   "misuse": 1044.152837961619,
+   "unit": "N",
+   "basis": {
+    "t": "C0 = {0} N static",
+    "a": [
+     1370.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x",
+    "a": [
+     1.3
+    ]
+   },
+   "margin_min": 1.3120684541493899
+  },
+  {
+   "path": "pins",
+   "name": "Plunger pin M6 (A2 rod), bending",
+   "oper": 133.53335850297236,
+   "misuse": 408.67387994526007,
+   "unit": "MPa",
+   "basis": {
+    "t": "lever {0} mm, {1} mm in the plate; shear {2} MPa",
+    "a": [
+     4.75,
+     6.0,
+     51.0
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     0.5,
+     1.1
+    ]
+   },
+   "margin_min": 0.5138571616765145
+  },
+  {
+   "path": "pins",
+   "name": "Pin on the TPU bushing, pressure",
+   "oper": 11.093981307953143,
+   "misuse": 33.952717403273304,
+   "unit": "MPa",
+   "basis": {
+    "t": "{0} mm bearing length; FLEX medium has 17 MPa at 100 % strain",
+    "a": [
+     4.5
+    ]
+   },
+   "margin": {
+    "t": "{0}x: the bushing is squeezed flat, then PLA carries",
+    "a": [
+     0.5
+    ]
+   },
+   "margin_min": 0.5006963006254418
+  },
+  {
+   "path": "pins",
+   "name": "Pin in the hanger guide, edge pressure",
+   "oper": 26.521549064325484,
+   "misuse": 81.16821504220023,
+   "unit": "MPa",
+   "basis": {
+    "t": "elastic peak at the hole edge; plastic limit of the guide {0} N; the housing guides the pin too",
+    "a": [
+     1124.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs the plastic limit",
+    "a": [
+     1.2
+    ]
+   },
+   "margin_min": 1.2260754536598646
+  },
+  {
+   "path": "pins",
+   "name": "Pivot M8 axle (A2 rod), bending",
+   "oper": 59.29570863984634,
+   "misuse": 176.71110825982498,
+   "unit": "MPa",
+   "basis": {
+    "t": "lever {0} mm",
+    "a": [
+     4.5
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     1.2,
+     2.5
+    ]
+   },
+   "margin_min": 1.1883803008650091
+  },
+  {
+   "path": "pins",
+   "name": "Hanger to bridge M6 bolts, shear",
+   "oper": 385.76323136454255,
+   "misuse": 918.1213988770746,
+   "unit": "N",
+   "basis": {
+    "t": "per bolt; M6 A2-70 yields in shear at {0} N",
+    "a": [
+     5246.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x",
+    "a": [
+     5.7
+    ]
+   },
+   "margin_min": 5.7139502536552795
+  },
+  {
+   "path": "pins",
+   "name": "Hanger, stress (FE)",
+   "oper": 4.547032653974875,
+   "misuse": 11.738915024148667,
+   "unit": "MPa",
+   "basis": {
+    "t": "99.8th percentile; element maximum {0} MPa at misuse",
+    "a": [
+     16.4
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     2.4,
+     40.0
+    ]
+   },
+   "margin_min": 2.4351581537673574
+  },
+  {
+   "path": "pins",
+   "name": "Front table screw (M6x15 wood insert), tension",
+   "oper": 123.9198682,
+   "misuse": 672.0865348666667,
+   "unit": "N",
+   "basis": {
+    "t": "flexible bridge; rigid bridge: {0} / {1} N. Chipboard pull-out {2} to {3} N (mean), work limit one third",
+    "a": [
+     103.0,
+     552.0,
+     1070.0,
+     2290.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x to {1}x vs pull-out; {2}x vs the work limit",
+    "a": [
+     1.6,
+     3.4,
+     0.5
+    ]
+   },
+   "margin_min": 1.592056892215932
+  },
+  {
+   "path": "cap",
+   "name": "Friction needed under the cap pad",
+   "oper": 0.1357749320735654,
+   "misuse": 0.14702717892764447,
+   "unit": "",
+   "basis": {
+    "t": "TPU on the tabletop has about {0} to {1}; tabletop 1 mm thicker: {2}, 1 mm thinner: {3}",
+    "a": [
+     0.4,
+     0.8,
+     0.18,
+     0.38
+    ]
+   },
+   "margin": {
+    "t": "{0}x to {1}x",
+    "a": [
+     2.7,
+     5.4
+    ]
+   },
+   "margin_min": 2.720585424527865
+  },
+  {
+   "path": "cap",
+   "name": "608ZZ at the cap hinge, radial (= force in one cap leg)",
+   "oper": 150.69796322990638,
+   "misuse": 461.20890529532073,
+   "unit": "N",
+   "basis": {
+    "t": "C0 = {0} N static; pivot bearing: {1} / {2} N",
+    "a": [
+     1370.0,
+     89.0,
+     303.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x",
+    "a": [
+     3.0
+    ]
+   },
+   "margin_min": 2.970454352182908
+  },
+  {
+   "path": "cap",
+   "name": "Hinge M8 axle (A2 rod), bending",
+   "oper": 53.84163648238774,
+   "misuse": 164.78153844366383,
+   "unit": "MPa",
+   "basis": {
+    "t": "lever {0} mm to the middle of the cap leg",
+    "a": [
+     9.5
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     1.3,
+     2.7
+    ]
+   },
+   "margin_min": 1.2744146096912163
+  },
+  {
+   "path": "cap",
+   "name": "Cap leg, tension + bending",
+   "oper": 5.19228751344869,
+   "misuse": 16.363493603707433,
+   "unit": "MPa",
+   "basis": {
+    "t": "in the walls of the {0} x {1} mm leg",
+    "a": [
+     24.0,
+     10.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     2.4,
+     40.0
+    ]
+   },
+   "margin_min": 2.444465770496424
+  },
+  {
+   "path": "cap",
+   "name": "Cap leg top arm, bending",
+   "oper": 7.55963534464047,
+   "misuse": 24.285548409138173,
+   "unit": "MPa",
+   "basis": {
+    "t": "the rear M3 screw hangs {0} mm behind the leg",
+    "a": [
+     33.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     1.6,
+     40.0
+    ]
+   },
+   "margin_min": 1.647070073367122
+  },
+  {
+   "path": "cap",
+   "name": "M3 insert at the cap bridge end, edge pressure",
+   "oper": 19.724417308706958,
+   "misuse": 59.02102062311988,
+   "unit": "MPa",
+   "basis": {
+    "t": "front screw: {0} / {1} N; mean pressure {2} MPa at misuse; the clamp friction of the screws is not counted",
+    "a": [
+     104.0,
+     312.0,
+     13.7
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa: the insert seat yields locally",
+    "a": [
+     0.7,
+     40.0
+    ]
+   },
+   "margin_min": 0.6777246407753763
+  },
+  {
+   "path": "cap",
+   "name": "TPU pad on the table edge, pressure",
+   "oper": 7.490354030872658,
+   "misuse": 15.350563137590909,
+   "unit": "MPa",
+   "basis": {
+    "t": "peak near the legs; line load: {0} / {1} N/mm",
+    "a": [
+     29.0,
+     120.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs 17 MPa",
+    "a": [
+     1.1
+    ]
+   },
+   "margin_min": 1.1074512281813234
+  },
+  {
+   "path": "cap",
+   "name": "Side plate, largest tension (FE, 0.5 mm mesh)",
+   "oper": 2.5763576808328486,
+   "misuse": 15.68590096624278,
+   "unit": "MPa",
+   "basis": {
+    "t": "at ({0}, {1}): the neck of the front upright below the hinge",
+    "a": [
+     26.0,
+     -168.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     2.6,
+     40.0
+    ]
+   },
+   "margin_min": 2.5500607256212415
+  },
+  {
+   "path": "cap",
+   "name": "Hanger, stress (FE)",
+   "oper": 2.443335361964001,
+   "misuse": 4.577426292228025,
+   "unit": "MPa",
+   "basis": {
+    "t": "the pivot pushes the hanger up against the bridge: no tension in the table screws",
+    "a": []
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     6.0,
+     40.0
+    ]
+   },
+   "margin_min": 5.957950264642676
+  },
+  {
+   "path": "both",
+   "name": "Platform M6 bolt, bearing in the rib",
+   "oper": 2.0195518369226733,
+   "misuse": 14.342209414116692,
+   "unit": "MPa",
+   "basis": {
+    "t": "{0} bolts per side, {1} mm rib; bolt force: {2} / {3} N",
+    "a": [
+     3.0,
+     9.0,
+     109.0,
+     774.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     2.8,
+     40.0
+    ]
+   },
+   "margin_min": 2.788970572457892
+  },
+  {
+   "path": "both",
+   "name": "Platform ribs, bending at root",
+   "oper": 1.7774135147037233,
+   "misuse": 8.887067573518616,
+   "unit": "MPa",
+   "basis": {
+    "t": "60 N hand / 300 N misuse at the front edge",
+    "a": []
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     4.5,
+     40.0
+    ]
+   },
+   "margin_min": 4.5009222298692375
+  },
+  {
+   "path": "both",
+   "name": "Side plate, hot spot (FE, 0.5 mm mesh)",
+   "oper": 2.6064995300892244,
+   "misuse": 19.136381994076178,
+   "unit": "MPa",
+   "basis": {
+    "t": "compression at the inner corner ({0}, {1}); member stress (99.8th percentile): {2} MPa",
+    "a": [
+     -40.0,
+     -235.0,
+     11.5
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs {1} MPa",
+    "a": [
+     2.1,
+     40.0
+    ]
+   },
+   "margin_min": 2.090259277452881
+  },
+  {
+   "path": "check",
+   "name": "One pin engaged, 300 N misuse: pin bending",
+   "oper": null,
+   "misuse": 817.3477598905201,
+   "unit": "MPa",
+   "basis": {
+    "t": "one plunger carries both sides: {0} N",
+    "a": [
+     1833.0
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     0.3,
+     0.6
+    ]
+   },
+   "margin_min": 0.25692858083825726
+  },
+  {
+   "path": "check",
+   "name": "Side push 100 N at the grip top: pin bending",
+   "oper": null,
+   "misuse": 349.2503703600278,
+   "unit": "MPa",
+   "basis": {
+    "t": "pin {0} N, pivot {1} N (upper limit: rigid platform)",
+    "a": [
+     783.0,
+     934.0
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     0.6,
+     1.3
+    ]
+   },
+   "margin_min": 0.6012878376722112
+  },
+  {
+   "path": "check",
+   "name": "300 N on a front corner: pivot bearing",
+   "oper": null,
+   "misuse": 1847.241452327958,
+   "unit": "N",
+   "basis": {
+    "t": "one 608 takes most of it; with the cap as load path: {0} N",
+    "a": [
+     296.0
+    ]
+   },
+   "margin": {
+    "t": "{0}x vs C0",
+    "a": [
+     0.7
+    ]
+   },
+   "margin_min": 0.7416464145894291
+  },
+  {
+   "path": "check",
+   "name": "300 N on a front corner: pin bending",
+   "oper": null,
+   "misuse": 658.1738765363419,
+   "unit": "MPa",
+   "basis": {
+    "t": "pin {0} N; with the cap as load path the cap leg has {1} N",
+    "a": [
+     1476.0,
+     743.0
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     0.3,
+     0.7
+    ]
+   },
+   "margin_min": 0.31906462332587665
+  },
+  {
+   "path": "check",
+   "name": "Lift 60 N at the grip: pin bending",
+   "oper": null,
+   "misuse": 42.968024860967034,
+   "unit": "MPa",
+   "basis": {
+    "t": "the cap cannot help: the pins hold alone, {0} N each",
+    "a": [
+     96.0
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     4.9,
+     10.5
+    ]
+   },
+   "margin_min": 4.887355206098104
+  },
+  {
+   "path": "check",
+   "name": "Folded, knee 100 N from the side: pin bending",
+   "oper": null,
+   "misuse": 286.97128266941615,
+   "unit": "MPa",
+   "basis": {
+    "t": "pin {0} N in the plain folded hole ({1} MPa on PLA); weight alone: {2} N",
+    "a": [
+     644.0,
+     24.0,
+     29.0
+    ]
+   },
+   "margin": {
+    "t": "A2-50 {0}x, A2-70 {1}x",
+    "a": [
+     0.7,
+     1.6
+    ]
+   },
+   "margin_min": 0.7317805393158967
+  },
+  {
+   "path": "check",
+   "name": "Pins out, cap shut: push on the cap that lets the frame fall",
+   "oper": null,
+   "misuse": 7.955197715721249,
+   "unit": "N",
+   "basis": {
+    "t": "the hook can hold the frame without the pins; {0} N at the higher friction. Lift the cap before you pull the knobs",
+    "a": [
+     20.0
+    ]
+   },
+   "margin": {
+    "t": "-",
+    "a": []
+   },
+   "margin_min": null
+  }
+ ],
+ "hanger": [
+  {
+   "case": "LC1 weight only",
+   "path": "pins",
+   "vm_p998": 0.4376407732513042,
+   "vm_max": 0.6255070444674742,
+   "bolts": [
+    24.96574158426605,
+    34.70043985509171
+   ],
+   "uP": [
+    -0.002491920057399748,
+    -0.01187694517500773
+   ],
+   "uK": [
+    -0.02043543486170036,
+    0.007687102255675855
+   ]
+  },
+  {
+   "case": "LC2 push forward 40 N",
+   "path": "pins",
+   "vm_p998": 1.0584140897730436,
+   "vm_max": 1.578878407802714,
+   "bolts": [
+    29.743335972377373,
+    42.28855258017356
+   ],
+   "uP": [
+    0.05097336176545866,
+    -0.01830880346963736
+   ],
+   "uK": [
+    0.020366836967995555,
+    0.01889938424627001
+   ]
+  },
+  {
+   "case": "LC3 pull back 40 N",
+   "path": "pins",
+   "vm_p998": 0.6717621707632099,
+   "vm_max": 0.9372758751623255,
+   "bolts": [
+    21.698153787033757,
+    32.61384138755981
+   ],
+   "uP": [
+    -0.05595720187968643,
+    -0.005445086880380737
+   ],
+   "uK": [
+    -0.06123770669064063,
+    -0.003525179735001513
+   ]
+  },
+  {
+   "case": "LC4 side 40 N",
+   "path": "pins",
+   "vm_p998": 4.547032653974875,
+   "vm_max": 5.775774913780051,
+   "bolts": [
+    297.08528577843765,
+    385.76323136454255
+   ],
+   "uP": [
+    -0.16316292499705198,
+    -0.11702194322929614
+   ],
+   "uK": [
+    -0.34851496555498607,
+    0.07090444466552286
+   ]
+  },
+  {
+   "case": "LC5 hand resting 60 N down",
+   "path": "pins",
+   "vm_p998": 2.1189226081196164,
+   "vm_max": 3.0403969875432586,
+   "bolts": [
+    129.53855824555092,
+    169.21081921257687
+   ],
+   "uP": [
+    -0.012375752472063711,
+    -0.05683769402385513
+   ],
+   "uK": [
+    -0.10415554055409215,
+    0.04154533375506977
+   ]
+  },
+  {
+   "case": "LC6 misuse 300 N on front edge",
+   "path": "pins",
+   "vm_p998": 11.738915024148667,
+   "vm_max": 16.42603784814438,
+   "bolts": [
+    758.7539591673647,
+    918.1213988770746
+   ],
+   "uP": [
+    -0.06875489164850425,
+    -0.3006484313706421
+   ],
+   "uK": [
+    -0.5974189761960293,
+    0.2545272031235425
+   ]
+  },
+  {
+   "case": "LC7 hand 60 N down, 80 mm off centre",
+   "path": "pins",
+   "vm_p998": 3.658545899932087,
+   "vm_max": 5.213026480870244,
+   "bolts": [
+    202.13108957097685,
+    288.8053183103159
+   ],
+   "uP": [
+    -0.020576951165521537,
+    -0.09963031439685259
+   ],
+   "uK": [
+    -0.1668121863428725,
+    0.06103393455222876
+   ]
+  },
+  {
+   "case": "LC8 lift 60 N up at the grip",
+   "path": "pins",
+   "vm_p998": 1.2477564083493713,
+   "vm_max": 1.7893877513429635,
+   "bolts": [
+    79.6075562839562,
+    99.8118645540166
+   ],
+   "uP": [
+    0.007391912357513155,
+    0.03308380367376168
+   ],
+   "uK": [
+    0.06328467083108151,
+    -0.026171129243980344
+   ]
+  },
+  {
+   "case": "LC9 side 100 N at the grip top",
+   "path": "pins",
+   "vm_p998": 11.92269464661401,
+   "vm_max": 15.315242411950988,
+   "bolts": [
+    770.2181873618939,
+    1019.4320180965099
+   ],
+   "uP": [
+    -0.41151633955797595,
+    -0.31307449606139015
+   ],
+   "uK": [
+    -0.8967641734324014,
+    0.18318899649334572
+   ]
+  },
+  {
+   "case": "LC10 misuse 300 N on a front corner",
+   "path": "pins",
+   "vm_p998": 20.979868010954306,
+   "vm_max": 30.004800722081608,
+   "bolts": [
+    1212.43994646217,
+    1665.5189538096274
+   ],
+   "uP": [
+    -0.12001238345268941,
+    -0.5681023087023015
+   ],
+   "uK": [
+    -0.9890230123361232,
+    0.3763309581005833
+   ]
+  },
+  {
+   "case": "LC1 weight only",
+   "path": "cap",
+   "vm_p998": 0.09176467473385502,
+   "vm_max": 0.14261600615748002,
+   "bolts": [
+    2.1172769271763396,
+    3.6343800878890096
+   ],
+   "uP": [
+    -0.0044245033414616625,
+    0.002251425580846758
+   ],
+   "uK": [
+    -0.004244907388237096,
+    0.0007414044588365206
+   ]
+  },
+  {
+   "case": "LC2 push forward 40 N",
+   "path": "cap",
+   "vm_p998": 0.6312604117314149,
+   "vm_max": 0.9579635536294165,
+   "bolts": [
+    16.521526907771932,
+    37.218355379099705
+   ],
+   "uP": [
+    0.04719208583053476,
+    0.009327702472331948
+   ],
+   "uK": [
+    0.05203600512925182,
+    0.0053129643009107615
+   ]
+  },
+  {
+   "case": "LC3 pull back 40 N",
+   "path": "cap",
+   "vm_p998": 0.663288386643884,
+   "vm_max": 0.9321628283406306,
+   "bolts": [
+    20.740872065130198,
+    31.114656220207568
+   ],
+   "uP": [
+    -0.05604109251345795,
+    -0.0048248513106384245
+   ],
+   "uK": [
+    -0.060525819905725975,
+    -0.0038301553832376925
+   ]
+  },
+  {
+   "case": "LC4 side 40 N",
+   "path": "cap",
+   "vm_p998": 2.443335361964001,
+   "vm_max": 3.376949016965739,
+   "bolts": [
+    74.2584296192642,
+    39.091349543947516
+   ],
+   "uP": [
+    -0.1821867880683253,
+    0.02207608306256637
+   ],
+   "uK": [
+    -0.18911084986745894,
+    0.0025217894048454557
+   ]
+  },
+  {
+   "case": "LC5 hand resting 60 N down",
+   "path": "cap",
+   "vm_p998": 0.6161106919839996,
+   "vm_max": 0.9287592265087079,
+   "bolts": [
+    11.586750192354828,
+    28.722913832667277
+   ],
+   "uP": [
+    -0.022363116303697684,
+    0.016177737654968726
+   ],
+   "uK": [
+    -0.02048261154541922,
+    0.005649947502878958
+   ]
+  },
+  {
+   "case": "LC6 misuse 300 N on front edge",
+   "path": "cap",
+   "vm_p998": 4.577426292228025,
+   "vm_max": 6.713718346623186,
+   "bolts": [
+    71.9451448727816,
+    235.56108022266403
+   ],
+   "uP": [
+    -0.12698310699289853,
+    0.1250565971818017
+   ],
+   "uK": [
+    -0.10957525512215141,
+    0.045244683560275084
+   ]
+  },
+  {
+   "case": "LC7 hand 60 N down, 80 mm off centre",
+   "path": "cap",
+   "vm_p998": 0.6668242664944746,
+   "vm_max": 1.0179999228555767,
+   "bolts": [
+    16.708848469528416,
+    22.44469412110287
+   ],
+   "uP": [
+    -0.036252836242776774,
+    0.01496882400268902
+   ],
+   "uK": [
+    -0.0354865177200516,
+    0.004695461412261549
+   ]
+  },
+  {
+   "case": "LC9 side 100 N at the grip top",
+   "path": "cap",
+   "vm_p998": 6.152424688483854,
+   "vm_max": 8.44252726634091,
+   "bolts": [
+    187.07434405018932,
+    102.68000410222821
+   ],
+   "uP": [
+    -0.46127308927071314,
+    0.05073008413831227
+   ],
+   "uK": [
+    -0.479850762867734,
+    0.004337306367681064
+   ]
+  },
+  {
+   "case": "LC10 misuse 300 N on a front corner",
+   "path": "cap",
+   "vm_p998": 4.701855263466953,
+   "vm_max": 7.26852459110055,
+   "bolts": [
+    103.91165831986127,
+    194.2478321775014
+   ],
+   "uP": [
+    -0.21379385661214376,
+    0.11750088685505337
+   ],
+   "uK": [
+    -0.2033496687136045,
+    0.03927914549391633
+   ]
+  }
+ ],
+ "cap": {
+  "rest_deg": 1.3718571605638101,
+  "mu_required": 0.1357749320735654,
+  "mu_required_misuse": 0.14702717892764447,
+  "mu_thicker_1mm": 0.18276722982759522,
+  "mu_thinner_1mm": 0.3835693693122961,
+  "rest_kind": "edge",
+  "mu_available": [
+   0.4,
+   0.8
   ],
-  [
-   "Plunger pin M6 (steel 8.8)",
-   295.37077864479664,
-   912.5566532122484,
-   "shear 51 MPa, bending 171 MPa",
-   "3.7x vs 8.8 steel"
-  ],
-  [
-   "Plunger hole bearing in PLA",
-   4.102371925622176,
-   12.674397961281228,
-   "per 12 mm plate",
-   "3.2x vs ~40 MPa"
-  ],
-  [
-   "Pivot M8 axle bending",
-   58.10371160104117,
-   175.54491792793823,
-   "MPa, lever 4.5 mm",
-   "3.6x vs 8.8"
-  ],
-  [
-   "Platform M6 bolt, bearing in 9 mm rib",
-   2.0470017749832063,
-   14.36975823231556,
-   "bolt force 111 / 776 N",
-   "2.8x"
-  ],
-  [
-   "Hanger->bridge M6 bolts (shear)",
-   386.0089734314085,
-   911.4651355868157,
-   "N per bolt",
-   "8x vs 8.8 M6 shear"
-  ],
-  [
-   "Platform ribs, bending at root",
-   1.9596062094993942,
-   9.798031047496972,
-   "MPa (60 N hand / 300 N misuse at front edge)",
-   "4.1x"
+  "springs": {
+   "low": {
+    "k_cap": 391.0840382520655,
+    "k_pin": 3645.0
+   },
+   "nominal": {
+    "k_cap": 442.81739382591115,
+    "k_pin": 2126.25
+   },
+   "high": {
+    "k_cap": 465.6172854605222,
+    "k_pin": 972.0
+   }
+  },
+  "share_60N": {
+   "low": 0.4175981012206077,
+   "nominal": 0.48773404089630673,
+   "high": 0.5911505134298829
+  },
+  "release_push_N": [
+   7.955197715721249,
+   20.092402347115662
   ]
- ]
+ },
+ "screws": {
+  "oper": [
+   102.78865243181818,
+   123.9198682
+  ],
+  "misuse": [
+   551.5575918257575,
+   672.0865348666667
+  ],
+  "pullout": [
+   1070.0,
+   2290.0
+  ]
+ },
+ "pin": {
+  "lever": 4.75,
+  "engagement": 6.0,
+  "play": {
+   "clearance": [
+    0.03,
+    0.21
+   ],
+   "grip": [
+    0.13,
+    0.94
+   ]
+  }
+ }
 }
