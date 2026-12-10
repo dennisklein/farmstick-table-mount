@@ -305,3 +305,33 @@ Why the mount looks the way it does, in the order the decisions were made.
   (59 MPa edge pressure at the misuse load before) only clamp. The 45° flanks wedge: about 230 N axial on each
   M3 screw at the misuse load. The screw carries it easily; the insert's pull-out is not rated here. Flatter flanks
   would wedge less but need support in the bridge groove. The legs go on the bridge sideways, before the hinge axle.
+
+## Stiffer hanger (v8)
+- The deflection budget (`fea/budget.py`) put 3.3 to 4.0 mm of the 10.3 to 13.8 mm grip sway at a 40 N
+  side push into the hangers: in-plane give between the bridge bolts and the loads at P and K.
+- 2D FE of the hanger (`fea/hanger_fe.py`), grip sway from the hanger at 40 N side, contact / bolts-only
+  support:
+  | Hanger | Outline | Infill | Sway from the hanger |
+  |---|---|---|---|
+  | v7 | frame around one window | 40 % | 3.28 / 4.01 mm |
+  | window closed, left column widened | solid | 40 % | 2.36 / 2.86 mm |
+  | v7 outline | window | 100 % | 1.46 / 1.78 mm |
+  | **v8** | solid | 100 % | **0.93 / 1.11 mm** |
+- Variants that were tried and dropped: a rib or web between P and K only, diagonals P to the bridge or
+  K to the bridge, an X brace in the window. Each gives 1 to 6 % less sway. Filling every free mm² gives
+  only 5 % more than the v8 outline. The give is spread over the whole frame and the soft 40 % gyroid
+  core (0.7 GPa smeared, against 2.2 GPa solid). So both: the window is closed and the left column
+  widened down to the plunger boss (`HANGER_SOLID`, in `fea/smooth.py` after fair(), the cap sweep stays
+  cut), and the hangers print at 100 % infill (`HANGER_INFILL`; `fea/hanger_fe.py` then uses the wall
+  modulus for the core).
+- Budget with v8: side push 40 N 8.0 to 10.9 mm (hanger 0.9 to 1.1); hand 60 N 1.7 to 2.4 mm when the
+  pins carry (hanger 0.2, was 2.2 to 2.9), 2.3 to 2.6 mm when the cap carries (the hanger has almost no
+  part there).
+- The window was a topology hole, not a keep-out: the cap legs and the spring pass outside it. A 2°
+  fold sweep (cap open and shut) finds no contact with the hangers; `make check` passes. A closed
+  hanger is also the finger guard of W20.
+- Cost: 85 → 122 cm³ per hanger (v7 with the window skin); with 100 % infill about 76 → 151 g each, plate 4
+  about 17 → 24 h (rough estimate). Infill alone (keep the window, `HANGER_SOLID = False`) costs about 40 % of that and
+  gives three quarters of the gain.
+- Only the hanger outline is regenerated: `fea/smooth.py` also rewrites the plate outline, which differs
+  by about 40 mm² from the released one; that file was restored.
