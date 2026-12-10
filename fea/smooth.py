@@ -68,6 +68,7 @@ hres = largest(hres.difference(hsweep).intersection(clip).union(ins3))
 hres = largest(hres.buffer(-0.6, join_style=1).buffer(0.6, join_style=1).intersection(clip))
 hres = fair(hres, hsweep.union(sg.box(-400, -400, 400, 400).difference(clip)), min_hole=350)
 save('../hanger_profile.json', hres)
+json.dump({k: getattr(fm, k) for k in ('TOP_T', 'PLANK_SET', 'PLANK_H', 'PLANK_T')}, open('../outline_table.json', 'w'), indent=1)   # checked by holecheck.py
 print('hanger: %.1f -> %.1f cm2, windows %d -> %d' % (hg.area/100, hres.area/100, len(hg.interiors), len(hres.interiors)))
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 fig, ax = plt.subplots(1, 3, figsize=(15, 5.5))

@@ -11,7 +11,10 @@ side plates, M3 + M6 hardware, plus M8 axles at the two bearing joints. One moun
 
 ## Table it's designed for
 Tabletop 40 mm. Front plank 48 mm behind the edge, 70 mm high, 26 mm thick.
-Change `TOP_T`, `PLANK_*` at the top of `foldmount.py`, then `make release`.
+The side plate and hanger outlines are optimised shapes for this table only. For another table,
+changing `TOP_T`, `PLANK_*` in `foldmount.py` is not enough: `make check` stops because the values
+differ from `outline_table.json`. New outlines come from `make fea-topo`, but the FE scripts still hold
+numbers for this table (`fea/topopt.py`, `fea/hanger_opt.py`, `fea/smooth.py`): adapt those first.
 
 ## Print (Bambu Lab A1)
 Extrudr PLA NX2, 5 walls, 5 top/bottom layers, 40 % gyroid, 0.2 mm. TPU 95A for `tpu_pad` and `tpu_bushing`.

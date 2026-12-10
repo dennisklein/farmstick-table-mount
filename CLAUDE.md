@@ -28,7 +28,7 @@ records why things are the way they are (read it before changing the mechanism).
 | File | What it does |
 |---|---|
 | `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = top front edge of the tabletop, centred on the mount. `build_all()` returns the assembly (deployed). |
-| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. |
+| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
 | `check.py` | Mechanism check: fold sweep 0–140° with cap open, cap travel, end stops, snap-over on deploy, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |

@@ -1,8 +1,16 @@
 """Check every side-plate and hanger hole: no overlaps, enough wall to the outline; and the wall
 around every M6 insert (hangers, platform ribs, x-brace flanges)."""
 import sys, json, math; sys.path.insert(0, '.'); import foldmount as fm, shapely.geometry as sg
+TABLE_KEYS = ('TOP_T', 'PLANK_SET', 'PLANK_H', 'PLANK_T')
+def table_ok():
+    """The organic outlines (plate, hanger) are fixed shapes for one table: fea/smooth.py records it in
+    outline_table.json. A different table in foldmount.py needs new outlines (make fea-topo), not just a rebuild."""
+    rec = json.load(open('outline_table.json')); now = {k: getattr(fm, k) for k in TABLE_KEYS}
+    diff = {k: (rec[k], now[k]) for k in TABLE_KEYS if abs(rec[k] - now[k]) > 1e-6}
+    print('table in foldmount.py vs outline_table.json:', 'same' if not diff else f'DIFFERENT {diff} (outline, foldmount)')
+    return not diff
 def run():
-    ok = True
+    ok = table_ok()
     pd = json.load(open('plate_profile.json')); plate = sg.Polygon(pd['exterior'])
     win = [sg.Polygon(h) for h in pd['holes'] if sg.Polygon(h).area > 120]
     holes = [('P bearing', fm.P, (fm.BRG_OD+fm.BRG_FIT)/2), ('H bearing', fm.H, (fm.BRG_OD+fm.BRG_FIT)/2), ('K bushing', fm.K, fm.BUSH_OD/2),
