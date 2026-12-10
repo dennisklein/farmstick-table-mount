@@ -1,0 +1,131 @@
+{
+ "parts": {
+  "side_plate_L": {
+   "mass_g": 132.4,
+   "cg": [
+    -37.9,
+    -188.3
+   ]
+  },
+  "side_plate_R": {
+   "mass_g": 132.4,
+   "cg": [
+    -37.9,
+    -188.3
+   ]
+  },
+  "xbrace": {
+   "mass_g": 19.1,
+   "cg": [
+    -33.6,
+    -132.1
+   ]
+  },
+  "platform": {
+   "mass_g": 404.5,
+   "cg": [
+    113.1,
+    -249.7
+   ]
+  },
+  "hinge_tube": {
+   "mass_g": 34.0,
+   "cg": [
+    15.0,
+    -135.0
+   ]
+  },
+  "cap_leg_L": {
+   "mass_g": 47.2,
+   "cg": [
+    10.1,
+    -78.5
+   ]
+  },
+  "cap_leg_R": {
+   "mass_g": 47.2,
+   "cg": [
+    10.1,
+    -78.5
+   ]
+  },
+  "cap_bridge": {
+   "mass_g": 69.2,
+   "cg": [
+    -8.5,
+    6.7
+   ]
+  },
+  "tpu_pad": {
+   "mass_g": 16.0,
+   "cg": [
+    -8.0,
+    0.9
+   ]
+  }
+ },
+ "hardware": [
+  {
+   "name": "608ZZ at the pivot, 2",
+   "mass_g": 24,
+   "cg": [
+    -95.0,
+    -135.0
+   ]
+  },
+  {
+   "name": "608ZZ at the hinge, 2",
+   "mass_g": 24,
+   "cg": [
+    15.0,
+    -135.0
+   ]
+  },
+  {
+   "name": "hinge axle M8x160, 2 nuts, 2 washers, 2 shims",
+   "mass_g": 66,
+   "cg": [
+    15.0,
+    -135.0
+   ]
+  },
+  {
+   "name": "x-brace: 4 M6x12, washers, inserts",
+   "mass_g": 32.0,
+   "cg": [
+    -38.0,
+    -134.5
+   ]
+  },
+  {
+   "name": "platform: 6 M6x20, washers, inserts",
+   "mass_g": 60.0,
+   "cg": [
+    9.7,
+    -261.3
+   ]
+  },
+  {
+   "name": "cap: 4 M3x12, 4 inserts, spools, springs",
+   "mass_g": 20,
+   "cg": [
+    -9.0,
+    -40.0
+   ]
+  }
+ ],
+ "moving": {
+  "mass_kg": 1.128,
+  "cg": [
+   30.2,
+   -178.3
+  ]
+ },
+ "cap": {
+  "mass_kg": 0.2,
+  "cg": [
+   0.3,
+   -38.7
+  ]
+ }
+}
