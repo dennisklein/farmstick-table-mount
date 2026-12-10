@@ -2,9 +2,9 @@
  {
   "plate": "Plate 1 - left side plate + small parts",
   "material": "PLA",
-  "mass_g": 195,
-  "hours": 8.9,
-  "max_height": 88.0,
+  "mass_g": 127,
+  "hours": 5.8,
+  "max_height": 19.0,
   "parts": [
    {
     "name": "side_plate_L",
@@ -12,20 +12,6 @@
     "overhang_mm2": 0,
     "height": 12.0,
     "mass_g": 125.5
-   },
-   {
-    "name": "tube",
-    "bed_mm2": 475,
-    "overhang_mm2": 0,
-    "height": 88.0,
-    "mass_g": 34.0
-   },
-   {
-    "name": "tube",
-    "bed_mm2": 475,
-    "overhang_mm2": 0,
-    "height": 88.0,
-    "mass_g": 34.0
    },
    {
     "name": "race_spacer",
@@ -275,5 +261,29 @@
    }
   ],
   "img": "plate_6.png"
+ },
+ {
+  "plate": "Plate 7 - pivot tubes (use a 5 mm brim)",
+  "material": "PLA",
+  "mass_g": 68,
+  "hours": 3.1,
+  "max_height": 88.0,
+  "parts": [
+   {
+    "name": "tube",
+    "bed_mm2": 475,
+    "overhang_mm2": 0,
+    "height": 88.0,
+    "mass_g": 34.0
+   },
+   {
+    "name": "tube",
+    "bed_mm2": 475,
+    "overhang_mm2": 0,
+    "height": 88.0,
+    "mass_g": 34.0
+   }
+  ],
+  "img": "plate_7.png"
  }
 ]
