@@ -335,7 +335,9 @@ def _area(pts):
 XB_HOLES = [(-55.0, -133.0), (-21.0, -136.0)]     # clear of the folded plunger hole Q (-40, -135)
 XB_CB = (11.0, 6.5)                               # counterbore (D, depth) in the plate's outer face for M6 socket heads
 XB_FL_T, XB_WEB_T = 8.0, 6.0                      # x-brace flange and web thickness
-PL_HOLES = [(-2.0, -276.0), (33.0, -254.0)]
+PL_HOLES = [(-2.0, -276.0), (33.0, -254.0), (-2.0, -254.0)]   # platform bolts: three per side in the solid foot (fea/joint_features.py)
+SKIRT_X0 = 45.0                                   # platform edge skirts start here (clear straight access to the rib inserts)
+RIB_T = 9.0                                       # platform rib thickness: M6 insert (7.8 deep from the plate side) + 1.2 mm floor
 
 
 def tube():
@@ -490,14 +492,14 @@ def platform():
     zt, zb = PLAT_TOP, PLAT_TOP - 6
     x0, x1 = -10.0, 230.0
     s = box(x0, x1, -100, 100, zb, zt)
-    rib_in, rib_out = Y_JOINT - 8, Y_JOINT
+    rib_in, rib_out = Y_JOINT - RIB_T, Y_JOINT
     for sg in (+1, -1):
         prof = [(x0, zb), (x1, zb), (x1, zb - 10), (55, -284), (x0, -284)]
         r = prism(prof, rib_in, rib_out)
         if sg < 0:
             r = mirror_y(r)
         s = s.union(r)
-        s = s.union(box(x0, x1, 92 if sg > 0 else -100, 100 if sg > 0 else -92, zb - 12, zb))
+        s = s.union(box(SKIRT_X0, x1, 92 if sg > 0 else -100, 100 if sg > 0 else -92, zb - 12, zb))   # edge skirt: starts in front of the plates, so the rib inserts can be melted in straight from outside
     s = s.union(box(x1 - 8, x1, -100, 100, zb - 12, zb))
     for xr in (95.0, 175.0):
         s = s.union(box(xr - 4, xr + 4, -100, 100, zb - 10, zb))
@@ -506,10 +508,12 @@ def platform():
         s = s.cut(box(x0 - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
         for (hx, hz) in PL_HOLES:
             s = s.cut(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))
-            if sg > 0:      # M6 insert pressed in from the rib's inner face, depth L + 1
-                s = s.cut(ycyl(hx, hz, INS6_D/2, rib_in - 1, rib_in + INS6_L + 1))
+            # M6 insert melted in from the rib's outer face (the plate side), depth L + 1, leaving a
+            # 1.2 mm floor at the inner face; the bolt pulls the insert onto the plate (as at the x-brace)
+            if sg > 0:
+                s = s.cut(ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
             else:
-                s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_in - INS6_L - 1, -rib_in + 1))
+                s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_out - 1, -rib_out + INS6_L + 1))
     try:
         s = s.faces(">Z").edges("not(%LINE and |Y)").chamfer(1.2) if False else s
     except Exception:
