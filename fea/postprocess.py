@@ -7,7 +7,7 @@ import shapely.geometry as sg, shapely.ops as so, shapely.affinity as sa
 def rot(geom, deg, c):            # rotation +deg about Y (x' = x cos + z sin, z' = -x sin + z cos) => clockwise in x-z
     return sa.rotate(geom, -deg, origin=c, use_radians=False)
 H=fm.H; P=fm.P
-lug=sg.Polygon([(-12,-175),(0.8,-175),(1.6,-165),(-12,-165)])
+lug=fm.stop_lug()   # R 2 corners
 pl=json.load(open('plate_profile.json')); plate=sg.Polygon(pl['exterior'],pl['holes'])
 free=so.unary_union([rot(lug,a,H) for a in np.arange(-2.5,30.01,0.5)]).buffer(0.35)   # closed stop 2.5 deg past nominal: the cap always lands on the table with spring preload
 def pad(a0,a1):

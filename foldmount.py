@@ -381,10 +381,25 @@ def cap_leg(side=+1):
     # plate's down-leg edge (closed stop); its top corner meets the arm underside at CAP_OPEN
     xe = lambda z: UP_X[0] + (-8 - UP_X[0]) * (ARM_Z[0] - z) / (ARM_Z[0] + 235)
     lug = [(-12, -175), (xe(-175) - 0.6, -175), (xe(-165) - 0.6, -165), (-12, -165)]
+    lug = list(_round(lug, STOP_R).exterior.coords)[:-1]           # R 2 corners: the plate's stop notches get the same radius
     s = s.union(prism(lug, Y_IN + 5, y0 + 2.0))                   # root runs 2 mm into the leg, past the 1 mm chamfer
     if side < 0:
         s = mirror_y(s)
     return s
+
+
+STOP_R = 2.0                  # corner radius of the stop lug (and of the four stop notches in the plate)
+
+
+def _round(pts, r):
+    import shapely.geometry as _sg
+    return _sg.Polygon(pts).buffer(-r, 64, join_style=1).buffer(r, 64, join_style=1)
+
+
+def stop_lug():
+    """Envelope of the stop lug for carving the side plate (fea/postprocess.py, smooth.py,
+    joint_features.py): slightly larger than the CAD lug in cap_leg(), corners R STOP_R."""
+    return _round([(-12, -175), (0.8, -175), (1.6, -165), (-12, -165)], STOP_R)
 
 
 def cap_bridge():
