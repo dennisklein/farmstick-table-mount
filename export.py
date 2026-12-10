@@ -20,8 +20,11 @@ for name,s,rot,q in spec:
     m=trimesh.load(fn); ext=m.extents
     rows.append((name,q,ext,m.volume/1000,m.is_watertight))
 for r in rows: print(f"{r[0]:14s} x{r[1]}  {r[2][0]:6.1f} x {r[2][1]:6.1f} x {r[2][2]:6.1f}  {r[3]:6.1f} cm3 wt={r[4]}  fits={max(r[2])<=255}")
+import json; json.dump({n.split(' ')[0]:q for n,_,_,q in spec},open(f'{out}/parts.json','w'),indent=1)   # qty per mount, checked by print_plates.py
+bad=[r[0] for r in rows if not r[4] or max(r[2])>255]
 # assembly STEP
 asm=cq.Assembly()
 for k,v in P.items(): asm.add(v,name=k)
 asm.add(fm.table_proxy()[0],name='table_proxy'); asm.add(fm.table_proxy()[1],name='plank_proxy'); asm.add(fm.stick_proxy(),name='farmstick_proxy')
-asm.save('out/foldmount_assembly.step')
+asm.export('out/foldmount_assembly.step')
+if bad: sys.exit(f'EXPORT FAILED: not watertight or too big for the A1: {bad}')

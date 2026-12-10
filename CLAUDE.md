@@ -28,7 +28,7 @@ records why things are the way they are (read it before changing the mechanism).
 | File | What it does |
 |---|---|
 | `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = top front edge of the tabletop, centred on the mount. `build_all()` returns the assembly (deployed). |
-| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. |
+| `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
 | `check.py` | Mechanism check: fold sweep 0–140° with cap open, cap travel, end stops, snap-over on deploy, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |
@@ -44,13 +44,14 @@ records why things are the way they are (read it before changing the mechanism).
 
 ```bash
 pip install -r requirements.txt          # cadquery, trimesh, manifold3d, shapely, ...
-make check      # build + mechanism check (about 1.5 min) -> must print no collisions except "fold 10" with the cap shut
+make check      # build + mechanism check (about 1.5 min); exits 1 on any failed expectation (holecheck + check.py assertions)
 make export     # print STLs + STEP (about 1.5 min)
-make plates     # A1 plate layouts + printability report
+make plates     # A1 plate layouts + printability report; exits 1 if a part is missing from a plate or a 3MF
 make drawings   # PDF drawing set
 make viewer     # refresh viewer/ assets
 make release    # all of the above, then copy outputs into release/
-make fea        # re-run topology optimisation + FE (slow, about 6 min); then re-run postprocess + check
+make fea        # FE check of the stored plate/hanger outlines (changes no part)
+make fea-topo   # NEW topology optimisation -> new plate/hanger outlines (moves them by mm; slow, about 6 min); only on purpose
 make brace      # x-brace outlines from the stored 3D density field + 3D frame check (about 5 min)
 make brace-topo # re-run the 3D x-brace optimisation (slow, about 40 min), then make brace
 ```
@@ -64,9 +65,9 @@ spline solids; measure volume on the exported mesh.
 
 ## Verification (do this after any geometry change)
 
-1. `make check`. `holecheck.py` must end with ALL OK. Expected from `check.py`: no `fold N [...]` lines with the cap open; the only cap-closed
+1. `make check` (also runs on each pull request: `.github/workflows/check.yml`). Both scripts exit 1 on failure. `holecheck.py` must end with ALL OK. Expected from `check.py`: no `fold N [...]` lines with the cap open; the only cap-closed
    hit is at fold 10° (the user holds the cap open there; the table edge opens it on the
-   way up). End stops: overlap 0 at cap 0° and 30°, > 0 at 33°, and > 0 at about -3.5°.
+   way up). End stops: overlap 0 at cap -2°, 0° and 30°, > 0 at 33° and at -4° (the closed stop touches at about -3.5°). These expectations are assertions in `check.py`.
 2. `make export`: every part `wt=True fits=True`.
 3. `make plates`: no new red (overhang) areas beyond chamfer steps, the pad lip, nut-trap bridges.
 4. If the side plate or hanger outline changed: `cd fea && python3 final_fe.py && python3 hand_calcs.py`

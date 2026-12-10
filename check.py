@@ -46,23 +46,46 @@ def hits(th,ph,only=None):
             v=vol(m,M[f])
             if v>1: h.append(f"{k}x{f}:{v:.0f}")
     return h
+FAILS=[]
+def need(ok,msg):
+    """Record a failed expectation (see CLAUDE.md, Verification); the script exits 1 at the end."""
+    if not ok: FAILS.append(msg); print('  FAIL:',msg)
+    return ok
+FOLD_CLOSED_OK={10}   # cap shut at fold 10 hits the table: the user holds the cap open there (the table edge opens it on the way up)
+STOP_FREE=(-2,0,fm.CAP_OPEN); STOP_HIT=(-4,fm.CAP_OPEN+3)     # closed stop: contact starts at about -3.5 deg, clear at -4; open stop past CAP_OPEN
 if __name__=='__main__':
-    print("watertight issues:",[k for k,m in M.items() if not m.is_watertight])
+    bad=[k for k,m in M.items() if not m.is_watertight]
+    print("watertight issues:",bad); need(not bad,f'not watertight: {bad}')
+    print("fixed parts vs table and plank (must not overlap):")
+    for k in fixed:
+        if k in ('table','plank'): continue
+        h=[f"{k}x{f}:{v:.0f}" for f in ('table','plank') for v in [vol(M[k],M[f])] if v>1]
+        print(" ",k,h); need(not h,f'fixed part inside the table: {h}')
     print("deployed, cap 0..30:")
-    for a in range(0,31,5): print(" cap",a,hits(0,a))
+    for a in range(0,31,5):
+        h=hits(0,a); print(" cap",a,h); need(not h,f'deployed, cap {a}: {h}')
     print("fold with cap open:")
-    for th in range(10,141,10): print(" fold",th,hits(th,fm.CAP_OPEN))
+    for th in range(10,141,10):
+        h=hits(th,fm.CAP_OPEN); print(" fold",th,h); need(not h,f'fold {th}, cap open: {h}')
     print("cap closed while folding (spring shut):")
-    for th in range(0,141,10): print(" fold",th,hits(th,0,only=cap+['spring']))
+    for th in range(0,141,10):
+        h=hits(th,0,only=cap+['spring']); print(" fold",th,h); need(not h or th in FOLD_CLOSED_OK,f'fold {th}, cap shut: {h}')
     print("stops: lug vs plate")
-    for a in (-2,0,fm.CAP_OPEN,fm.CAP_OPEN+3):
-        m=M['cap_leg_R'].copy(); m.apply_transform(R(a,fm.H)); print(" cap",a,"lug/plate overlap %.1f"%vol(m,M['side_plate_R']))
-    print("cap vs stick at open:", vol(trimesh.util.concatenate([M[k].copy().apply_transform(R(fm.CAP_OPEN,fm.H)) or M[k] for k in []]) if False else M['stick'], trimesh.util.concatenate([ (lambda m:(m.apply_transform(R(fm.CAP_OPEN,fm.H)),m)[1])(M[k].copy()) for k in cap])))
+    for a in sorted(STOP_FREE+STOP_HIT):
+        m=M['cap_leg_R'].copy(); m.apply_transform(R(a,fm.H)); v=vol(m,M['side_plate_R']); print(" cap",a,"lug/plate overlap %.1f"%v)
+        if a in STOP_FREE: need(v<=0.5,f'cap {a}: lug hits the plate ({v:.1f} mm3), the stop engages too early')
+        else: need(v>1,f'cap {a}: lug does not reach the plate, no end stop')
+    v=vol(M['stick'],trimesh.util.concatenate([M[k].copy().apply_transform(R(fm.CAP_OPEN,fm.H)) for k in cap]))
+    print("cap vs stick at open: %.1f"%v); need(v<=1,f'open cap hits the stick ({v:.0f} mm3)')
     print("snap-over on deploy: min cap angle needed per fold angle")
     for th in range(40,-1,-4):
-        need=None
+        need_a=None
         for a in range(0,int(fm.CAP_OPEN)+1,2):
-            if not hits(th,a,only=cap): need=a; break
-        print(" fold",th,"cap>=",need)
+            if not hits(th,a,only=cap): need_a=a; break
+        print(" fold",th,"cap>=",need_a); need(need_a is not None,f'fold {th}: the cap cannot pass the table edge')
     for th,a in ((0,0),(0,fm.CAP_OPEN),(140,0)):
-        print(" spring length at fold",th,"cap",a,": %.1f"%springs(th,a)[0][2])
+        L=springs(th,a)[0][2]; print(" spring length at fold",th,"cap",a,": %.1f"%L)
+        lo,hi=getattr(fm,'SPR_FREE',35.0),getattr(fm,'SPR_MAX',60.0)   # extension spring: free length .. max stretch
+        need(lo<=L<=hi,f'spring length {L:.1f} mm at fold {th}, cap {a}: outside {lo:.0f}..{hi:.0f} mm')
+    if FAILS: print(f'\nCHECK FAILED ({len(FAILS)}):'); [print('  '+f) for f in FAILS]; sys.exit(1)
+    print('\nCHECK OK')
