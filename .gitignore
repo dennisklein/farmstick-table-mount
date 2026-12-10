@@ -5,3 +5,5 @@ out/
 viewer/test.html
 viewer/three.min.js
 viewer/OrbitControls.js
+fea/plate_post.json
+fea/hanger_post.json

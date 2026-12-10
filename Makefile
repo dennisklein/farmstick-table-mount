@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: check export plates drawings viewer release fea brace brace-topo clean
+.PHONY: check export plates drawings viewer release fea fea-topo brace brace-topo clean
 
 check:
 	$(PY) holecheck.py
@@ -25,8 +25,16 @@ release: check export plates drawings viewer
 	cp out/plates/*.3mf out/plates/*.png out/plates/plates.json release/plates/
 	cp out/drawings/*.pdf out/drawings/*.png release/drawings/
 
+# FE check of the stored outlines; changes no part
 fea:
-	cd fea && $(PY) topopt.py && $(PY) extract.py && $(PY) hanger_opt.py && $(PY) postprocess.py && $(PY) smooth.py && $(PY) final_fe.py && $(PY) hand_calcs.py
+	cd fea && $(PY) final_fe.py && $(PY) hand_calcs.py
+
+# New topology optimisation: writes a NEW plate_profile.json and hanger_profile.json
+# (outline moves by mm). Only on purpose, e.g. for another table; then check and release.
+# Note: fea/hanger_opt.py still uses the v3 supports, and the scripts hold numbers for this table.
+fea-topo:
+	cd fea && $(PY) topopt.py && $(PY) extract.py && $(PY) hanger_opt.py && $(PY) postprocess.py && $(PY) smooth.py
+	$(MAKE) fea check
 
 brace:
 	cd fea && $(PY) brace_outline.py && $(PY) brace_verify.py

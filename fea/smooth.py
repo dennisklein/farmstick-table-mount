@@ -1,7 +1,8 @@
 """Smooth the optimised outlines (remove the pixel-grid squiggles), fill narrow slits,
 then restore the functional features and re-apply every keep-out. Last, fair the outlines:
 round every corner and remove the sawtooth that the swept keep-outs leave (see fair()).
-Run after postprocess.py. Reads/writes ../plate_profile.json and ../hanger_profile.json."""
+Run after postprocess.py. Reads plate_post.json and hanger_post.json (never its own output, so a
+second run gives the same result), writes ../plate_profile.json and ../hanger_profile.json."""
 import json, sys, math, numpy as np
 sys.path.insert(0, '..'); sys.path.insert(0, '.')
 import foldmount as fm
@@ -19,7 +20,7 @@ def save(fn, p):
     json.dump({'exterior': list(p.exterior.coords), 'holes': [list(i.coords) for i in p.interiors]}, open(fn, 'w'))
 def ring(c, r0, r1): return sg.Point(c).buffer(r1, 128).difference(sg.Point(c).buffer(r0, 128))
 # ---------------- side plate ----------------
-plate = load('../plate_profile.json')
+plate = load('plate_post.json')
 lug = sg.Polygon([(-12, -175), (0.8, -175), (1.6, -165), (-12, -165)])
 free = so.unary_union([rot(lug, a, H) for a in np.arange(-2.5, 30.01, 0.5)]).buffer(0.35)
 stop_closed = so.unary_union([rot(lug, a, H) for a in np.arange(-16, -2.8, 0.5)])
@@ -48,7 +49,7 @@ res = fair(res, keep, exact=free)
 save('../plate_profile.json', res)
 print('plate: %.1f -> %.1f cm2, windows %d -> %d, vertices %d' % (plate.area/100, res.area/100, len(plate.interiors), len(res.interiors), len(res.exterior.coords)))
 # ---------------- hanger ----------------
-hg = load('../hanger_profile.json')
+hg = load('hanger_post.json')
 cap = sg.Polygon([(fm.UP_X[0], -176), (fm.UP_X[1], -176), (fm.UP_X[1], fm.CAP_TOP), (-45, fm.CAP_TOP), (-45, 0), (fm.UP_X[0], 0)]).union(sg.Point(H).buffer(15)).union(
       sg.Polygon([(5, -177), (5, -154), (-13.5, -163), (-13.5, -177)]))
 sweep = so.unary_union([rot(rot(cap, ph, H), th, P) for th in np.arange(60, 140.01, 0.5) for ph in range(0, 31, 5)]).buffer(3, 64)

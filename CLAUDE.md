@@ -50,7 +50,8 @@ make plates     # A1 plate layouts + printability report; exits 1 if a part is m
 make drawings   # PDF drawing set
 make viewer     # refresh viewer/ assets
 make release    # all of the above, then copy outputs into release/
-make fea        # re-run topology optimisation + FE (slow, about 6 min); then re-run postprocess + check
+make fea        # FE check of the stored plate/hanger outlines (changes no part)
+make fea-topo   # NEW topology optimisation -> new plate/hanger outlines (moves them by mm; slow, about 6 min); only on purpose
 make brace      # x-brace outlines from the stored 3D density field + 3D frame check (about 5 min)
 make brace-topo # re-run the 3D x-brace optimisation (slow, about 40 min), then make brace
 ```
