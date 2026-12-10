@@ -20,7 +20,7 @@ viewer: check plates drawings
 
 release: check export plates drawings viewer
 	mkdir -p release/stl release/plates release/drawings
-	rm -f release/stl/*.stl
+	rm -f release/stl/*.stl release/plates/*
 	cp out/stl/*.stl release/stl/
 	cp out/plates/*.3mf out/plates/*.png out/plates/plates.json release/plates/
 	cp out/drawings/*.pdf out/drawings/*.png release/drawings/
