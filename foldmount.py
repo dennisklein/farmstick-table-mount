@@ -155,15 +155,17 @@ def _spline_loft(p, sections):
     return cq.Solid(so)
 
 
-def profile_solid(poly, y0, y1, c=1.0, step=0.8):
+def profile_solid(poly, y0, y1, c=1.0, step=0.8, skin=0.0):
     """Extrude a shapely polygon (with holes) over Y in [y0, y1] with a 45 deg chamfer of
     size c on both faces. Every ring becomes one closed spline, so the walls are smooth
-    and the build is fast. The outline must be fair (corner radius > c, see fea/smooth.py)."""
+    and the build is fast. The outline must be fair (corner radius > c, see fea/smooth.py).
+    skin > 0 closes the windows with a skin of that thickness at the y1 face."""
     import shapely.geometry.polygon as _sp
     poly = _sp.orient(poly, 1.0)                                    # material on the left of every ring
     body = _spline_loft(_ring_samples(poly.exterior.coords, step), [(y0, c), (y0 + c, 0), (y1 - c, 0), (y1, c)])
     e = 0.3                                                         # windows run 0.3 mm past both faces
-    holes = [_spline_loft(_ring_samples(h.coords, step), [(y0 - e, c + e), (y0 + c, 0), (y1 - c, 0), (y1 + e, c + e)])
+    top = [(y1 - skin, 0)] if skin else [(y1 - c, 0), (y1 + e, c + e)]
+    holes = [_spline_loft(_ring_samples(h.coords, step), [(y0 - e, c + e), (y0 + c, 0)] + top)
              for h in poly.interiors]
     if holes:
         body = body.cut(*holes)
@@ -312,6 +314,7 @@ def anchor_flange():
     return f
 
 
+HANGER_SKIN = 2.0                                                 # window skin on the hanger outer face (prints first, on the bed)
 HANGER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanger_profile.json")
 
 
@@ -323,7 +326,7 @@ def hanger(side=+1):
     import shapely.geometry as _sg
     prof = json.load(open(HANGER_FILE))
     holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]
-    s = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
+    s = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0, skin=HANGER_SKIN)   # finger guard: the plate moves 1 mm behind the window
     s = s.cut(ycyl(P[0], P[1], AXLE_HOLE/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(K[0], K[1], PIN_GUIDE/2, y0 - 1, y1 + 1))    # plunger pin guide
     for dx, dz in PL_INS:
