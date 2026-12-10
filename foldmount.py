@@ -31,7 +31,7 @@ NUT6_AF, NUT6_T = 10.2, 5.2
 INS3_D, INS3_L, INS3_W = 4.0, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2, length, min. wall
 INS3_DEPTH = INS3_L + 1.0                # hole depth: insert length + 1 mm
 INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
-PIN6 = 6.4            # M6 clearance (lock pin)
+PIN6 = 6.4            # M6 clearance (lock pin, plunger housing end, knob)
 PIN_GUIDE = 6.1       # plunger pin guide in the hanger: print 6.1, drill 6.0 (this hole sets the play)
 
 # ---------------- frame layout ----------------
@@ -54,9 +54,23 @@ SPR_S = (31.0, -200.5)             # spring post on the side plate's front chord
 SPR_Y = 73.0                       # spring runs in this plane, outside the cap legs
 BUSH_OD, BUSH_ID = 10.0, 6.0          # TPU bushing in the deployed plunger hole
 PIN_HOLE = 6.1                     # plunger pin holes in the side plate (pin = M6 bolt)
-PL_INS = [(0.0, 11.0), (0.0, -11.0)]   # M3 inserts around K for the plunger housing
+PL_INS_R = 14.5                    # M3 inserts for the plunger housing: radius around K, outside the housing body
+PL_INS = [(PL_INS_R*math.cos(math.radians(a)), PL_INS_R*math.sin(math.radians(a))) for a in (45, 135)]   # (dx, dz) from K
 FOLD = 140.0                       # folded angle (deg)
 Q_R = 55.0                         # radius of the plunger holes from the pivot (longer = less force, less play)
+# Plunger (local axis z, outward from the hanger's outer face; z = 0 on that face). See plunger_housing().
+PIN_ENG = 6.0                      # pin engagement in the side plate, incl. the entry cone (pin sticks out RING_T + PIN_ENG = 7 mm from the hanger)
+PIN_CONE = 1.5                     # 45 deg entry cone on the plunger holes in the side plate
+PIN_TIP = -(KN_T + RING_T + PIN_ENG)  # -19: pin tip, engaged
+PLG_COLLAR = 2 * 5.2               # two jammed M6 nuts on the pin; they rest on the hanger face when engaged
+PLG_CH = 28.5                      # spring chamber roof (spring 0.8x10x20: 18 mm engaged, about 10 mm parked)
+PLG_L = PLG_CH + 4.0               # housing end face
+PLG_R, PLG_CHR = 11.0, 6.6         # housing body radius, chamber radius
+LUG_H, LUG_ARC, LUG_R = 8.5, 60.0, (6.8, 11.0)   # two park lugs on the housing end: height, arc (deg), radii
+KNOB_GAP, DETENT = 0.5, 0.6        # knob above the housing end when engaged; park detent depth in the knob
+KNOB_R, KNOB_H = 14.5, 18.0
+PARK_LIFT = LUG_H - KNOB_GAP - DETENT            # 7.3: knob and pin lift in the park position
+PIN_L = PLG_L + KNOB_GAP + KNOB_H - PIN_TIP      # 70: pin length, cut from M6 rod
 ARM_Z = (P[1] - 12, P[1] + 12)     # arm band  -147..-123
 UP_X = (3.0, 27.0)                 # front upright band (in front of table edge)
 PLAT_TOP = -240.0                  # top of joystick platform
@@ -302,7 +316,7 @@ def side_plate(side=+1, optimised=True):
     # folded hole: plain pin hole. Deployed hole: seat for a TPU bushing, so the pin is
     # held without rattle and the frame can give a little against the spring-loaded cap.
     body = body.cut(ycyl(Q[0], Q[1], PIN_HOLE/2, y0 - 1, y1 + 1))
-    body = body.cut(cq.Workplane().add(cq.Solid.makeCone(PIN_HOLE/2 + 1.5, PIN_HOLE/2, 1.5, cq.Vector(Q[0], y1 + 0.01, Q[1]), cq.Vector(0, -1, 0))))
+    body = body.cut(cq.Workplane().add(cq.Solid.makeCone(PIN_HOLE/2 + PIN_CONE, PIN_HOLE/2, PIN_CONE, cq.Vector(Q[0], y1 + 0.01, Q[1]), cq.Vector(0, -1, 0))))
     body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y0 - 1, y1 + 1))
     for c in XB_HOLES + PL_HOLES:
         body = body.cut(ycyl(c[0], c[1], BOLT6/2, y0 - 1, y1 + 1))
@@ -530,18 +544,103 @@ def platform():
     return s
 
 
+def stepped_bridge(x, y, z, d, span, up=+1):
+    """Cutters for a two-step bridge where a round hole (diameter d) leaves a flat ceiling at
+    height z (axis Z): first layer a d-wide slot across the pocket (span, along X), then a
+    d x d square, then the round hole. Each layer bridges onto the one below it. up = +1:
+    ceiling faces down (pocket below z); up = -1: mirrored."""
+    t = 0.4                                       # two 0.2 mm layers per step
+    z0 = z if up > 0 else z - t
+    sl = box(x - span/2, x + span/2, y - d/2, y + d/2, z0 - 0.01*up, z0 + t)
+    z1 = z + up*t if up > 0 else z - 2*t
+    sq = box(x - d/2, x + d/2, y - d/2, y + d/2, z1 - 0.01, z1 + t)
+    return sl.union(sq)
+
+
+def _arc_sector(r0, r1, a_mid, arc, z0, z1, c=0.0):
+    """Annular sector between radii r0..r1, centred on angle a_mid (deg) with the given arc,
+    over z0..z1 (axis Z); c = 45 deg chamfer on the top edges."""
+    prof = [(r0, z0), (r1, z0), (r1, z1 - c), (r1 - c, z1), (r0 + c, z1), (r0, z1 - c)] if c else [(r0, z0), (r1, z0), (r1, z1), (r0, z1)]
+    s = cq.Workplane("XZ").polyline(prof).close().revolve(arc, (0, 0, 0), (0, 1, 0))
+    return s.rotate((0, 0, 0), (0, 0, 1), a_mid - arc/2)
+
+
 def plunger_housing():
-    """DIY index plunger: M6x50 bolt (head out, knob on it), compression spring
-    (ID >= 6.5, OD <= 12, ~20 mm free), two jammed M6 nuts as a collar.
-    Screws to the hanger's outer face with 2x M3 into heat-set inserts.
-    Built in local coords: flange on z=0, axis along +z (outward)."""
-    s = zcyl(0, 0, 20, 0, 4)
-    s = s.union(zcyl(0, 0, 11, 0, 30))
-    s = s.cut(zcyl(0, 0, 6.6, 0 - 1, 26))          # spring + collar chamber
-    s = s.cut(zcyl(0, 0, 6.7/2, 0, 31))            # bolt through end wall
-    for dx, dz in PL_INS:
-        s = s.cut(zcyl(dx, dz, 3.4/2, -1, 5))
+    """DIY index plunger with a park position. Pin: M6 rod (PIN_L), two jammed M6 nuts as a
+    collar inside the chamber, compression spring (0.8 x 10 x 20) between collar and roof,
+    knob clamped between two M6 nuts on the outer end. Two lugs on the housing end sit in
+    two slots in the knob when engaged; pull the knob and turn it 90 deg and it rests on
+    the lugs (park): the pin stays out. Screws to the hanger's outer face with 2x M3 into
+    heat-set inserts at radius PL_INS_R, outside the body. Built in local coords for the R
+    side: flange on z = 0, axis +z (outward), local y = world -z. The L side uses the same
+    part turned 180 deg about its axis. Printed flange down."""
+    c = 0.6
+    prof = [(PIN6/2, 0), (20.0 - c, 0), (20.0, c), (20.0, 4.0 - c), (20.0 - c, 4.0), (PLG_R, 4.0),
+            (PLG_R, PLG_L - c), (PLG_R - c, PLG_L), (PIN6/2, PLG_L)]
+    s = cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    for a in (0, 180):                                          # park lugs, chamfered tops to find the slots
+        s = s.union(_arc_sector(LUG_R[0], LUG_R[1], a, LUG_ARC, PLG_L - 0.01, PLG_L + LUG_H, c=0.5))
+    s = s.cut(zcyl(0, 0, PLG_CHR, -1, PLG_CH))                  # spring + collar chamber
+    s = s.cut(zcyl(0, 0, PIN6/2, 0, PLG_L + LUG_H + 1))         # pin through the end wall
+    s = s.cut(stepped_bridge(0, 0, PLG_CH, PIN6, 2*PLG_CHR + 0.2))  # chamber roof prints as a stepped bridge
+    for dx, dz in PL_INS:                                       # local y = world -z on the R side
+        s = s.cut(zcyl(dx, -dz, 3.4/2, -1, 5))
     return s
+
+
+def pin_knob():
+    """Plunger knob, clamped between two M6 nuts: the inner nut sits in a hex pocket in the
+    underside, the outer one in a hex recess on top. Two slots in the underside take the
+    housing lugs (engaged); two 0.6 mm detents at 90 deg hold the park position.
+    Shallow concave waist for the fingers. Printed underside down."""
+    import numpy as np
+    Hk, R0, depth = KNOB_H, KNOB_R, 1.0
+    zs = np.linspace(0.6, Hk - 1.0, 33)
+    side = [(R0 - depth*math.sin(math.pi*(z - 0.6)/(Hk - 1.6)), z) for z in zs]
+    prof = [(0, 0), (R0 - 0.6, 0)] + side + [(R0 - 1.0, Hk), (0, Hk)]
+    s = cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    s = s.cut(zcyl(0, 0, PIN6/2, -1, Hk + 1))
+    nut = lambda z0, h: cq.Workplane("XY").polygon(6, 10.3/math.cos(math.pi/6)).extrude(h).rotate((0, 0, 0), (0, 0, 1), 30).translate((0, 0, z0))
+    s = s.cut(nut(-0.01, 5.4))                                  # inner nut, a flat faces each slot
+    s = s.cut(stepped_bridge(0, 0, 5.4, PIN6, 10.3))
+    s = s.cut(nut(Hk - 5.6, 5.61))                              # outer nut, flush with the top
+    s = s.cut(cq.Workplane().add(cq.Solid.makeCone(5.95 + 0.8, 5.95, 0.8, cq.Vector(0, 0, Hk - 0.8 + 0.01), cq.Vector(0, 0, -1))).mirror("XY", (0, 0, Hk - 0.4)))
+    for a in (0, 180):
+        s = s.cut(_arc_sector(LUG_R[0] - 0.4, LUG_R[1] + 0.5, a, LUG_ARC + 6, -0.01, LUG_H + 0.4))
+    for a in (90, 270):
+        s = s.cut(_arc_sector(LUG_R[0] - 0.4, LUG_R[1] + 0.5, a, LUG_ARC + 6, -0.01, DETENT))
+    return s
+
+
+def plunger_pin(park=True):
+    """The M6 rod (steel stand-in for the viewer and the checks), with its collar and the two
+    knob nuts. Local coords as plunger_housing(); park lifts it by PARK_LIFT."""
+    dz = PARK_LIFT if park else 0.0
+    s = zcyl(0, 0, 3.0, PIN_TIP + 1.0, PIN_TIP + PIN_L)
+    s = s.union(cq.Workplane().add(cq.Solid.makeCone(2.0, 3.0, 1.0, cq.Vector(0, 0, PIN_TIP), cq.Vector(0, 0, 1))))
+    hexn = lambda z0: cq.Workplane("XY").polygon(6, 10.0/math.cos(math.pi/6)).extrude(5.2).rotate((0, 0, 0), (0, 0, 1), 30).translate((0, 0, z0))
+    for z0 in (0.0, 5.2, PLG_L + KNOB_GAP, PLG_L + KNOB_GAP + KNOB_H - 5.2):
+        s = s.union(hexn(z0 + 0.01))
+    return s.translate((0, 0, dz))
+
+
+def plunger_asm(side=+1, park=True):
+    """[housing, knob, pin] placed on the hanger at K (world coords); park = pulled and turned."""
+    dz = PARK_LIFT if park else 0.0
+    h = plunger_housing().val()
+    k = pin_knob().val().translate(cq.Vector(0, 0, PLG_L + KNOB_GAP + dz))
+    if park:
+        k = k.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)
+    p = plunger_pin(park).val()
+    if park:                                                    # the pin turns with the knob
+        p = p.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)
+    out = []
+    for v in (h, k, p):
+        if side < 0:
+            v = v.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180)
+        v = v.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), -90*side)     # local z -> world +y (R) / -y (L)
+        out.append(cq.Workplane().add(v.translate(cq.Vector(K[0], side*(Y_KN0 + KN_T), K[1]))))
+    return out
 
 
 def spring_spool(face_y):
@@ -559,20 +658,6 @@ def tpu_bushing():
     s = zcyl(0, 0, BUSH_OD/2, 0, L_).cut(zcyl(0, 0, BUSH_ID/2, -1, L_ + 1))
     cone = cq.Workplane().add(cq.Solid.makeCone(BUSH_ID/2 + 1.5, BUSH_ID/2, 1.5, cq.Vector(0, 0, L_ + 0.01), cq.Vector(0, 0, -1)))
     return s.cut(cone)
-
-
-def pin_knob():
-    """Plunger knob: shallow concave waist (1.2 mm) for the fingers to pull on and a
-    0.8 mm dished top for the thumb. Printed hex-socket down; flanks stay under 35 deg."""
-    import numpy as np
-    Hk, R0, depth = 16.0, 13.0, 1.2
-    zs = np.linspace(0, Hk, 33)
-    side = [(R0 - depth*math.sin(math.pi*z/Hk), z) for z in zs]
-    prof = [(0, 0)] + [(R0 - 0.6, 0)] + side[1:-1] + [(R0 - 0.8, Hk)] + [(r, Hk - 0.8*(1 - (r/(R0 - 2))**2)) for r in np.linspace(R0 - 2, 0, 12)]
-    s = cq.Workplane("XZ").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
-    s = s.cut(zcyl(0, 0, PIN6/2, -1, Hk + 1))
-    hexs = cq.Workplane("XY").polygon(6, 10.3 / math.cos(math.pi/6)).extrude(4.6).translate((0, 0, -0.01))
-    return s.cut(hexs)
 
 
 # ---------------- proxies (not printed) ----------------
