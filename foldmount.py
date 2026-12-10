@@ -840,6 +840,42 @@ def upstop_bumper(side=+1):
     return mirror_y(s) if side < 0 else s
 
 
+COUPON_T = 10.0
+COUPON_D = (-1, 0, 1)          # variant index: 1 dot = smaller, 2 dots = as in the CAD, 3 dots = larger
+
+
+def coupon_rows():
+    """(name, centre x list, y, diameters, depth or None = through, floor hole) for fit_coupon()."""
+    v = lambda base, step: [base + i*step for i in COUPON_D]
+    return [('608 pocket', [-30, 0, 30], 0.0, v(BRG_OD + BRG_FIT, 0.1), BRG_W, 16.0),
+            ('M6 insert', [-38, -22, -6], -26.0, v(INS6_D, 0.15), INS6_L + 1.0, None),
+            ('M3 insert', [12, 24, 36], -26.0, v(INS3_D, 0.1), INS3_DEPTH, None),
+            ('bushing seat', [-38, -22, -6], -44.0, v(BUSH_OD + 0.1, 0.1), COUPON_T - 2.0, BUSH_FLOOR_D),
+            ('pin hole', [12, 24, 36], -44.0, v(PIN_HOLE, 0.1), None, None),
+            ('M8 axle', [-24, -8, 8], -61.0, v(BOLT8 - 0.2, 0.2), None, None)]
+
+
+def fit_coupon():
+    """Test print for the fits (O1): each hole three times, at -1/0/+1 step around the CAD value.
+    Print it with the same settings as the parts, flat, top face up; the holes are vertical as in the
+    side plates and hangers. Dots beside each hole: 1 smaller, 2 as in the CAD, 3 larger."""
+    import shapely.geometry as _sg
+    outline = _sg.box(-50, -70, 50, 15).buffer(-6).buffer(6, join_style=1)
+    s = cq.Workplane("XY").polyline(list(outline.exterior.coords)[:-1]).close().extrude(COUPON_T)
+    s = s.edges(">Z").chamfer(0.6)
+    for name, xs, y, ds, depth, floor in coupon_rows():
+        for i, (x, d) in enumerate(zip(xs, ds)):
+            z0 = -1 if depth is None else COUPON_T - depth
+            s = s.cut(zcyl(x, y, d/2, z0, COUPON_T + 1))
+            if floor:
+                s = s.cut(zcyl(x, y, floor/2, -1, COUPON_T))
+            r = d/2 + 2.2
+            for k in range(i + 1):          # 1..3 dots on the top face, left of the hole
+                a = math.radians(150 + 30*k)
+                s = s.cut(zcyl(x + r*math.cos(a), y + r*math.sin(a), 0.6, COUPON_T - 0.5, COUPON_T + 1))
+    return s
+
+
 # ---------------- proxies (not printed) ----------------
 def table_proxy():
     t = box(-420, 0, -220, 220, UNDER, 0)

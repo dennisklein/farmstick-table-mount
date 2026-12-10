@@ -8,12 +8,13 @@ BED=256.0; GAP=6.0; RHO=1.24
 S={os.path.basename(f)[:-4]:trimesh.load(f) for f in glob.glob('out/stl/*.stl')}
 PLATES=[
  ('Plate 1 - left side plate + small parts','PLA',['side_plate_L','spool_plate','spool_cap']),
- ('Plate 2 - right side plate + small parts','PLA',['side_plate_R','inner_spacer','inner_spacer','inner_spacer','inner_spacer','spool_plate','spool_cap','pin_knob','pin_knob']),
+ ('Plate 2 - right side plate + small parts','PLA',['side_plate_R','inner_spacer','inner_spacer','inner_spacer','inner_spacer','spool_plate','spool_cap','pin_knob','pin_knob','cable_clip']),
  ('Plate 3 - platform','PLA',['platform']),
  ('Plate 4 - hangers + desk bridge','PLA',['hanger_L','hanger_R','desk_bridge']),
  ('Plate 5 - cap + x-brace + plunger housings','PLA',['cap_leg_L','cap_leg_R','cap_bridge','xbrace','plunger_housing','plunger_housing']),
  ('Plate 6 - TPU (Flex Medium 98A)','TPU',['tpu_pad','tpu_bushing','tpu_bushing','upstop','upstop','lug_pad','lug_pad']),
  ('Plate 7 - pivot tubes (use a 5 mm brim)','PLA',['tube','tube']),   # tall, thin: own plate, brim against tipping
+ ('Plate 8 - fit coupon (print this first)','PLA',['fit_coupon']),
 ]
 def build_items(fn):
     """Object names of the build items in a 3MF (what the slicer puts on the plate)."""
