@@ -61,8 +61,8 @@
  {
   "plate": "Plate 2 - right side plate + small parts",
   "material": "PLA",
-  "mass_g": 142,
-  "hours": 6.4,
+  "mass_g": 147,
+  "hours": 6.7,
   "max_height": 19.0,
   "parts": [
    {
@@ -74,17 +74,17 @@
    },
    {
     "name": "pin_knob",
-    "bed_mm2": 391,
-    "overhang_mm2": 60,
-    "height": 16.0,
-    "mass_g": 6.5
+    "bed_mm2": 305,
+    "overhang_mm2": 270,
+    "height": 18.0,
+    "mass_g": 9.2
    },
    {
     "name": "pin_knob",
-    "bed_mm2": 391,
-    "overhang_mm2": 60,
-    "height": 16.0,
-    "mass_g": 6.5
+    "bed_mm2": 305,
+    "overhang_mm2": 270,
+    "height": 18.0,
+    "mass_g": 9.2
    },
    {
     "name": "inner_spacer",
@@ -164,14 +164,14 @@
    },
    {
     "name": "hanger_L",
-    "bed_mm2": 5987,
+    "bed_mm2": 5998,
     "overhang_mm2": 25,
     "height": 12.0,
     "mass_g": 65.9
    },
    {
     "name": "hanger_R",
-    "bed_mm2": 5987,
+    "bed_mm2": 5998,
     "overhang_mm2": 25,
     "height": 12.0,
     "mass_g": 65.9
@@ -182,23 +182,23 @@
  {
   "plate": "Plate 5 - cap + x-brace + plunger housings",
   "material": "PLA",
-  "mass_g": 209,
-  "hours": 9.5,
-  "max_height": 30.0,
+  "mass_g": 212,
+  "hours": 9.6,
+  "max_height": 41.0,
   "parts": [
    {
     "name": "cap_leg_L",
-    "bed_mm2": 4698,
+    "bed_mm2": 4703,
     "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.2
+    "mass_g": 47.3
    },
    {
     "name": "cap_leg_R",
-    "bed_mm2": 4698,
+    "bed_mm2": 4703,
     "overhang_mm2": 55,
     "height": 18.0,
-    "mass_g": 47.2
+    "mass_g": 47.3
    },
    {
     "name": "cap_bridge",
@@ -216,17 +216,17 @@
    },
    {
     "name": "plunger_housing",
-    "bed_mm2": 1101,
-    "overhang_mm2": 110,
-    "height": 30.0,
-    "mass_g": 13.1
+    "bed_mm2": 1027,
+    "overhang_mm2": 123,
+    "height": 41.0,
+    "mass_g": 14.5
    },
    {
     "name": "plunger_housing",
-    "bed_mm2": 1101,
-    "overhang_mm2": 110,
-    "height": 30.0,
-    "mass_g": 13.1
+    "bed_mm2": 1027,
+    "overhang_mm2": 123,
+    "height": 41.0,
+    "mass_g": 14.5
    }
   ],
   "img": "plate_5.png"

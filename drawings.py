@@ -137,14 +137,14 @@ sheets.append(('side_plate', fig))
 fig, fr = sheet('Hanger R and cap leg R (L mirrored)', '1:1.25', 4, N, 'Hanger 12 mm, M6 heat-set inserts on the inner face. Cap leg 10 mm; the stop lug (dashed) reaches 8 mm inward.')
 ax = scaled_view(fig, 70, 112, .8, (-176, -68), (-192, -50))
 draw(ax, section('asm/hanger_R.stl', [0, 64, 0], [0, 1, 0]), lw=.6)
-hf = [('A', P, f'Ø{fm.BOLT8} pivot axle (M8)'), ('B', K, 'Ø6.7 plunger pin guide'), ('C', (K[0]+fm.PL_INS[0][0], K[1]+fm.PL_INS[0][1]), 'M3 insert, outer face'),
+hf = [('A', P, f'Ø{fm.AXLE_HOLE} pivot axle (M8), drill 8.0'), ('B', K, f'Ø{fm.PIN_GUIDE} plunger pin guide, drill 6.0'), ('C', (K[0]+fm.PL_INS[0][0], K[1]+fm.PL_INS[0][1]), 'M3 insert, outer face'),
       ('D', (K[0]+fm.PL_INS[1][0], K[1]+fm.PL_INS[1][1]), 'M3 insert, outer face'), ('E', fm.BRIDGE_BOLTS[0], f'Ø6.5 + Ø{fm.INS6_D} × {fm.INS6_L:.1f} M6 insert (inner)'), ('F', fm.BRIDGE_BOLTS[1], f'Ø6.5 + Ø{fm.INS6_D} × {fm.INS6_L:.1f} M6 insert (inner)')]
 for t, c, _ in hf: ax.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax, [c])
 dim(ax, (-170, -56), (fm.PLANK_BACK-.3, -56), 8, None, horiz=True); dim(ax, (-170, -56), (-170, -187.3), 8, None, horiz=False)
 table(fr, 14, 50, [['Hanger', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in hf], [10, 12, 12, 40], fs=5.3)
 ax2 = scaled_view(fig, 205, 112, .8, (-50, 34), (-182, 18))
 draw(ax2, section('asm/cap_leg_R.stl', [0, 63, 0], [0, 1, 0]), lw=.6); draw(ax2, section('asm/cap_leg_R.stl', [0, 54, 0], [0, 1, 0]), lw=.3, ls='--', color='#777')
-cf = [('A', H, f'Ø{fm.BOLT8} hinge axle (M8)'), ('B', L, 'Ø6.5 (optional hard lock)'), ('C', fm.SPR_C, 'M3 insert, outer face (spring)'), ('D', (fm.BR_X[0], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw'), ('E', (fm.BR_X[1], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw')]
+cf = [('A', H, f'Ø{fm.AXLE_HOLE} hinge axle (M8), drill 8.0'), ('B', L, 'Ø6.5 (optional hard lock)'), ('C', fm.SPR_C, 'M3 insert, outer face (spring)'), ('D', (fm.BR_X[0], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw'), ('E', (fm.BR_X[1], 6), 'Ø3.4 + Ø6.2 cbore, bridge screw')]
 for t, c, _ in cf: ax2.text(c[0]+3, c[1]+3, t, fontsize=6.5, color=BLUE, weight='bold'); holes_marks(ax2, [c])
 dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176), -8, None, horiz=False)
 table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
@@ -182,17 +182,23 @@ for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15)
 ax.text(0, -58, 'Pivot / cap hinge stack (section along the axle)', fontsize=6.5, ha='center', weight='bold')
 for a, b, tx in [((-Y.Y_KN0-Y.KN_T, 40), (Y.Y_KN0+Y.KN_T, 40), '140')]: dim(ax, a, b, 4, tx, horiz=True)
 # plunger section
-ax = view(fig, 150, 60, 80, 120, (40, 110), (-52, 52))
+ax = view(fig, 150, 60, 80, 120, (40, 140), (-52, 52))
 rect(ax, Y.Y_IN, Y.Y_OUT, -18, 18, '#d6e2ff'); rect(ax, Y.Y_KN0, Y.Y_KN0+Y.KN_T, -18, 18, '#cfe9df')
 rect(ax, Y.Y_IN, Y.Y_OUT, -Y.BUSH_OD/2, Y.BUSH_OD/2, '#3a3f4a')
-k1 = Y.Y_KN0+Y.KN_T
-rect(ax, k1, k1+4, -20, 20, '#5a6070'); rect(ax, k1, k1+30, -11, -6.6, '#5a6070'); rect(ax, k1, k1+30, 6.6, 11, '#5a6070'); rect(ax, k1+26, k1+30, -6.6, 6.6, '#5a6070')
-rect(ax, Y.Y_IN+5, k1+30+3, -3, 3, '#c8ccd3'); rect(ax, k1+31, k1+45, -13, 13, '#7F77DD')
-rect(ax, k1+0.2, k1+10, -5, 5, '#9aa1ad')
-for i in range(7): ax.plot([k1+10+i*2.2, k1+11.1+i*2.2], [-5.6, 5.6], lw=.5, color='#444')
-for t, x, y in [('side plate', 51, 22), ('TPU bushing', 51, -24), ('hanger', 64, 22), ('housing', 88, 24), ('2× M6 nut (collar)', 75, -26), ('spring', 88, 9), ('knob', 108, 0), ('M6×50 pin', 62, -36)]:
+k1 = Y.Y_KN0+Y.KN_T; L_, C_, R_, r_ = Y.PLG_L, Y.PLG_CH, Y.PLG_R, Y.PLG_CHR
+rect(ax, k1, k1+4, -20, 20, '#5a6070'); rect(ax, k1, k1+L_, -R_, -r_, '#5a6070'); rect(ax, k1, k1+L_, r_, R_, '#5a6070'); rect(ax, k1+C_, k1+L_, -r_, r_, '#5a6070')
+rect(ax, k1+L_, k1+L_+Y.LUG_H, Y.LUG_R[0], Y.LUG_R[1], '#5a6070'); rect(ax, k1+L_, k1+L_+Y.LUG_H, -Y.LUG_R[1], -Y.LUG_R[0], '#5a6070')
+kb = k1+L_+Y.KNOB_GAP
+rect(ax, Y.Y_KN0+Y.KN_T+Y.PIN_TIP, k1+Y.PIN_TIP+Y.PIN_L, -3, 3, '#c8ccd3')
+rect(ax, kb, kb+Y.KNOB_H, -Y.KNOB_R, -Y.LUG_R[1]-.5, '#7F77DD'); rect(ax, kb, kb+Y.KNOB_H, Y.LUG_R[1]+.5, Y.KNOB_R, '#7F77DD')
+rect(ax, kb+Y.LUG_H+.4, kb+Y.KNOB_H, -Y.LUG_R[1]-.5, Y.LUG_R[1]+.5, '#7F77DD')
+for z0 in (k1+.1, k1+5.3, kb, kb+Y.KNOB_H-5.2): rect(ax, z0, z0+5.1, -5, 5, '#9aa1ad')
+for i in range(7): ax.plot([k1+10.4+i*2.6, k1+11.6+i*2.6], [-5.6, 5.6], lw=.5, color='#444')
+for t, x, y in [('side plate', 51, 22), ('TPU bushing', 51, -24), ('hanger', 64, 22), ('housing', 92, 24), ('2× M6 nut (collar)', 76, -26), ('spring', 92, 8.5),
+                ('lug', k1+L_+4, 15), ('knob', kb+9, 18), ('2× M6 nut', kb+9, -20), (f'M6 rod {Y.PIN_L:.0f} (A2)', 62, -36)]:
     ax.text(x, y, t, fontsize=5.6, ha='center')
-ax.text(75, -50, 'Plunger (engaged, in use)', fontsize=6.5, ha='center', weight='bold')
+dim(ax, (Y.Y_KN0, -14), (Y.Y_KN0+Y.KN_T+Y.PIN_TIP, -14), -3, f'{-(Y.KN_T+Y.PIN_TIP):g}', fs=5.5, horiz=True)
+ax.text(90, -50, f'Plunger (engaged). Park: pull {Y.PARK_LIFT:g} mm, turn 90°, knob rests on the lugs', fontsize=6.2, ha='center', weight='bold')
 # pad lip detail 4:1
 ax = view(fig, 236, 70, 50, 90, (fm.PAD['x1']-9, fm.PAD['x1']+3.5), (-1.2, 3.5*2.5+1.2))
 p = fm.PAD; zl, zc = p['lip_t'], p['lip_t']+p['chamber']

@@ -79,7 +79,10 @@ for pi,(title,mat,names) in enumerate(PLATES):
     placed=pack(names)
     fig=plt.figure(figsize=(12,5.6)); ax=fig.add_subplot(121); ax3=fig.add_subplot(122,projection='3d')
     ax.add_patch(plt.Rectangle((0,0),BED,BED,fill=True,color='#2a2d33')); ax.add_patch(plt.Rectangle((0,0),BED,BED,fill=False,color='#888',lw=1))
-    tiles=[[(i*16,j*16,-0.6),((i+1)*16,j*16,-0.6),((i+1)*16,(j+1)*16,-0.6),(i*16,(j+1)*16,-0.6)] for i in range(16) for j in range(16)]
+    # bed tiles as two triangles each: all polygons in the collection must have 3 vertices, because
+    # matplotlib pads ragged polygon lists with uninitialised values (random NaN/overflow in autoscale)
+    tiles=[t for i in range(16) for j in range(16) for t in (
+        [(i*16,j*16,-0.6),((i+1)*16,j*16,-0.6),((i+1)*16,(j+1)*16,-0.6)], [(i*16,j*16,-0.6),((i+1)*16,(j+1)*16,-0.6),(i*16,(j+1)*16,-0.6)])]
     P3=[np.array(t) for t in tiles]; C3=[(0.23,0.24,0.27,1.0)]*len(tiles)   # bed + parts in ONE collection so per-face depth sorting works
     rows=[]; tot=0
     for i,(n,m) in enumerate(placed):

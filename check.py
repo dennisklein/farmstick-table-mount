@@ -6,16 +6,18 @@ parts = fm.build_all()
 t,p = fm.table_proxy()
 parts['table']=t; parts['plank']=p; parts['stick']=fm.stick_proxy()
 parts['tpu_pad']=fm.tpu_pad(True)   # tpu_pad_asm (viewer only, not in collision lists)
-ph=fm.plunger_housing().val()
+park={}
 for side,sg in (('R',1),('L',-1)):
-    v=ph.rotate(cq.Vector(0,0,0),cq.Vector(1,0,0),-90*sg)   # z -> +y (R) / -y (L)
-    v=v.translate(cq.Vector(fm.K[0], sg*(fm.Y_KN0+fm.KN_T), fm.K[1]))
-    parts['plunger_'+side]=cq.Workplane().add(v)
+    parts['plunger_'+side],parts['knob_'+side],parts['pin_'+side]=fm.plunger_asm(sg,park=False)   # engaged (viewer, pin-in-hole check)
+    park['knob_'+side],park['pin_'+side]=fm.plunger_asm(sg,park=True)[1:]                         # parked: the fold sweep
 M={}
 for k,v in parts.items():
     fn=f'asm/{k}.stl'; cq.exporters.export(v, fn, tolerance=0.1, angularTolerance=0.15)   # fine enough for smooth shading in the viewer
     M[k]=trimesh.load(fn)
-fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','table','plank','plunger_L','plunger_R']
+MP={}
+for k,v in park.items():
+    fn=f'/tmp/park_{k}.stl'; cq.exporters.export(v, fn, tolerance=0.1, angularTolerance=0.15); MP[k]=trimesh.load(fn)
+fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','table','plank','plunger_L','plunger_R','knob_L','knob_R','pin_L','pin_R']   # knobs and pins parked in hits()
 frame=['side_plate_L','side_plate_R','xbrace','platform','stick']
 cap=['cap_leg_L','cap_leg_R','cap_bridge','hinge_tube']
 def R(a,pt): return trimesh.transformations.rotation_matrix(np.radians(a),[0,1,0],[pt[0],0,pt[1]])
@@ -43,7 +45,7 @@ def hits(th,ph,only=None):
     for k,m in moving(th,ph):
         if only and k not in only: continue
         for f in fixed:
-            v=vol(m,M[f])
+            v=vol(m,MP.get(f,M[f]))
             if v>1: h.append(f"{k}x{f}:{v:.0f}")
     return h
 FAILS=[]
@@ -83,6 +85,12 @@ if __name__=='__main__':
         for a in range(0,int(fm.CAP_OPEN)+1,2):
             if not hits(th,a,only=cap): need_a=a; break
         print(" fold",th,"cap>=",need_a); need(need_a is not None,f'fold {th}: the cap cannot pass the table edge')
+    print("plunger pins engaged (in the side plate holes): overlap with the plates")
+    for th in (0,fm.FOLD):
+        ov={s:vol(M['pin_'+s],M['side_plate_'+s].copy().apply_transform(R(th,fm.P))) for s in 'LR'}
+        print(" fold",th,["%s %.2f"%kv for kv in ov.items()]); need(max(ov.values())<=0.5,f'fold {th}: engaged pin hits the plate {ov}')
+    print("past the folded position, pins parked (what stops the frame):")
+    for th in (fm.FOLD+2,fm.FOLD+5,fm.FOLD+10): print(" fold",th,hits(th,0))
     for th,a in ((0,0),(0,fm.CAP_OPEN),(140,0)):
         L=springs(th,a)[0][2]; print(" spring length at fold",th,"cap",a,": %.1f"%L)
         lo,hi=getattr(fm,'SPR_FREE',35.0),getattr(fm,'SPR_MAX',60.0)   # extension spring: free length .. max stretch

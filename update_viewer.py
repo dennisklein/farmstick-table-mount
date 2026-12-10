@@ -1,10 +1,10 @@
 """Pack assembly meshes + plate/drawing images for the 3D page and patch its text (v4)."""
 import trimesh, numpy as np, base64, json, sys, shutil, glob
 sys.path.insert(0, '.'); import foldmount as fm
-names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
+names = ['table', 'plank', 'desk_bridge', 'hanger_L', 'hanger_R', 'plunger_L', 'plunger_R', 'knob_L', 'knob_R', 'pivot_tube', 'side_plate_L', 'side_plate_R', 'xbrace',
          'platform', 'stick', 'cap_leg_L', 'cap_leg_R', 'cap_bridge', 'hinge_tube', 'tpu_pad']
 out = {'P': fm.P, 'H': fm.H, 'K': fm.K, 'fold': fm.FOLD, 'capOpen': fm.CAP_OPEN, 'C': fm.SPR_C, 'S': fm.SPR_S, 'SY': fm.SPR_Y, 'BB': fm.BRIDGE_BOLTS,
-       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_IN - 0.2, 'BUSH': fm.BUSH_OD,
+       'INS': fm.PL_INS, 'BRX': fm.BR_X, 'PLH': fm.PL_HOLES, 'RIBIN': fm.Y_IN - 8.2, 'XBH': fm.XB_HOLES, 'XBY': fm.Y_IN - 0.2, 'BUSH': fm.BUSH_OD, 'PIN': {'tip': fm.PIN_TIP, 'L': fm.PIN_L, 'park': fm.PARK_LIFT, 'ride': fm.PIN_ENG},
        'Y': {'in': fm.Y_IN, 'out': fm.Y_OUT, 'kn0': fm.Y_KN0, 'kn1': fm.Y_KN0+fm.KN_T, 'cap1': fm.Y_KN0+fm.CAPLEG_T, 'cheek': fm.Y_KN0+fm.KN_T+0.3+fm.CHEEK_T}, 'parts': {}}
 Q = 20                                        # positions in 1/20 mm as int16 (range +-1638 mm)
 out['Q'] = Q
@@ -39,7 +39,7 @@ rep("const COL={plunger:", "const COL={tpu_pad:'#23262d',bushing:'#23262d',plung
 rep(" hanger:['Hanger (×2)','Bolted to the bridge, resting against the plank. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],",
     " hanger:['Hanger (L/R)','Presses up against the bridge and rests against the plank. Bolted through the bridge cheek from the side into an M6 heat-set insert on its inner face. Holds the main pivot bolt and a plunger. A frame around one big window, from the optimisation.'],\n tpu_pad:['TPU pad','Snaps in under a 0.8 mm lip in the cap bridge (glue as well). Stands 0.5 mm proud for grip and protects the tabletop.'],\n bushing:['TPU bushing (×2)','In the side plate\\u2019s in-use plunger hole. Holds the pin without rattle and gives a little, so the plunger and the spring-loaded cap never fight.'],")
 rep(" plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. Clicks into one hole in use and another folded. Pull the knob to release.'],",
-    " plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release.'],")
+    " plunger:['Plunger (×2)','Spring-loaded pin through the hanger into the side plate. In use it sits in a TPU bushing, which gives a little; folded it clicks into a plain hole. Pull the knob to release; pull and turn it a quarter turn to park it, and the pin stays out.'],")
 rep(" desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Both hangers bolt to its ends from the side, so they are aligned and tied together.'],",
     " desk_bridge:['Desk bridge','Screwed to the tabletop first, pushed against the back of the plank. Two cheeks reach down outside the hangers; the hangers bolt to them from the side, 30 mm below the tabletop, so they are aligned and tied together.'],")
 rep(" bbolt:['Bridge bolt (×4)','M6×35 from the side, through the hanger into a nut in the bridge.'],",
