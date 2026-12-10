@@ -17,7 +17,7 @@ for k,v in parts.items():
 MP={}
 for k,v in park.items():
     fn=f'/tmp/park_{k}.stl'; cq.exporters.export(v, fn, tolerance=0.1, angularTolerance=0.15); MP[k]=trimesh.load(fn)
-fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','cable_clip','table','plank','plunger_L','plunger_R','knob_L','knob_R','pin_L','pin_R']   # knobs and pins parked in hits()
+fixed=['hanger_L','hanger_R','desk_bridge','pivot_tube','cable_clip','upstop_L','upstop_R','table','plank','plunger_L','plunger_R','knob_L','knob_R','pin_L','pin_R']   # knobs and pins parked in hits()
 frame=['side_plate_L','side_plate_R','xbrace','platform','stick']
 cap=['cap_leg_L','cap_leg_R','cap_bridge','hinge_tube']
 def R(a,pt): return trimesh.transformations.rotation_matrix(np.radians(a),[0,1,0],[pt[0],0,pt[1]])
@@ -54,7 +54,7 @@ def need(ok,msg):
     if not ok: FAILS.append(msg); print('  FAIL:',msg)
     return ok
 FOLD_CLOSED_OK={10}   # cap shut at fold 10 hits the table: the user holds the cap open there (the table edge opens it on the way up)
-STOP_FREE=(-2,0,fm.CAP_OPEN); STOP_HIT=(-4,fm.CAP_OPEN+3)     # closed stop: contact starts at about -3.5 deg, clear at -4; open stop past CAP_OPEN
+STOP_FREE=(-5,-2,0,fm.CAP_OPEN); STOP_HIT=(-6.5,fm.CAP_OPEN+3)   # closed stop: the PLA lug meets the plate at about -5.8 deg (through the 1 mm TPU strip LUG_PAD on its bottom face at about -3.5); open stop past CAP_OPEN
 if __name__=='__main__':
     bad=[k for k,m in M.items() if not m.is_watertight]
     print("watertight issues:",bad); need(not bad,f'not watertight: {bad}')

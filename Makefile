@@ -5,6 +5,7 @@ PY ?= python3
 check:
 	$(PY) holecheck.py
 	$(PY) check.py
+	$(PY) capcheck.py
 
 export:
 	$(PY) export.py

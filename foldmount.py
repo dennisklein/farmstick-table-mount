@@ -50,9 +50,18 @@ P = (-95.0, PLANK_BOTTOM - 25.0)   # main pivot  (-95, -135)
 H = (15.0, P[1])                   # cap hinge, at the plate's corner (15, -135)
 L = (15.0, P[1] - 27.0)            # cap lock-pin hole, on the down leg
 CAP_OPEN = 30.0                    # cap opening, limited by the stop lug (keeps clear of the stick grip)
-SPR_C = (8.0, -170.0)              # spring post on the cap leg (tail, below the hinge)
-SPR_S = (31.0, -200.5)             # spring post on the side plate's front chord
+SPR_C = (3.0, -161.0)              # spring post on the cap leg (tail, below the hinge)
+SPR_S = (34.5, -229.0)             # spring post on the side plate's front upright
 SPR_Y = 73.0                       # spring runs in this plane, outside the cap legs
+# Cap spring: two extension springs 1.0 x 8 x 35 (wire x OD x length, music wire, max 2.5 kg)
+# hooked together in series, one chain per side. Rate and initial tension are estimates
+# (G 79 GPa, about 21 coils); capcheck.py checks the chain against them.
+SPR_N = 2                          # springs in series per side
+SPR_FREE = 69.0                    # chain length, groove to groove, unloaded
+SPR_RATE = 1.38 / SPR_N            # N/mm
+SPR_FI = (3.0, 6.0)                # initial tension range, N
+SPR_FLIM = 20.0                    # keep the force below this (rated 24.5 N)
+SPR_MAX = SPR_FREE + (SPR_FLIM - SPR_FI[0]) / SPR_RATE   # longest allowed chain, mm
 BUSH_OD, BUSH_ID = 10.0, 6.0          # TPU bushing in the deployed plunger hole
 PIN_HOLE = 6.1                     # plunger pin holes in the side plate (pin = M6 bolt)
 PL_INS_R = 14.5                    # M3 inserts for the plunger housing: radius around K, outside the housing body
@@ -443,18 +452,30 @@ def inner_spacer():
     return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, L_ + 1))
 
 
-CAP_TOP = 12.0
-BR_X = (-30.0, 12.0)          # bridge bolt X positions, at Z=6
+CAP_Z0 = 0.8                  # underside of cap bridge and cap legs above the tabletop at cap 0 deg:
+                              # the TPU pad (0.5 proud) then sits flat, 0.3 mm above the nominal top
+CAP_TOP = 12.0                # cap bridge height (top at CAP_Z0 + CAP_TOP)
+BR_X = (-30.0, 12.0)          # bridge bolt X positions
+BR_Z = CAP_Z0 + 6.0           # bridge bolt height
 
 
 def cap_leg_profile():
     import shapely.geometry as _sg, shapely.ops as _so
-    parts = [_sg.Polygon([(UP_X[0], L[1] - 12), (UP_X[1], L[1] - 12), (UP_X[1], CAP_TOP), (UP_X[0], CAP_TOP)]),
-             _sg.Polygon([(-39, 0), (UP_X[1], 0), (UP_X[1], CAP_TOP), (-45, CAP_TOP), (-45, 6)]),
+    z0, zt = CAP_Z0, CAP_Z0 + CAP_TOP
+    parts = [_sg.Polygon([(UP_X[0], L[1] - 12), (UP_X[1], L[1] - 12), (UP_X[1], zt), (UP_X[0], zt)]),
+             _sg.Polygon([(-39, z0), (UP_X[1], z0), (UP_X[1], zt), (-45, zt), (-45, z0 + 6)]),
              _sg.Point(H).buffer(15, 64),
              _sg.Polygon([(UP_X[0] + 2, -177), (UP_X[0] + 2, -154), (-13.5, -163), (-13.5, -177)])]   # tail: 1.5 mm margin around the stop lug's root
     p = _so.unary_union(parts)
     return p.buffer(2.5, join_style=1).buffer(-2.5, join_style=1).buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
+
+
+LUG_PAD = 1.0                 # TPU strip glued on the lug's bottom face: damps the closed stop (cap released away from the table)
+
+
+def lug_pad():
+    """TPU strip for the lug's bottom face (the face that meets the plate at the closed stop), printed flat."""
+    return box(0, 9.0, 0, 8.0, 0, LUG_PAD)
 
 
 def cap_leg(side=+1):
@@ -464,12 +485,13 @@ def cap_leg(side=+1):
     s = s.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_DEPTH, y1 + 1))   # spring spool insert
     for x in BR_X:
-        s = s.cut(ycyl(x, 6, 3.4/2, y0 - 1, y1 + 1))
-        s = s.cut(ycyl(x, 6, 3.1, y1 - 3, y1 + 1))          # M3 head counterbore
+        s = s.cut(ycyl(x, BR_Z, 3.4/2, y0 - 1, y1 + 1))
+        s = s.cut(ycyl(x, BR_Z, 3.1, y1 - 3, y1 + 1))       # M3 head counterbore
     # stop lug, reaching in over the side plate: its front face sits 0.6 mm behind the
     # plate's down-leg edge (closed stop); its top corner meets the arm underside at CAP_OPEN
     xe = lambda z: UP_X[0] + (-8 - UP_X[0]) * (ARM_Z[0] - z) / (ARM_Z[0] + 235)
-    lug = [(-12, -175), (xe(-175) - 0.6, -175), (xe(-165) - 0.6, -165), (-12, -165)]
+    zb = -175 + LUG_PAD                                              # room for the TPU strip on the bottom face (the closed stop)
+    lug = [(-12, zb), (xe(zb) - 0.6, zb), (xe(-165) - 0.6, -165), (-12, -165)]
     lug = list(_round(lug, STOP_R).exterior.coords)[:-1]           # R 2 corners: the plate's stop notches get the same radius
     s = s.union(prism(lug, Y_IN + 5, y0 + 2.0))                   # root runs 2 mm into the leg, past the 1 mm chamfer
     if side < 0:
@@ -498,33 +520,45 @@ def cap_bridge():
         s = s.cut(tear_y(x, 6, INS3_D/2, w - INS3_DEPTH, w + 1, up=-1))
         s = s.cut(tear_y(x, 6, INS3_D/2, -w - 1, -w + INS3_DEPTH, up=-1))
     s = cap_bridge_pocket(s)
-    return s
+    return s.translate((0, 0, CAP_Z0))
 
 
 PAD = dict(x0=-36.0, x1=20.0, w=47.0, lip=1.0, lip_t=0.8, chamber=1.4, proud=0.5, gap=0.15)
-# TPU grip pad under the cap bridge: the pocket has a 0.8 mm lip that overhangs the
-# chamber by 1 mm all round; the pad's flange snaps in under it (glue as well).
+# TPU grip pad under the cap bridge: a dovetail pocket. The opening is 1 mm smaller all round
+# than the chamber; the walls run out at 45 deg over the lip height (lip = lip_t + 0.2), then
+# straight to the roof. Printed bridge-underside up, the 45 deg walls need no support.
+# The pad's flange has the same 45 deg edge and snaps in (glue as well).
+
+
+def _frustum(x0, x1, w, d, z0, z1):
+    """Box x0..x1, -w..w at z0 that grows by d on every side at z1 (45 deg if d = z1 - z0)."""
+    a = cq.Workplane("XY").workplane(offset=z0).center((x0 + x1)/2, 0).rect(x1 - x0, 2*w)
+    return a.workplane(offset=z1 - z0).rect(x1 - x0 + 2*d, 2*w + 2*d).loft()
 
 
 def cap_bridge_pocket(s):
     p = PAD
-    s = s.cut(box(p['x0'], p['x1'], -p['w'], p['w'], p['lip_t'] - 0.01, p['lip_t'] + p['chamber']))       # chamber
-    return s.cut(box(p['x0'] + p['lip'], p['x1'] - p['lip'], -p['w'] + p['lip'], p['w'] - p['lip'], -1, p['lip_t'] + 0.01))  # opening
+    zr = p['lip_t'] + p['chamber']                                  # roof
+    s = s.cut(box(p['x0'], p['x1'], -p['w'], p['w'], p['lip'] - 0.01, zr))                       # chamber
+    s = s.cut(_frustum(p['x0'] + p['lip'], p['x1'] - p['lip'], p['w'] - p['lip'], p['lip'], 0, p['lip']))   # 45 deg dovetail
+    return s.cut(box(p['x0'] + p['lip'], p['x1'] - p['lip'], -p['w'] + p['lip'], p['w'] - p['lip'], -1, 0.01))
 
 
 def tpu_pad(installed=False):
     """Flange (in the chamber) + body (through the lip opening, 0.5 mm proud).
     Built flange-down for printing; installed=True places it in the cap bridge."""
     p, g = PAD, PAD['gap']
-    fl_t = p['chamber'] - 0.1
-    body_t = p['lip_t'] + p['proud']
+    zr = p['lip_t'] + p['chamber']
+    fl_t = zr - p['lip'] - 0.05                                     # straight part of the flange (0.05 below the roof)
+    body_t = p['proud']
     fl = box(p['x0'] + g, p['x1'] - g, -p['w'] + g, p['w'] - g, 0, fl_t)
-    bd = box(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g, fl_t - 0.01, fl_t + body_t)
-    s = fl.union(bd)
-    if installed:   # flip: body down, flange top at chamber roof
-        s = s.mirror("XY").translate((0, 0, p['lip_t'] + p['chamber'] - 0.1 + 0.0))
+    dv = _frustum(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, p['w'] - p['lip'] - g, p['lip'], 0, p['lip']).mirror("XY").translate((0, 0, fl_t + p['lip']))
+    bd = box(p['x0'] + p['lip'] + g, p['x1'] - p['lip'] - g, -p['w'] + p['lip'] + g, p['w'] - p['lip'] - g, fl_t + p['lip'] - 0.01, fl_t + p['lip'] + body_t)
+    s = fl.union(dv).union(bd)
+    if installed:   # flip: body down, flange top 0.05 below the chamber roof
+        s = s.mirror("XY")
         bb = s.val().BoundingBox()
-        s = s.translate((0, 0, (p['lip_t'] + p['chamber']) - bb.zmax - 0.05))
+        s = s.translate((0, 0, CAP_Z0 + zr - 0.05 - bb.zmax))
     return s
 
 
@@ -773,6 +807,29 @@ def tpu_bushing():
     return s.cut(cone)
 
 
+UPSTOP = dict(x0=-61.0, x1=-49.0, y0=Y_IN + 1.5, y1=Y_OUT - 1.5, angle=-2.0)
+# Deploy stop: a TPU block glued under the plank above each side plate's arm. The plate's top
+# edge meets it when the frame swings UPSTOP['angle'] past the deployed position, so the
+# deploy swing ends at a stop and the plunger pins drop into their holes.
+
+
+def upstop_gap():
+    """Height of the bumper: plank underside to the plate's top edge, rotated to the stop angle."""
+    import shapely.geometry as _sg, shapely.affinity as _sa
+    plate = _sg.Polygon(json.load(open(PROFILE_FILE))["exterior"])
+    pr = _sa.rotate(plate, -UPSTOP['angle'], origin=P)              # world rotation about +Y = clockwise in X-Z
+    top = max(_sg.LineString([(x, PLANK_BOTTOM - 40), (x, PLANK_BOTTOM)]).intersection(pr).bounds[3]
+              for x in [UPSTOP['x0'] + i*0.5 for i in range(int((UPSTOP['x1'] - UPSTOP['x0'])/0.5) + 1)])
+    return PLANK_BOTTOM - top
+
+
+def upstop_bumper(side=+1):
+    """In place under the plank (world frame). Chamfered 1 mm on the bottom edges."""
+    u, t = UPSTOP, upstop_gap()
+    s = box(u['x0'], u['x1'], u['y0'], u['y1'], PLANK_BOTTOM - t, PLANK_BOTTOM).edges("<Z").chamfer(1.0)
+    return mirror_y(s) if side < 0 else s
+
+
 # ---------------- proxies (not printed) ----------------
 def table_proxy():
     t = box(-420, 0, -220, 220, UNDER, 0)
@@ -808,6 +865,7 @@ def build_all():
         "xbrace": xbrace(),
         "platform": platform(),
         "cable_clip": cable_clip().translate((P[0], 0, P[1])),
+        "upstop_L": upstop_bumper(-1), "upstop_R": upstop_bumper(+1),
     }
     return parts
 
