@@ -25,12 +25,14 @@ PLANK_BOTTOM = UNDER - PLANK_H
 BRG_OD, BRG_W = 22.0, 7.0
 BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
 BOLT6 = 6.5           # M6 clearance
-BOLT8 = 8.5           # M8 clearance: pivot and cap hinge axles (8.8 threaded rod, fits the 608 bore)
+BOLT8 = 8.5           # M8 clearance: tube and spacer bores (8.4) are derived from it
+AXLE_HOLE = 8.1       # M8 axle holes in hangers and cap legs: print 8.1, drill 8.0 (no play on the threaded rod)
 NUT6_AF, NUT6_T = 10.2, 5.2
 INS3_D, INS3_L, INS3_W = 4.0, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2, length, min. wall
 INS3_DEPTH = INS3_L + 1.0                # hole depth: insert length + 1 mm
 INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
 PIN6 = 6.4            # M6 clearance (lock pin)
+PIN_GUIDE = 6.1       # plunger pin guide in the hanger: print 6.1, drill 6.0 (this hole sets the play)
 
 # ---------------- frame layout ----------------
 GAP = 90.0                         # clear gap between side plates
@@ -255,8 +257,8 @@ def hanger(side=+1):
     prof = json.load(open(HANGER_FILE))
     holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]
     s = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
-    s = s.cut(ycyl(P[0], P[1], BOLT8/2, y0 - 1, y1 + 1))
-    s = s.cut(ycyl(K[0], K[1], 6.7/2, y0 - 1, y1 + 1))          # plunger pin guide
+    s = s.cut(ycyl(P[0], P[1], AXLE_HOLE/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(K[0], K[1], PIN_GUIDE/2, y0 - 1, y1 + 1))    # plunger pin guide
     for dx, dz in PL_INS:
         s = s.cut(ycyl(K[0] + dx, K[1] + dz, INS3_D/2, y1 - INS3_DEPTH, y1 + 1))
     for bx, bz in BRIDGE_BOLTS:                                 # M6 from the bridge cheek into a heat-set insert on the inner face
@@ -358,7 +360,7 @@ def cap_leg_profile():
 def cap_leg(side=+1):
     y0, y1 = Y_KN0, Y_KN0 + CAPLEG_T
     s = profile_solid(cap_leg_profile(), y0, y1, 1.0)
-    s = s.cut(ycyl(H[0], H[1], BOLT8/2, y0 - 1, y1 + 1))
+    s = s.cut(ycyl(H[0], H[1], AXLE_HOLE/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(L[0], L[1], BOLT6/2, y0 - 1, y1 + 1))
     s = s.cut(ycyl(SPR_C[0], SPR_C[1], INS3_D/2, y1 - INS3_DEPTH, y1 + 1))   # spring spool insert
     for x in BR_X:
