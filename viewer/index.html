@@ -132,28 +132,79 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
 .kpi{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px}
 .kpi .big{font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;color:var(--co2)}
 .kpi .lab{font-size:13px;color:var(--mut)}
+.lpw{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.lpw svg{width:100%;height:auto;display:block}
+.lpT{fill:var(--zone);stroke:var(--line)}.lpF{fill:var(--line);stroke:var(--mut);stroke-width:.6}.lpM{fill:var(--hi);stroke:var(--co2);stroke-width:.8}
+.lpS{fill:none;stroke:var(--mut);stroke-width:.8;stroke-dasharray:3 2}.lpC{fill:none;stroke:var(--mut);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.lpC.on{stroke:var(--co2)}
+.lpD{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}.lpL{font:600 11px Inter,sans-serif;fill:var(--ink);text-anchor:middle}
+.lpP{stroke:var(--ink);stroke-width:2}.lpR{stroke:var(--co2);stroke-width:2.4}.lpV{font:600 12px Inter,sans-serif;fill:var(--ink)}.lpH{font:600 13px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
+.grp td{background:var(--zone);font-weight:600}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Structural analysis: the truss plate is 3–10× stiffer and 5% lighter</h2>
   <p style="max-width:80ch;margin:0">I loaded the frame with the stick's weight, a 40 N push or pull at the grip, a 40 N side push, a 60 N hand resting on top, and a 300 N lean on the platform's front edge (misuse). A topology optimisation then placed material where those loads flow, inside the space the fold, the cap lug, the plank and the table leave free. The result is a truss of triangles, as you guessed, though not a uniform pattern: the chords and diagonals follow the load paths. The hanger was optimised the same way and became a stiff frame around one big window.</p>
-  <div class="kpis">
-    <div class="kpi"><div class="big">1.1 mm</div><div class="lab">frame deflection at the grip with a 60 N hand (v2 layout: 7.4 mm)</div></div>
-    <div class="kpi"><div class="big">14.2 MPa</div><div class="lab">peak plate stress at the 300 N misuse load (v2: 59 MPa, would break)</div></div>
-    <div class="kpi"><div class="big">143 cm³</div><div class="lab">side plate volume (v2 layout: 150 cm³)</div></div>
-    <div class="kpi"><div class="big">55 mm</div><div class="lab">plunger distance from the pivot, up from 30 mm: half the pin force and half the play</div></div>
-  </div>
+  <div class="kpis" id="kpis"></div>
   <div class="figs">
     <figure><img src="topo.png" alt="Topology optimisation result of the side plate: a truss of chords and diagonals between pivot, plunger, cap hinge and platform bolts"><figcaption>Topology optimisation of the side plate. Red areas are kept free for the fold, the cap lug, the plank and the platform.</figcaption></figure>
     <figure><img src="vm_compare.png" alt="Von Mises stress maps of the v2 plate and the optimised plate under a 60 N hand load"><figcaption>Stress with a 60 N hand resting on the stick. The v2 plate bends at the arm corner; the truss spreads the load.</figcaption></figure>
   </div>
+  <h3 style="margin:20px 0 8px;font-size:18px">Two load paths for a downward load</h3>
+  <p style="max-width:80ch;margin:0 0 12px">A hand on the stick turns the frame about the pivot. Two things can stop it. Path A: the plunger pins hold the side plates on the hangers. Path B: the cap is a hook over the table edge. With friction under its TPU pad the hook locks itself and carries the load, and the pins get little. The real mount shares the load between the two paths, and the share depends on fits that nobody can predict. Thus each part is checked for both paths.</p>
+  <div class="figs">
+    <figure><div class="lpw" id="pathSvg">
+    <svg viewBox="0 0 271 254" role="img" aria-labelledby="pathCap">
+      <defs><marker id="lpA1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--co2)"/></marker><marker id="lpA0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>
+      <rect x="2.0" y="69.6" width="114.7" height="24.8" class="lpT"/>
+      <rect x="70.8" y="94.4" width="16.1" height="43.4" class="lpT"/>
+      <polygon points="11.3,94.4 70.5,94.4 70.5,104.3 68.3,148.9 62.1,163.8 37.3,184.9 23.7,181.2 22.5,168.8 11.3,108.0" class="lpF"/>
+      <polygon points="47.3,146.4 57.8,141.5 127.9,142.7 135.9,150.2 142.1,215.9 142.1,232.0 117.9,246.9 109.9,245.6 109.9,215.9 78.3,196.0 34.9,184.9 24.9,176.2 31.1,167.5 44.8,161.3" class="lpM"/>
+      <rect x="110.5" y="218.4" width="148.8" height="3.7" class="lpM"/>
+      <rect x="144.6" y="171.9" width="114.7" height="46.5" rx="3" class="lpS"/>
+      <rect x="189.9" y="75.8" width="24.2" height="96.1" rx="6" class="lpS"/>
+      <polyline points="126.0,153.3 126.0,65.8 88.8,65.8" class="lpC"/>
+      <circle cx="57.8" cy="153.3" r="3.2" class="lpD"/><text x="57.8" y="142.3" class="lpL">P</text>
+      <circle cx="126.0" cy="153.3" r="3.2" class="lpD"/><text x="136.0" y="157.3" class="lpL">H</text>
+      <circle cx="31.7" cy="175.2" r="3.2" class="lpD"/><text x="29.7" y="189.2" class="lpL">K</text>
+      <line x1="201.9" y1="31.1" x2="201.9" y2="73.3" class="lpP" marker-end="url(#lpA0)"/><text x="207.2" y="44.8" class="lpV" text-anchor="start" id="lpAload">60 N</text>
+      <line x1="7.0" y1="145.8" x2="31.7" y2="175.2" class="lpR" marker-end="url(#lpA1)"/><text x="3.2" y="142.7" class="lpV" text-anchor="start" id="lpApin">157 N</text>
+      <line x1="78.6" y1="185.6" x2="57.8" y2="153.3" class="lpR" marker-end="url(#lpA1)"/><text x="84.5" y="191.1" class="lpV" text-anchor="start" id="lpApiv">189 N</text>
+      <text x="2" y="15" class="lpH" id="lpAh">A: the pins carry</text>
+    </svg>
+    <svg viewBox="0 0 271 254" role="img" aria-labelledby="pathCap">
+      <defs><marker id="lpB1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--co2)"/></marker><marker id="lpB0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>
+      <rect x="2.0" y="69.6" width="114.7" height="24.8" class="lpT"/>
+      <rect x="70.8" y="94.4" width="16.1" height="43.4" class="lpT"/>
+      <polygon points="11.3,94.4 70.5,94.4 70.5,104.3 68.3,148.9 62.1,163.8 37.3,184.9 23.7,181.2 22.5,168.8 11.3,108.0" class="lpF"/>
+      <polygon points="47.3,146.4 57.8,141.5 127.9,142.7 135.9,150.2 142.1,215.9 142.1,232.0 117.9,246.9 109.9,245.6 109.9,215.9 78.3,196.0 34.9,184.9 24.9,176.2 31.1,167.5 44.8,161.3" class="lpM"/>
+      <rect x="110.5" y="218.4" width="148.8" height="3.7" class="lpM"/>
+      <rect x="144.6" y="171.9" width="114.7" height="46.5" rx="3" class="lpS"/>
+      <rect x="189.9" y="75.8" width="24.2" height="96.1" rx="6" class="lpS"/>
+      <polyline points="126.0,153.3 126.0,65.8 88.8,65.8" class="lpC on"/>
+      <circle cx="57.8" cy="153.3" r="3.2" class="lpD"/><text x="67.8" y="165.3" class="lpL">P</text>
+      <circle cx="126.0" cy="153.3" r="3.2" class="lpD"/><text x="136.0" y="157.3" class="lpL">H</text>
+      <circle cx="31.7" cy="175.2" r="3.2" class="lpD"/><text x="29.7" y="189.2" class="lpL">K</text>
+      <line x1="201.9" y1="31.1" x2="201.9" y2="73.3" class="lpP" marker-end="url(#lpB0)"/><text x="207.2" y="44.8" class="lpV" text-anchor="start" id="lpBload">60 N</text>
+      <line x1="116.7" y1="67.1" x2="112.9" y2="32.6" class="lpR" marker-end="url(#lpB1)"/><text x="120.4" y="42.3" class="lpV" text-anchor="start" id="lpBcap">79 N</text>
+      <line x1="50.6" y1="118.0" x2="57.8" y2="153.3" class="lpR" marker-end="url(#lpB1)"/><text x="44.8" y="126.6" class="lpV" text-anchor="end" id="lpBpiv">40 N</text>
+      <text x="2" y="15" class="lpH" id="lpBh">B: the cap carries</text>
+    </svg>
+    </div><figcaption id="pathCap">Forces on one side with a 60 N hand on the stick (weight included). Left: the pins carry. Right: the cap carries.</figcaption></figure>
+    <figure><img src="vm_paths.png" alt="Von Mises stress maps of the side plate at the 300 N misuse load for the two load paths"><figcaption>Stress in the side plate at the 300 N misuse load. Left: the pins carry. Right: the cap carries.</figcaption></figure>
+  </div>
+  <p class="small" style="margin-top:12px" id="capNote"></p>
+  <h3 style="margin:20px 0 8px;font-size:18px">Forces per side and load case</h3>
+  <div class="scroll"><table><thead><tr><th>Load case</th><th class="n">Pins carry: pin</th><th class="n">Pins carry: pivot</th><th class="n">Cap carries: cap leg</th><th class="n">Cap carries: pivot</th></tr></thead><tbody id="paths"></tbody></table></div>
   <h3 style="margin:20px 0 8px;font-size:18px">Side plate, per load case (each case includes the stick's weight)</h3>
-  <div class="scroll"><table><thead><tr><th>Load case</th><th class="n">Grip deflection v2</th><th class="n">Grip deflection, truss</th><th class="n">Peak stress v2</th><th class="n">Peak stress, truss</th><th class="n">Plunger force</th><th class="n">Pivot force</th></tr></thead><tbody id="cmp"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Load case</th><th class="n">Grip deflection v2</th><th class="n">Grip deflection, truss</th><th class="n">Member stress v2</th><th class="n">Member stress, truss</th><th class="n">Element maximum, truss</th><th class="n">Plunger force</th><th class="n">Pivot force</th></tr></thead><tbody id="cmp"></tbody></table></div>
   <h3 style="margin:20px 0 8px;font-size:18px">Joints and other parts (operation max / 300 N misuse)</h3>
   <div class="scroll"><table><thead><tr><th>Check</th><th class="n">Operation</th><th class="n">Misuse</th><th>Basis</th><th>Margin at misuse</th></tr></thead><tbody id="joints"></tbody></table></div>
+  <h3 style="margin:20px 0 8px;font-size:18px">Deflection budget at the grip</h3>
+  <p class="small" style="margin:0 0 8px">The grip moves more than the side plate alone. Each row is one part of the load path. Ranges come from the infill stiffness (an estimate), the TPU stiffness, and the bearings, which can tilt or not. The desk bridge, the tabletop and the stick's own base are not included.</p>
+  <div class="scroll"><table><thead><tr><th>Part of the load path</th><th class="n">Hand 60 N, pins carry</th><th class="n">Hand 60 N, cap carries</th><th class="n">Side push 40 N</th></tr></thead><tbody id="budget"></tbody></table></div>
+  <p class="small" style="margin-top:8px" id="budNote"></p>
   <h3 style="margin:20px 0 8px;font-size:18px">X-brace, 3D frame model (side load 40 N at the grip)</h3>
   <div class="scroll"><table><thead><tr><th>Brace</th><th class="n">Volume</th><th class="n">Grip sway</th><th class="n">Peak brace stress</th></tr></thead><tbody id="brace"></tbody></table></div>
   <p class="small" style="margin-top:8px">The x-brace only matters for the side load: the plates hang on the bearings like two pendulums and the brace makes them act as one frame. It was optimised and checked in a 3D model of plates, platform and brace (3 mm voxels; the bolts as bonded discs; the 608 bearings as pins).</p>
-  <p class="small" style="margin-top:12px">Method: 2D plane-stress finite elements on 1 mm grids. The material is PLA NX2 at a 2.2 GPa modulus within 2.2 mm of an edge (5 walls) and 0.7 GPa in the infilled core. Allowable stress is about 40 MPa short-term; keep it under about 10 MPa for constant loads because PLA creeps. Stresses are the 99.8th percentile, which ignores single-pixel spikes at stair-stepped edges. Not modelled: out-of-plane bending of the plates, bearing and hole play. Each plunger pin (M6 thread, 5.79 to 5.97 mm) has 0.03 to 0.21 mm of play in its guide (6.1 mm printed, drilled to 6.0); at the grip that adds about 0.1 to 1 mm on top of the deflections above.</p>
+  <p class="small" style="margin-top:12px" id="method"></p>
   </div>
 </div></section>
 
@@ -166,7 +217,7 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount</h2>
-  <p style="max-width:80ch;margin:0 0 12px">Five PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
+  <p style="max-width:80ch;margin:0 0 12px">Six PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
   <div class="scroll"><table><thead><tr><th>Plate</th><th>Parts</th><th class="n">Mass</th><th class="n">Time</th></tr></thead><tbody id="plates"></tbody></table></div>
   <div class="gal" id="plateGal" style="margin-top:14px"></div>
   <div class="navbtns"><button class="ghost" data-gal="plateGal" data-d="-1">Previous</button><button class="ghost" data-gal="plateGal" data-d="1">Next</button></div>
@@ -187,7 +238,7 @@ ol{margin:0;padding-left:20px}li{margin:0 0 8px}
   <li>Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.</li>
   <li>With the springs pulling the cap shut, it clears the table everywhere except the first ~15° of the fold. Hold it up there.</li>
   <li><b>Joystick holes:</b> The spacing isn't published, so the platform has a cross of M6 slots. If your holes don't fit, only the platform needs reprinting.</li>
-  <li>Use 8.8 steel, not A2 stainless. The M8 pivot axle has 3.6× margin in bending at the misuse load (the M6 had 1.5×).</li>
+  <li>The axles and pins are cut from A2 stainless threaded rod. The analysis table gives the margins for A2-50 and A2-70, because the rod has no class mark. With the pins as the only load path, an A2-50 pin can bend at the 300 N misuse load. The cap hook decreases the pin load when its pad has grip on the table.</li>
   </ol></div>
 </div></section>
 
@@ -310,13 +361,6 @@ const DE={
 "<b>Deploy:</b> Park one plunger, hold the grip and park the other. Let the stick swing down to its rest at about 75°. Turn both knobs back and swing the stick up. The table edge pushes the cap about 10° open, the cap snaps over, and the pins click into the in-use holes.":"<b>Ausklappen:</b> Parke einen Rastbolzen, halte den Griff und parke den anderen. Lasse den Stick in seine Ruhelage bei etwa 75° schwingen. Drehe beide Knäufe zurück und schwenke den Stick nach oben. Die Tischkante drückt die Kappe etwa 10° auf, die Kappe schnappt über, und die Bolzen rasten in den Gebrauchslöchern ein.",
 "Structural analysis: the truss plate is 3–10× stiffer and 5% lighter":"Festigkeitsanalyse: Die Fachwerkplatte ist 3–10× steifer und 5 % leichter",
 "I loaded the frame with the stick's weight, a 40 N push or pull at the grip, a 40 N side push, a 60 N hand resting on top, and a 300 N lean on the platform's front edge (misuse). A topology optimisation then placed material where those loads flow, inside the space the fold, the cap lug, the plank and the table leave free. The result is a truss of triangles, as you guessed, though not a uniform pattern: the chords and diagonals follow the load paths. The hanger was optimised the same way and became a stiff frame around one big window.":"Ich habe den Rahmen mit dem Gewicht des Sticks belastet, mit 40 N Druck oder Zug am Griff, 40 N seitlichem Druck, einer aufliegenden Hand mit 60 N und einer Last von 300 N auf der Vorderkante der Plattform (Fehlgebrauch). Eine Topologieoptimierung hat dann dort Material platziert, wo diese Lasten fließen, und zwar in dem Raum, den Klappbereich, Kappennase, Frontbrett und Tisch frei lassen. Das Ergebnis ist ein Fachwerk aus Dreiecken, wie vermutet, aber kein gleichmäßiges Muster: Gurte und Diagonalen folgen den Lastpfaden. Der Aufhänger wurde genauso optimiert und wurde zu einem steifen Rahmen um ein großes Fenster.",
-"1.1 mm":"1,1 mm",
-"frame deflection at the grip with a 60 N hand (v2 layout: 7.4 mm)":"Rahmendurchbiegung am Griff mit 60 N Handauflage (Layout v2: 7,4 mm)",
-"14.2 MPa":"14,2 MPa",
-"peak plate stress at the 300 N misuse load (v2: 59 MPa, would break)":"Spitzenspannung der Platte bei 300 N Fehlgebrauch (v2: 59 MPa, würde brechen)",
-"143 cm³":"143 cm³",
-"side plate volume (v2 layout: 150 cm³)":"Volumen der Seitenplatte (Layout v2: 150 cm³)",
-"55 mm":"55 mm",
 "plunger distance from the pivot, up from 30 mm: half the pin force and half the play":"Abstand des Rastbolzens vom Drehpunkt, vorher 30 mm: halbe Bolzenkraft und halbes Spiel",
 "Topology optimisation of the side plate. Red areas are kept free for the fold, the cap lug, the plank and the platform.":"Topologieoptimierung der Seitenplatte. Rote Bereiche bleiben frei für den Klappbereich, die Kappennase, das Frontbrett und die Plattform.",
 "Stress with a 60 N hand resting on the stick. The v2 plate bends at the arm corner; the truss spreads the load.":"Spannung bei 60 N Handauflage auf dem Stick. Die v2-Platte biegt sich an der Armecke; das Fachwerk verteilt die Last.",
@@ -324,8 +368,6 @@ const DE={
 "Load case":"Lastfall",
 "Grip deflection v2":"Durchbiegung am Griff v2",
 "Grip deflection, truss":"Durchbiegung am Griff, Fachwerk",
-"Peak stress v2":"Spitzenspannung v2",
-"Peak stress, truss":"Spitzenspannung, Fachwerk",
 "Plunger force":"Rastbolzenkraft",
 "Pivot force":"Drehpunktkraft",
 "Joints and other parts (operation max / 300 N misuse)":"Gelenke und andere Teile (Betrieb max. / 300 N Fehlgebrauch)",
@@ -334,9 +376,8 @@ const DE={
 "Misuse":"Fehlgebrauch",
 "Basis":"Grundlage",
 "Margin at misuse":"Reserve bei Fehlgebrauch",
-"Method: 2D plane-stress finite elements on 1 mm grids. The material is PLA NX2 at a 2.2 GPa modulus within 2.2 mm of an edge (5 walls) and 0.7 GPa in the infilled core. Allowable stress is about 40 MPa short-term; keep it under about 10 MPa for constant loads because PLA creeps. Stresses are the 99.8th percentile, which ignores single-pixel spikes at stair-stepped edges. Not modelled: out-of-plane bending of the plates, bearing and hole play. Each plunger pin (M6 thread, 5.79 to 5.97 mm) has 0.03 to 0.21 mm of play in its guide (6.1 mm printed, drilled to 6.0); at the grip that adds about 0.1 to 1 mm on top of the deflections above.":"Methode: 2D-Finite-Elemente im ebenen Spannungszustand auf 1-mm-Raster. Das Material ist PLA NX2 mit 2,2 GPa Elastizitätsmodul innerhalb von 2,2 mm vom Rand (5 Wände) und 0,7 GPa im gefüllten Kern. Die zulässige Spannung liegt kurzzeitig bei etwa 40 MPa; bei Dauerlast bleibe unter etwa 10 MPa, da PLA kriecht. Die Spannungen sind das 99,8-Perzentil, das einzelne Pixelspitzen an treppenförmigen Kanten ignoriert. Nicht modelliert: Biegung der Platten aus der Ebene sowie Lager- und Lochspiel. Jeder Rastbolzen (M6-Gewinde, 5,79 bis 5,97 mm) hat 0,03 bis 0,21 mm Spiel in seiner Führung (6,1 mm gedruckt, auf 6,0 aufgebohrt); am Griff addiert das etwa 0,1 bis 1 mm zu den obigen Durchbiegungen.",
 "Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount":"Druckplatten für den A1: ohne Stützen, etwa 61 h und 1,3 kg PLA pro Halterung",
-"Five PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.":"Fünf PLA-Platten und eine TPU-Platte pro Halterung, angeordnet auf dem 256 × 256 mm großen Druckbett. Rot markiert Flächen, die steiler als 50° sind und nicht auf dem Bett liegen. Sie sind alle klein und druckbar: die 0,25-mm-Stufen der bettseitigen Fasen, die 1 mm hohe Lippe des TPU-Pads und kurze Brücken über Mutternaufnahmen und der Kammer des Rastbolzen-Gehäuses. Maßnahmen für die Druckbarkeit: waagerechte Löcher sind Tropfenformen, Sechskant-Mutternaufnahmen zeigen mit einer Ecke nach oben, die Nuten der Federspulen haben eine 45°-Flanke, und die Kappenbrücke hat auf der Bettseite Fasen statt Rundungen. Masse und Zeit sind grobe Schätzungen (±30 %). Die 3MF-Dateien im Zip öffnen sich in Bambu Studio mit dieser Anordnung.",
+"Six PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.":"Sechs PLA-Platten und eine TPU-Platte pro Halterung, angeordnet auf dem 256 × 256 mm großen Druckbett. Rot markiert Flächen, die steiler als 50° sind und nicht auf dem Bett liegen. Sie sind alle klein und druckbar: die 0,25-mm-Stufen der bettseitigen Fasen, die 1 mm hohe Lippe des TPU-Pads und kurze Brücken über Mutternaufnahmen und der Kammer des Rastbolzen-Gehäuses. Maßnahmen für die Druckbarkeit: waagerechte Löcher sind Tropfenformen, Sechskant-Mutternaufnahmen zeigen mit einer Ecke nach oben, die Nuten der Federspulen haben eine 45°-Flanke, und die Kappenbrücke hat auf der Bettseite Fasen statt Rundungen. Masse und Zeit sind grobe Schätzungen (±30 %). Die 3MF-Dateien im Zip öffnen sich in Bambu Studio mit dieser Anordnung.",
 "Plate":"Platte",
 "Parts":"Teile",
 "Mass":"Masse",
@@ -350,7 +391,6 @@ const DE={
 "Plunger and cap don’t fight: the plunger sets the frame angle, and the spring-loaded cap lands on the table anywhere in a window of about 3° (about ±7 mm at the pad) before its closed stop. The TPU bushing in the in-use plunger hole takes up the last fraction of a millimetre. The cap opens to 30°.":"Rastbolzen und Kappe arbeiten nicht gegeneinander: Der Rastbolzen legt den Rahmenwinkel fest, und die federbelastete Kappe landet innerhalb eines Fensters von etwa 3° (etwa ±7 mm am Pad) vor ihrem Anschlag auf dem Tisch. Die TPU-Buchse im Rastloch der Gebrauchsstellung gleicht den letzten Bruchteil eines Millimeters aus. Die Kappe öffnet bis 30°.",
 "With the springs pulling the cap shut, it clears the table everywhere except the first ~15° of the fold. Hold it up there.":"Wenn die Federn die Kappe zuziehen, bleibt sie überall frei vom Tisch, außer in den ersten ~15° des Klappens. Halte sie dort hoch.",
 "<b>Joystick holes:</b> The spacing isn't published, so the platform has a cross of M6 slots. If your holes don't fit, only the platform needs reprinting.":"<b>Joystick-Löcher:</b> Der Lochabstand ist nicht veröffentlicht, daher hat die Plattform ein Kreuz aus M6-Langlöchern. Passen deine Löcher nicht, muss nur die Plattform neu gedruckt werden.",
-"Use 8.8 steel, not A2 stainless. The M8 pivot axle has 3.6× margin in bending at the misuse load (the M6 had 1.5×).":"Verwende Stahl der Festigkeitsklasse 8.8, keinen A2-Edelstahl. Die M8-Drehachse hat bei Fehlgebrauch 3,6-fache Reserve auf Biegung (die M6 hatte 1,5-fache).",
 "Topology optimisation result of the side plate: a truss of chords and diagonals between pivot, plunger, cap hinge and platform bolts":"Ergebnis der Topologieoptimierung der Seitenplatte: ein Fachwerk aus Gurten und Diagonalen zwischen Drehpunkt, Rastbolzen, Kappengelenk und Plattformschrauben",
 "Von Mises stress maps of the v2 plate and the optimised plate under a 60 N hand load":"Von-Mises-Spannungskarten der v2-Platte und der optimierten Platte bei 60 N Handlast",
 "weight only":"nur Eigengewicht",
@@ -359,29 +399,8 @@ const DE={
 "side 40 N":"seitlich 40 N",
 "hand resting 60 N down":"aufliegende Hand 60 N nach unten",
 "misuse 300 N on front edge":"Fehlgebrauch 300 N auf Vorderkante",
-"608ZZ bearing, radial":"608ZZ-Lager, radial",
-"C0 = 1370 N static":"C0 = 1370 N statisch",
-"1.3x at misuse":"1,3× bei Fehlgebrauch",
-"Plunger pin M6 (steel 8.8)":"Rastbolzen M6 (Stahl 8.8)",
-"shear 51 MPa, bending 171 MPa":"Schub 51 MPa, Biegung 171 MPa",
-"3.7x vs 8.8 steel":"3,7× gegenüber Stahl 8.8",
-"Plunger hole bearing in PLA":"Lochleibung des Rastlochs in PLA",
-"per 12 mm plate":"je 12-mm-Platte",
-"3.2x vs ~40 MPa":"3,2× gegenüber ~40 MPa",
-"Pivot M8 axle bending":"Biegung der Drehachse M8",
-"MPa, lever 4.5 mm":"MPa, Hebelarm 4,5 mm",
-"3.6x vs 8.8":"3,6× gegenüber 8.8",
-"Platform M6 bolt, bearing in 8 mm rib":"Plattform-Schraube M6, Lochleibung in 8-mm-Rippe",
-"bolt force 128 / 863 N":"Schraubenkraft 128 / 863 N",
-"2.2x":"2,2×",
-"Hanger->bridge M6 bolts (shear)":"Aufhänger→Brücke, M6-Schrauben (Abscheren)",
-"N per bolt":"N je Schraube",
-"8x vs 8.8 M6 shear":"8× gegenüber Abscheren M6 8.8",
 "Platform ribs, bending at root":"Plattformrippen, Biegung am Rippenfuß",
-"MPa (60 N hand / 300 N misuse at front edge)":"MPa (60 N Hand / 300 N Fehlgebrauch an der Vorderkante)",
-"4.1x":"4,1×",
 "Hanger":"Aufhänger",
-"bolt to bridge":"Schraube zur Brücke",
 "Plate 1":"Platte 1",
 "Plate 2":"Platte 2",
 "Plate 3":"Platte 3",
@@ -394,6 +413,8 @@ const DE={
 "Plate 4 - hangers + desk bridge":"Platte 4 - Aufhänger + Tischbrücke",
 "Plate 5 - cap + x-brace + plunger housings":"Platte 5 - Kappe + X-Strebe + Rastbolzen-Gehäuse",
 "Plate 6 - TPU (95A)":"Platte 6 - TPU (95A)",
+"Plate 7":"Platte 7",
+"Plate 7 - pivot tubes (use a 5 mm brim)":"Platte 7 - Abstandsrohre (mit 5 mm Brim drucken)",
 "Desk bridge":"Tischbrücke",
 "Screwed to the tabletop first, pushed against the back of the plank. Two cheeks reach down outside the hangers; the hangers bolt to them from the side, 30 mm below the tabletop, so they are aligned and tied together.":"Wird zuerst auf die Tischplatte geschraubt und an die Rückseite des Frontbretts geschoben. Zwei Wangen reichen außen an den Aufhängern nach unten; die Aufhänger werden 30 mm unter der Tischplatte seitlich daran verschraubt, so sind sie ausgerichtet und miteinander verbunden.",
 "Hanger (L/R)":"Aufhänger (L/R)",
@@ -458,7 +479,119 @@ const DE={
 "Hangers 4, platform ribs 4, x-brace 4":"Aufhänger 4, Plattformrippen 4, X-Strebe 4",
 "Melt an M6 insert into each of the 6 holes in the platform’s ribs, from the rib’s outer face (the face that touches the plate). Slide the ribs inside the plates’ lower ends and bolt the platform on with 6× M6×20 and washers. The bolts pull the plates onto the ribs and the x-brace; then pull the rods out, the spacer stacks stay trapped between the bearings.":"Schmelze in jedes der 6 Löcher der Plattformrippen von der Rippenaußenseite (die an der Platte anliegt) einen M6-Einsatz ein. Schiebe die Rippen in die unteren Enden der Platten und schraube die Plattform mit 6× M6×20 und Scheiben fest. Die Schrauben ziehen die Platten an Rippen und X-Strebe; ziehe dann die Stangen heraus, die Distanzstapel bleiben zwischen den Lagern gefangen.",
 "Melt 2 M3 inserts and, from the inner face, 2 M6 inserts into each hanger. Drill the pin guide to 6.0 mm and the axle hole to 8.0 mm. Push the 165 mm M8 rod through hanger, steel shim, the pivot stack, steel shim and hanger; washer and nyloc on each end, tightened like the hinge. Build each plunger (70 mm M6 rod, two jammed nuts 19 mm from the tip, spring) and screw its housing to the hanger with M3×8. Clamp the knob between two nuts, just clear of the housing end.":"Schmelze in jeden Aufhänger 2 M3-Einsätze und von der Innenseite 2 M6-Einsätze ein. Bohre die Bolzenführung auf 6,0 mm und das Achsloch auf 8,0 mm auf. Schiebe die 165 mm lange M8-Stange durch Aufhänger, Stahl-Passscheibe, den Drehpunktstapel, Stahl-Passscheibe und Aufhänger; Scheibe und Sicherungsmutter auf jedes Ende, angezogen wie am Gelenk. Baue jeden Rastbolzen zusammen (70 mm M6-Stange, zwei gekonterte Muttern 19 mm von der Spitze, Feder) und schraube sein Gehäuse mit M3×8 an den Aufhänger. Klemme den Knauf zwischen zwei Muttern, knapp über dem Gehäuseende.",
-"Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 and washers into the M6 inserts. M6 bolts: 2 to 3 N·m; tighten them again after 1 day and after 2 weeks.":"Hebe die ganze Einheit zwischen die Brückenwangen, bis die Aufhänger an der Brücke anliegen. Schließe die Kappe über der Tischkante und schraube jeden Aufhänger durch seine Wange mit 2× M6×25 und Scheiben in die M6-Einsätze. M6-Schrauben: 2 bis 3 N·m; ziehe sie nach 1 Tag und nach 2 Wochen nach."
+"Lift the whole unit up between the bridge cheeks until the hangers press against the bridge. Close the cap over the table edge and bolt each hanger through its cheek with 2× M6×25 and washers into the M6 inserts. M6 bolts: 2 to 3 N·m; tighten them again after 1 day and after 2 weeks.":"Hebe die ganze Einheit zwischen die Brückenwangen, bis die Aufhänger an der Brücke anliegen. Schließe die Kappe über der Tischkante und schraube jeden Aufhänger durch seine Wange mit 2× M6×25 und Scheiben in die M6-Einsätze. M6-Schrauben: 2 bis 3 N·m; ziehe sie nach 1 Tag und nach 2 Wochen nach.",
+"Two load paths for a downward load":"Zwei Lastpfade für eine Last nach unten",
+"A hand on the stick turns the frame about the pivot. Two things can stop it. Path A: the plunger pins hold the side plates on the hangers. Path B: the cap is a hook over the table edge. With friction under its TPU pad the hook locks itself and carries the load, and the pins get little. The real mount shares the load between the two paths, and the share depends on fits that nobody can predict. Thus each part is checked for both paths.":"Eine Hand auf dem Stick dreht den Rahmen um den Drehpunkt. Zwei Dinge können das aufhalten. Pfad A: Die Rastbolzen halten die Seitenplatten an den Aufhängern. Pfad B: Die Kappe ist ein Haken über der Tischkante. Mit Reibung unter ihrem TPU-Pad sperrt sich der Haken selbst und trägt die Last, die Bolzen bekommen dann wenig ab. Die echte Halterung teilt die Last auf beide Pfade auf, und der Anteil hängt von Passungen ab, die niemand vorhersagen kann. Deshalb ist jedes Teil für beide Pfade nachgewiesen.",
+"Forces on one side with a 60 N hand on the stick (weight included). Left: the pins carry. Right: the cap carries.":"Kräfte an einer Seite mit 60 N Hand auf dem Stick (inklusive Gewicht). Links: Die Bolzen tragen. Rechts: Die Kappe trägt.",
+"Stress in the side plate at the 300 N misuse load. Left: the pins carry. Right: the cap carries.":"Spannung in der Seitenplatte bei 300 N Fehlgebrauch. Links: Die Bolzen tragen. Rechts: Die Kappe trägt.",
+"Von Mises stress maps of the side plate at the 300 N misuse load for the two load paths":"Von-Mises-Spannungskarten der Seitenplatte bei 300 N Fehlgebrauch für die beiden Lastpfade",
+"The hook needs a friction coefficient of {0} under the pad ({1} if the tabletop is 1 mm thicker, {2} if it is 1 mm thinner). TPU on a tabletop has about {3} to {4}. With both paths active and no play at the pins, the cap takes {5} % to {6} % of the moment; with play at the pins it takes up to 100 %. With the pins out, the hook alone can hold the frame: a push of {7} to {8} N on the cap lets it fall, so lift the cap before you pull the knobs.":"Der Haken braucht unter dem Pad einen Reibwert von {0} ({1}, wenn die Tischplatte 1 mm dicker ist, {2}, wenn sie 1 mm dünner ist). TPU auf einer Tischplatte hat etwa {3} bis {4}. Wenn beide Pfade wirken und die Bolzen kein Spiel haben, übernimmt die Kappe {5} % bis {6} % des Moments; mit Spiel an den Bolzen bis zu 100 %. Sind die Bolzen gezogen, kann der Haken allein den Rahmen halten: Ein Druck von {7} bis {8} N auf die Kappe lässt ihn fallen, hebe die Kappe deshalb an, bevor du die Knöpfe ziehst.",
+"Forces per side and load case":"Kräfte je Seite und Lastfall",
+"Pins carry: pin":"Bolzen tragen: Bolzen",
+"Pins carry: pivot":"Bolzen tragen: Drehpunkt",
+"Cap carries: cap leg":"Kappe trägt: Kappenschenkel",
+"Cap carries: pivot":"Kappe trägt: Drehpunkt",
+"the hook cannot carry this case":"der Haken kann diesen Fall nicht tragen",
+"A: the pins carry":"A: Die Bolzen tragen",
+"B: the cap carries":"B: Die Kappe trägt",
+"Member stress v2":"Stabspannung v2",
+"Member stress, truss":"Stabspannung, Fachwerk",
+"Element maximum, truss":"Elementmaximum, Fachwerk",
+"Pins carry (path A)":"Bolzen tragen (Pfad A)",
+"Cap carries (path B)":"Kappe trägt (Pfad B)",
+"Both paths":"Beide Pfade",
+"Other events, pins carry (value at the event)":"Weitere Ereignisse, Bolzen tragen (Wert beim Ereignis)",
+"608ZZ at the pivot, radial":"608ZZ am Drehpunkt, radial",
+"Plunger pin M6 (A2 rod), bending":"Rastbolzen M6 (A2-Gewindestange), Biegung",
+"Pin on the TPU bushing, pressure":"Bolzen auf der TPU-Buchse, Pressung",
+"Pin in the hanger guide, edge pressure":"Bolzen in der Aufhänger-Führung, Kantenpressung",
+"Pivot M8 axle (A2 rod), bending":"Drehachse M8 (A2-Gewindestange), Biegung",
+"Hanger to bridge M6 bolts, shear":"M6-Schrauben Aufhänger–Brücke, Abscheren",
+"Hanger, stress (FE)":"Aufhänger, Spannung (FE)",
+"Front table screw (M6x15 wood insert), tension":"Vordere Tischschraube (M6x15-Einschraubmutter), Zug",
+"Friction needed under the cap pad":"Nötiger Reibwert unter dem Kappen-Pad",
+"608ZZ at the cap hinge, radial (= force in one cap leg)":"608ZZ am Kappengelenk, radial (= Kraft in einem Kappenschenkel)",
+"Hinge M8 axle (A2 rod), bending":"Gelenkachse M8 (A2-Gewindestange), Biegung",
+"Cap leg, tension + bending":"Kappenschenkel, Zug + Biegung",
+"Cap leg top arm, bending":"Oberer Arm des Kappenschenkels, Biegung",
+"M3 insert at the cap bridge end, edge pressure":"M3-Einsatz am Ende der Kappenbrücke, Kantenpressung",
+"Key between cap leg and bridge, pressure":"Passfeder zwischen Kappenschenkel und Brücke, Pressung",
+"TPU pad on the table edge, pressure":"TPU-Pad auf der Tischkante, Pressung",
+"Side plate, largest tension (FE, 0.5 mm mesh)":"Seitenplatte, größte Zugspannung (FE, 0,5-mm-Netz)",
+"Platform M6 bolt, bearing in the rib":"Plattform-Schraube M6, Lochleibung in der Rippe",
+"Side plate, hot spot (FE, 0.5 mm mesh)":"Seitenplatte, Spitzenwert (FE, 0,5-mm-Netz)",
+"One pin engaged, 300 N misuse: pin bending":"Nur ein Bolzen eingerastet, 300 N Fehlgebrauch: Bolzenbiegung",
+"Side push 100 N at the grip top: pin bending":"Seitlicher Druck 100 N oben am Griff: Bolzenbiegung",
+"300 N on a front corner: pivot bearing":"300 N auf eine vordere Ecke: Drehpunktlager",
+"300 N on a front corner: pin bending":"300 N auf eine vordere Ecke: Bolzenbiegung",
+"Lift 60 N at the grip: pin bending":"60 N am Griff nach oben: Bolzenbiegung",
+"Folded, knee 100 N from the side: pin bending":"Eingeklappt, Knie 100 N von der Seite: Bolzenbiegung",
+"Pins out, cap shut: push on the cap that lets the frame fall":"Bolzen gezogen, Kappe zu: Druck auf die Kappe, der den Rahmen fallen lässt",
+"C0 = {0} N static":"C0 = {0} N statisch",
+"{0}x":"{0}×",
+"A2-50 {0}x, A2-70 {1}x":"A2-50 {0}×, A2-70 {1}×",
+"{0}x vs {1} MPa":"{0}× gegenüber {1} MPa",
+"lever {0} mm, {1} mm in the plate; shear {2} MPa":"Hebelarm {0} mm, {1} mm in der Platte; Schub {2} MPa",
+"{0} mm bearing length; FLEX medium has 17 MPa at 100 % strain":"{0} mm Traglänge; FLEX medium hat 17 MPa bei 100 % Dehnung",
+"{0}x: the bushing is squeezed flat, then PLA carries":"{0}×: Die Buchse wird flachgedrückt, dann trägt das PLA",
+"{0}x vs 17 MPa":"{0}× gegenüber 17 MPa",
+"elastic peak at the hole edge; plastic limit of the guide {0} N; the housing guides the pin too":"elastische Spitze an der Lochkante; plastische Grenze der Führung {0} N; das Gehäuse führt den Bolzen zusätzlich",
+"{0}x vs the plastic limit":"{0}× gegenüber der plastischen Grenze",
+"lever {0} mm":"Hebelarm {0} mm",
+"per bolt; M6 A2-70 yields in shear at {0} N":"je Schraube; M6 A2-70 fließt unter Schub bei {0} N",
+"99.8th percentile; element maximum {0} MPa at misuse":"99,8-%-Perzentil; Elementmaximum {0} MPa bei Fehlgebrauch",
+"flexible bridge; rigid bridge: {0} / {1} N. Chipboard pull-out {2} to {3} N (mean), work limit one third":"biegsame Brücke; starre Brücke: {0} / {1} N. Auszug aus Spanplatte {2} bis {3} N (Mittelwert), Arbeitsgrenze ein Drittel",
+"{0}x to {1}x vs pull-out; {2}x vs the work limit":"{0}× bis {1}× gegenüber Auszug; {2}× gegenüber der Arbeitsgrenze",
+"TPU on the tabletop has about {0} to {1}; tabletop 1 mm thicker: {2}, 1 mm thinner: {3}":"TPU auf der Tischplatte hat etwa {0} bis {1}; Tischplatte 1 mm dicker: {2}, 1 mm dünner: {3}",
+"{0}x to {1}x":"{0}× bis {1}×",
+"C0 = {0} N static; pivot bearing: {1} / {2} N":"C0 = {0} N statisch; Drehpunktlager: {1} / {2} N",
+"lever {0} mm to the middle of the cap leg":"Hebelarm {0} mm bis zur Mitte des Kappenschenkels",
+"in the walls of the {0} x {1} mm leg":"in den Wänden des {0} x {1} mm großen Schenkels",
+"the rear M3 screw hangs {0} mm behind the leg":"die hintere M3-Schraube hängt {0} mm hinter dem Schenkel",
+"the key puts the force on the arm {0} mm behind the leg":"die Passfeder leitet die Kraft {0} mm hinter dem Schenkel in den Arm",
+"V key {0} x {1} mm; the M3 screws only clamp: the wedge pulls on each with {2} / {3} N (no friction on the key faces)":"V-Feder {0} x {1} mm; die M3-Schrauben klemmen nur: der Keil zieht an jeder mit {2} / {3} N (ohne Reibung an den Flanken)",
+"{0}x vs {1} MPa: the insert seat yields locally":"{0}× gegenüber {1} MPa: Der Sitz des Einsatzes fließt örtlich",
+"front screw: {0} / {1} N; mean pressure {2} MPa at misuse; the clamp friction of the screws is not counted":"vordere Schraube: {0} / {1} N; mittlere Pressung {2} MPa bei Fehlgebrauch; die Klemmreibung der Schrauben ist nicht eingerechnet",
+"peak near the legs; line load: {0} / {1} N/mm":"Spitze nahe den Schenkeln; Linienlast: {0} / {1} N/mm",
+"at ({0}, {1}): the neck of the front upright below the hinge":"bei ({0}, {1}): der Hals des vorderen Pfostens unter dem Gelenk",
+"the pivot pushes the hanger up against the bridge: no tension in the table screws":"der Drehpunkt drückt den Aufhänger nach oben gegen die Brücke: kein Zug in den Tischschrauben",
+"{0} bolts per side, {1} mm rib; bolt force: {2} / {3} N":"{0} Schrauben je Seite, {1}-mm-Rippe; Schraubenkraft: {2} / {3} N",
+"60 N hand / 300 N misuse at the front edge":"60 N Hand / 300 N Fehlgebrauch an der Vorderkante",
+"compression at the inner corner ({0}, {1}); member stress (99.8th percentile): {2} MPa":"Druck an der Innenecke ({0}, {1}); Stabspannung (99,8-%-Perzentil): {2} MPa",
+"one plunger carries both sides: {0} N":"ein Rastbolzen trägt beide Seiten: {0} N",
+"pin {0} N, pivot {1} N (upper limit: rigid platform)":"Bolzen {0} N, Drehpunkt {1} N (Obergrenze: starre Plattform)",
+"one 608 takes most of it; with the cap as load path: {0} N":"ein 608 nimmt das meiste auf; mit der Kappe als Lastpfad: {0} N",
+"{0}x vs C0":"{0}× gegenüber C0",
+"pin {0} N; with the cap as load path the cap leg has {1} N":"Bolzen {0} N; mit der Kappe als Lastpfad hat der Kappenschenkel {1} N",
+"the cap cannot help: the pins hold alone, {0} N each":"die Kappe kann nicht helfen: Die Bolzen halten allein, je {0} N",
+"pin {0} N in the plain folded hole ({1} MPa on PLA); weight alone: {2} N":"Bolzen {0} N im einfachen Loch der Klappstellung ({1} MPa auf PLA); nur Gewicht: {2} N",
+"the hook can hold the frame without the pins; {0} N at the higher friction. Lift the cap before you pull the knobs":"der Haken kann den Rahmen ohne die Bolzen halten; {0} N bei höherer Reibung. Hebe die Kappe an, bevor du die Knöpfe ziehst",
+"Deflection budget at the grip":"Verformungsbudget am Griff",
+"The grip moves more than the side plate alone. Each row is one part of the load path. Ranges come from the infill stiffness (an estimate), the TPU stiffness, and the bearings, which can tilt or not. The desk bridge, the tabletop and the stick's own base are not included.":"Der Griff bewegt sich mehr als die Seitenplatte allein. Jede Zeile ist ein Teil des Lastpfads. Die Spannen kommen aus der Steifigkeit der Füllung (ein Schätzwert), der Steifigkeit des TPU und den Lagern, die kippen können oder nicht. Tischbrücke, Tischplatte und der Sockel des Sticks selbst sind nicht enthalten.",
+"Part of the load path":"Teil des Lastpfads",
+"Hand 60 N, pins carry":"Hand 60 N, Bolzen tragen",
+"Hand 60 N, cap carries":"Hand 60 N, Kappe trägt",
+"Side push 40 N":"Seitlich 40 N",
+"Frame: side plates, platform, brace, bolted joints (3D model)":"Rahmen: Seitenplatten, Plattform, Strebe, Schraubverbindungen (3D-Modell)",
+"TPU bushing at the pin":"TPU-Buchse am Bolzen",
+"Cap: pad, bridge, legs":"Kappe: Pad, Brücke, Schenkel",
+"Total, elastic":"Summe, elastisch",
+"Pin play (free movement front to back, comes on top)":"Bolzenspiel (freie Bewegung vor und zurück, kommt dazu)",
+"to":"bis",
+"no contact":"kein Kontakt",
+"Side plate alone in 2D on rigid pins: {0} mm with a 60 N hand. Side push: with a rigid platform the sway is {1} mm in place of {2} mm, with rigid side plates {3} mm. Only one pin engaged: {4} mm with a 60 N hand in place of {5} mm.":"Seitenplatte allein in 2D auf starren Bolzen: {0} mm bei 60 N Hand. Seitlicher Druck: Mit starrer Plattform beträgt die Auslenkung {1} mm statt {2} mm, mit starren Seitenplatten {3} mm. Nur ein Bolzen eingerastet: {4} mm bei 60 N Hand statt {5} mm.",
+"grip movement with a 60 N hand, whole load path (side plate alone: {0} mm; v2 plate: {1} mm)":"Bewegung am Griff mit 60 N Hand, gesamter Lastpfad (Seitenplatte allein: {0} mm; v2-Platte: {1} mm)",
+"grip sway with a 40 N side push, whole load path":"seitliche Auslenkung am Griff bei 40 N seitlichem Druck, gesamter Lastpfad",
+"member stress in the side plate at the 300 N misuse load; one inner corner has a hot spot of {0} MPa (v2 plate: {1} MPa member stress, would break)":"Stabspannung in der Seitenplatte bei 300 N Fehlgebrauch; eine Innenecke hat einen Spitzenwert von {0} MPa (v2-Platte: {1} MPa Stabspannung, würde brechen)",
+"side plate volume (v2 layout: {0} cm³)":"Volumen der Seitenplatte (Layout v2: {0} cm³)",
+"Method: 2D plane-stress finite elements on 1 mm grids for the side plate and the hanger; a 3D model on 3 mm cells for the whole frame. The material is PLA NX2 at 2.2 GPa where the print is solid (2.2 mm of walls, 1 mm top and bottom layers) and {0} to {1} GPa in the infill, which is an estimate. Allowable stress is about 40 MPa short-term; keep it under about 10 MPa for constant loads because PLA creeps. Member stress is the 99.8th percentile: it ignores the few elements at notches. The element maximum is the true hot spot, but at a sharp notch it rises more with a finer mesh. The rods are A2 stainless without a class mark, so margins are given for A2-50 and A2-70. Each plunger pin has {2} to {3} mm of play in its guide; at the grip that is {4} to {5} mm of free movement on top of the deflections above.":"Methode: 2D-Finite-Elemente im ebenen Spannungszustand auf 1-mm-Gittern für Seitenplatte und Aufhänger; ein 3D-Modell mit 3-mm-Zellen für den ganzen Rahmen. Das Material ist PLA NX2 mit 2,2 GPa, wo der Druck massiv ist (2,2 mm Wände, 1 mm Boden- und Deckschichten), und {0} bis {1} GPa in der Füllung, ein Schätzwert. Die zulässige Spannung beträgt kurzzeitig etwa 40 MPa; bei Dauerlast unter etwa 10 MPa bleiben, weil PLA kriecht. Die Stabspannung ist das 99,8-%-Perzentil: Es blendet die wenigen Elemente an Kerben aus. Das Elementmaximum ist der echte Spitzenwert, an einer scharfen Kerbe steigt es mit feinerem Netz aber weiter. Die Gewindestangen sind A2-Edelstahl ohne Festigkeitsklasse, deshalb stehen die Reserven für A2-50 und A2-70. Jeder Rastbolzen hat {2} bis {3} mm Spiel in seiner Führung; am Griff sind das {4} bis {5} mm freie Bewegung zusätzlich zu den Verformungen oben.",
+"The axles and pins are cut from A2 stainless threaded rod. The analysis table gives the margins for A2-50 and A2-70, because the rod has no class mark. With the pins as the only load path, an A2-50 pin can bend at the 300 N misuse load. The cap hook decreases the pin load when its pad has grip on the table.":"Die Achsen und Bolzen werden aus A2-Edelstahl-Gewindestange geschnitten. Die Analysetabelle nennt die Reserven für A2-50 und A2-70, weil die Stange keine Festigkeitsklasse trägt. Tragen nur die Bolzen, kann sich ein A2-50-Bolzen bei 300 N Fehlgebrauch verbiegen. Der Kappenhaken verringert die Bolzenlast, wenn sein Pad auf dem Tisch Halt hat.",
+"hand 60 N down, 80 mm off centre":"Hand 60 N nach unten, 80 mm außermittig",
+"lift 60 N up at the grip":"60 N am Griff nach oben",
+"side 100 N at the grip top":"seitlich 100 N oben am Griff",
+"misuse 300 N on a front corner":"Fehlgebrauch 300 N auf eine vordere Ecke",
+"folded, weight only":"eingeklappt, nur Eigengewicht",
+"folded, knee 100 N from the side":"eingeklappt, Knie 100 N von der Seite"
 };
 const SUP=['en','de'];
 const q=new URLSearchParams(location.search);
@@ -466,9 +599,9 @@ let lang=SUP.includes((q.get('lang')||'').toLowerCase())?q.get('lang').toLowerCa
 const missing=new Set();
 const t=s=>{if(lang==='en'||s==null||s===''||/^[\d.,\s+×x/-]+$/.test(s))return s;const d=DE[s];if(d===undefined){missing.add(s);return s}return d};
 const nf=x=>lang==='de'?String(x).replace('.',','):String(x);
-const lc=s=>{const m=/^(LC\d )(.*)$/.exec(s);return m?m[1]+t(m[2]):t(s)};
+const lc=s=>{const m=/^(LC\d+ )(.*)$/.exec(s);return m?m[1]+t(m[2]):t(s)};
 const SEL='h1,h2,h3,p,li,th,figcaption,button:not(.lang),label,.hint,.lab,.big,.load';
-const DYN='#parts,#hw,#asmList,#cmp,#joints,#plates,#plateGal,#dwgGal,#tip,#state,#stepNo,#stepH,#stepT';
+const DYN='#parts,#hw,#asmList,#cmp,#joints,#kpis,#paths,#budget,#budNote,#capNote,#method,#plates,#plateGal,#dwgGal,#tip,#state,#stepNo,#stepH,#stepT';
 const store=new WeakMap();
 function stat(){
   document.querySelectorAll(SEL).forEach(el=>{
@@ -549,11 +682,32 @@ document.getElementById('asmList').innerHTML=ASM.map(a=>`<li><b>${esc(t(a[0]))}.
 renderLists();
 let AN=null;
 function renderAn(){const d=AN;if(!d)return;
-  document.getElementById('cmp').innerHTML=d.cmp.map(r=>`<tr><td>${esc(lc(r[0]))}</td><td class="n">${esc(nf(r[1]))} mm</td><td class="n"><b>${esc(nf(r[2]))} mm</b></td><td class="n">${esc(nf(r[3]))} MPa</td><td class="n"><b>${esc(nf(r[4]))} MPa</b></td><td class="n">${esc(nf(r[5]))} N</td><td class="n">${esc(nf(r[6]))} N</td></tr>`).join('');
-  const unit=['N','N','MPa','MPa','MPa','N','MPa'];
-  document.getElementById('joints').innerHTML=d.joints.map((r,i)=>`<tr><td>${esc(t(r[0]))}</td><td class="n">${esc(nf(r[1]))} ${unit[i]||''}</td><td class="n">${esc(nf(r[2]))} ${unit[i]||''}</td><td>${esc(t(r[3]))}</td><td>${esc(t(r[4]))}</td></tr>`).join('')+
-   d.hanger.filter(r=>/LC5|LC6/.test(r[0])).map(r=>`<tr><td>${esc(t('Hanger'))}, ${esc(t(r[0].replace(/^LC\d /,'')))}</td><td class="n" colspan="2">${esc(nf(r[1]))} MPa</td><td>${esc(t('bolt to bridge'))} ${esc(r[2])} N</td><td>${nf((40/r[1]).toFixed(1))}x</td></tr>`).join('');
-  if(d.brace)document.getElementById('brace').innerHTML=d.brace.map(r=>`<tr><td>${esc(t(r[0]))}</td><td class="n">${r[1]?esc(nf(r[1]))+' cm³':'–'}</td><td class="n"><b>${esc(nf(r[2]))} mm</b></td><td class="n">${r[3]==null?'–':esc(nf(r[3]))+' MPa'}</td></tr>`).join('');
+  const tf=(s,a)=>t(s).replace(/\{(\d)\}/g,(m,i)=>a[i]==null?t('no contact'):nf(a[i])), f2=x=>x==null?null:x.toFixed(2);                       // template with numbered slots
+  const T=o=>tf(o.t,o.a), rg=r=>r[0]===r[1]?nf(r[0]):`${nf(r[0])} ${t('to')} ${nf(r[1])}`, set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+  const b=d.budget,h=d.hot,c=d.cap,bt=b.total;
+  set('kpis',[[`${rg(bt['hand 60 N, pins carry'])} mm`,tf('grip movement with a 60 N hand, whole load path (side plate alone: {0} mm; v2 plate: {1} mm)',[b.plate_2d.pins.toFixed(1),d.cmp[4][1].toFixed(1)])],
+    [`${rg(bt['side 40 N'])} mm`,t('grip sway with a 40 N side push, whole load path')],
+    [`${nf(Math.round(h.member))} MPa`,tf('member stress in the side plate at the 300 N misuse load; one inner corner has a hot spot of {0} MPa (v2 plate: {1} MPa member stress, would break)',[h.vm,Math.round(d.cmp[5][3])])],
+    [`${Math.round(d.vol[1])} cm³`,tf('side plate volume (v2 layout: {0} cm³)',[Math.round(d.vol[0])])],
+    ['55 mm',t('plunger distance from the pivot, up from 30 mm: half the pin force and half the play')]].map(k=>`<div class="kpi"><div class="big">${esc(k[0])}</div><div class="lab">${esc(k[1])}</div></div>`).join(''));
+  const p5=d.paths[4];[['lpApin',p5[1]],['lpApiv',p5[2]],['lpBcap',p5[3]],['lpBpiv',p5[4]]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.textContent=v+' N'});
+  [['lpAh','A: the pins carry'],['lpBh','B: the cap carries']].forEach(([id,s])=>{const e=document.getElementById(id);if(e)e.textContent=t(s)});
+  set('capNote',esc(tf('The hook needs a friction coefficient of {0} under the pad ({1} if the tabletop is 1 mm thicker, {2} if it is 1 mm thinner). TPU on a tabletop has about {3} to {4}. With both paths active and no play at the pins, the cap takes {5} % to {6} % of the moment; with play at the pins it takes up to 100 %. With the pins out, the hook alone can hold the frame: a push of {7} to {8} N on the cap lets it fall, so lift the cap before you pull the knobs.',
+    [f2(c.mu_required_misuse),f2(c.mu_thicker_1mm),f2(c.mu_thinner_1mm),c.mu_available[0],c.mu_available[1],c.share[0],c.share[1],Math.round(c.release_push_N[0]),Math.round(c.release_push_N[1])])));
+  set('paths',d.paths.map(r=>`<tr><td>${esc(lc(r[0]))}</td><td class="n">${r[1]} N</td><td class="n">${r[2]} N</td>`+(r[3]==null?`<td colspan="2" class="small">${esc(t('the hook cannot carry this case'))}</td>`:`<td class="n"><b>${r[3]} N</b></td><td class="n"><b>${r[4]} N</b></td>`)+'</tr>').join(''));
+  set('cmp',d.cmp.map(r=>`<tr><td>${esc(lc(r[0]))}</td><td class="n">${esc(nf(r[1]))} mm</td><td class="n"><b>${esc(nf(r[2]))} mm</b></td><td class="n">${esc(nf(r[3]))} MPa</td><td class="n"><b>${esc(nf(r[4]))} MPa</b></td><td class="n">${esc(nf(r[5]))} MPa</td><td class="n">${esc(nf(r[6]))} N</td><td class="n">${esc(nf(r[7]))} N</td></tr>`).join(''));
+  const G={pins:'Pins carry (path A)',cap:'Cap carries (path B)',both:'Both paths',check:'Other events, pins carry (value at the event)'};let last='';
+  set('joints',d.joints.map(r=>{const u=r.unit?' '+r.unit:'',g=r.path!==last?`<tr class="grp"><td colspan="5">${esc(t(G[r.path]))}</td></tr>`:'';last=r.path;
+    return g+`<tr><td>${esc(t(r.name))}</td><td class="n">${r.oper==null?'':esc(nf(r.oper))+u}</td><td class="n">${r.misuse==null?'–':esc(nf(r.misuse))+u}</td><td>${esc(T(r.basis))}</td><td>${esc(T(r.margin))}</td></tr>`}).join(''));
+  const cols=['hand 60 N, pins carry','hand 60 N, cap carries','side 40 N'],cell=(k,p)=>{const v=b.rows[k][p];return `<td class="n">${v?esc(rg(v))+' mm':'–'}</td>`};
+  set('budget',[['frame','Frame: side plates, platform, brace, bolted joints (3D model)'],['hanger','Hanger'],['bushing','TPU bushing at the pin'],['cap','Cap: pad, bridge, legs']].map(([p,n])=>`<tr><td>${esc(t(n))}</td>${cols.map(k=>cell(k,p)).join('')}</tr>`).join('')+
+    `<tr class="grp"><td>${esc(t('Total, elastic'))}</td>${cols.map(k=>`<td class="n">${esc(rg(bt[k]))} mm</td>`).join('')}</tr>`+
+    `<tr><td>${esc(t('Pin play (free movement front to back, comes on top)'))}</td><td class="n">${esc(rg(d.play.grip))} mm</td><td class="n">–</td><td class="n">–</td></tr>`);
+  const sp=b.split;set('budNote',esc(tf('Side plate alone in 2D on rigid pins: {0} mm with a 60 N hand. Side push: with a rigid platform the sway is {1} mm in place of {2} mm, with rigid side plates {3} mm. Only one pin engaged: {4} mm with a 60 N hand in place of {5} mm.',
+    [b.plate_2d.pins.toFixed(1),sp.rigid_platform.toFixed(1),sp.all.toFixed(1),sp.rigid_plates.toFixed(1),b.one_pin['LC5 hand resting 60 N down'].toFixed(1),b.both_pins['LC5 hand resting 60 N down'].toFixed(1)])));
+  if(d.brace)set('brace',d.brace.map(r=>`<tr><td>${esc(t(r[0]))}</td><td class="n">${r[1]?esc(nf(r[1]))+' cm³':'–'}</td><td class="n"><b>${esc(nf(r[2]))} mm</b></td><td class="n">${r[3]==null?'–':esc(nf(r[3]))+' MPa'}</td></tr>`).join(''));
+  set('method',esc(tf('Method: 2D plane-stress finite elements on 1 mm grids for the side plate and the hanger; a 3D model on 3 mm cells for the whole frame. The material is PLA NX2 at 2.2 GPa where the print is solid (2.2 mm of walls, 1 mm top and bottom layers) and {0} to {1} GPa in the infill, which is an estimate. Allowable stress is about 40 MPa short-term; keep it under about 10 MPa for constant loads because PLA creeps. Member stress is the 99.8th percentile: it ignores the few elements at notches. The element maximum is the true hot spot, but at a sharp notch it rises more with a finer mesh. The rods are A2 stainless without a class mark, so margins are given for A2-50 and A2-70. Each plunger pin has {2} to {3} mm of play in its guide; at the grip that is {4} to {5} mm of free movement on top of the deflections above.',
+    [d.infill[0],d.infill[1],d.play.clearance[0],d.play.clearance[1],d.play.grip[0].toFixed(1),d.play.grip[1].toFixed(1)])));
 }
 fetch('analysis.json').then(r=>r.json()).then(d=>{AN=d;renderAn()}).catch(()=>{});
 

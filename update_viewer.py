@@ -15,16 +15,29 @@ for k in names:
     out['parts'][k] = {'p': base64.b64encode(np.round(m.vertices*Q).astype(np.int16).tobytes()).decode(),
                        'i': base64.b64encode(idx.ravel().tobytes()).decode(), 'w': idx.itemsize}
 json.dump(out, open('viewer/viewer_parts.json', 'w'))
-# analysis data for the page, from the FE results (fea/final_fe.py, hand_calcs.py, brace_verify.py)
-ver = json.load(open('fea/verify.json')); hc = json.load(open('fea/hand_calcs.json')); bv = json.load(open('fea/brace_verify.json'))
-an = {'cmp': [[a['case'], round(a['grip_mm'], 2), round(b['grip_mm'], 2), round(a['vm_max'], 1), round(b['vm_max'], 1), round(b['plunger_N']), round(b['pivot_N'])]
-              for a, b in zip(ver[0]['res'], ver[1]['res'])],
-      'vol': [round(ver[0]['vol_cm3'], 1), round(ver[1]['vol_cm3'], 1)],
-      'joints': [[r[0], round(r[1], 1), round(r[2], 1), r[3], r[4]] for r in hc['rows']],
-      'hanger': [[r[0], round(r[1], 1), round(max(r[2]))] for r in hc['hanger']],
+# analysis data for the page, from the FE results (fea/final_fe.py, hand_calcs.py, brace_verify.py, budget.py)
+sys.path.insert(0, 'fea'); import materials as mat
+ver = json.load(open('fea/verify.json')); hc = json.load(open('fea/hand_calcs.json')); bv = json.load(open('fea/brace_verify.json')); bud = json.load(open('fea/budget.json'))
+opt = ver[1]; capres = {o['case']: o for o in opt['res_cap']}; mis = 'LC6 misuse 300 N on front edge'
+fine = opt['fine']; hot = max((fine[k][mis]['spots'][0] for k in ('pins', 'cap')), key=lambda q: q['vm'])
+rnd = lambda v, unit: round(v, 2) if unit == '' else round(v) if unit == 'N' else round(v, 1)     # friction, forces, stresses
+an = {'cmp': [[a['case'], round(a['grip_mm'], 2), round(b['grip_mm'], 2), round(a['vm_p998'], 1), round(b['vm_p998'], 1), round(b['vm_max'], 1), round(b['plunger_N']), round(b['pivot_N'])]
+              for a, b in zip(ver[0]['res'], opt['res'])],
+      # pins carry / cap carries, per load case (None: the hook cannot carry this case)
+      'paths': [[o['case'], round(o['plunger_N']), round(o['pivot_N']), round(c['cap_N']) if c['cap_N'] > 0.5 else None, round(c['pivot_N']) if c['cap_N'] > 0.5 else None]
+                for o in opt['res'] + opt['res_folded'] for c in [capres.get(o['case'], dict(cap_N=0, pivot_N=0))]],
+      'vol': [round(ver[0]['vol_cm3'], 1), round(opt['vol_cm3'], 1)],
+      'joints': [dict(r, oper=None if r['oper'] is None else rnd(r['oper'], r['unit']), misuse=rnd(r['misuse'], r['unit'])) for r in hc['rows']],
+      'cap': dict(hc['cap'], share=[round(100*min(hc['cap']['share_60N'].values())), round(100*max(hc['cap']['share_60N'].values()))]),
+      'budget': {k: bud[k] for k in ('rows', 'total', 'plate_2d', 'split', 'one_pin', 'both_pins', 'misuse')},
+      'play': hc['pin']['play'], 'infill': [e/1000 for e in mat.E_INFILL],
+      'hot': dict(fine_h=fine['h'], member=round(opt['res'][5]['vm_p998'], 1), vm=round(hot['vm']), principal=round(hot['principal']), at=hot['at'],
+                  neck=round(max(q['principal'] for q in fine['cap'][mis]['spots']))),
       'brace': [[lab, bv[k]['cad_volume_cm3'], bv[k]['cases']['LC4 side 40 N']['grip_mm'], bv[k]['cases']['LC4 side 40 N'].get('vm_brace')]
                 for lab, k in (('No brace', 'no brace, tilt free'), ('v5 brace (flat strip, captive nuts)', 'v5 brace, tilt free'), ('Optimised X-brace', 'new brace, tilt free'))]}
 json.dump(an, open('viewer/analysis.json', 'w'))
+for f in ('fea/vm_compare.png', 'fea/vm_paths.png'):
+    shutil.copy(f, 'viewer/')
 pl = json.load(open('out/plates/plates.json'))
 json.dump([dict(plate=p['plate'], material=p['material'], mass_g=p['mass_g'], hours=p['hours'], img=p['img'], parts=[q['name'] for q in p['parts']]) for p in pl],
           open('viewer/plates.json', 'w'))
@@ -69,7 +82,7 @@ rep('''<section class="band" style="padding-top:0"><div class="wrap">
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Print plates on the A1: no supports, about 61 h and 1.3 kg PLA per mount</h2>
-  <p style="max-width:80ch;margin:0 0 12px">Five PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
+  <p style="max-width:80ch;margin:0 0 12px">Six PLA plates and one TPU plate per mount, packed on the 256 × 256 mm bed. Red marks surfaces steeper than 50° that aren’t on the bed. They are all small and print fine: the 0.25 mm steps of the bed-side chamfers, the 1 mm TPU-pad lip, and short bridges over nut traps and the plunger housing chamber. Printability fixes: horizontal holes are teardrops, hex nut traps point a corner up, the spring-spool grooves have a 45° flank, and the cap bridge has chamfers instead of fillets on its bed side. Mass and time are rough estimates (±30%). The 3MF files in the zip open in Bambu Studio with this layout.</p>
   <div class="scroll"><table><thead><tr><th>Plate</th><th>Parts</th><th class="n">Mass</th><th class="n">Time</th></tr></thead><tbody id="plates"></tbody></table></div>
   <div class="gal" id="plateGal" style="margin-top:14px"></div>
   <div class="navbtns"><button class="ghost" data-gal="plateGal" data-d="-1">Previous</button><button class="ghost" data-gal="plateGal" data-d="1">Next</button></div>

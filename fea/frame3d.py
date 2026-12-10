@@ -5,16 +5,21 @@ Supports, per plate: the 608 at P is a pin (radial springs on one ring of the po
 mean axial position held, tilt free); the plunger pin holds K in the tangential direction;
 the hinge tube ties the two plates axially at H. Loads come from the stick footprint on the
 platform (RBE3 spread of force and moment), LC6 from the platform's front edge.
-Grid h = 3 mm (4 cells through a 12 mm plate). Units N, mm, MPa."""
-import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spl, sys, json, math, os
+Grid h = 3 mm (4 cells through a 12 mm plate). Units N, mm, MPa.
+Material: each cell gets the modulus of its mix of solid print and infill. The solid share comes
+from the real print: 2.2 mm of perimeters around the outline of every layer and 1 mm of top and
+bottom layers, by the print direction of the part (solid_fraction()). The infill modulus is an
+estimate, so results are given for its range (materials.E_INFILL)."""
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spl, scipy.ndimage as ndi, sys, json, math, os
+from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import foldmount as fm
-from loads import CASES, combine, resultant, GRIP_HAND
+import foldmount as fm, materials as mat
+from loads import CASES, combine, resultant, with_weight, GRIP_HAND
 from matplotlib.path import Path
 import shapely.geometry as sg
 
-NU = 0.35
-E_SKIN, E_CORE = 2200.0, 700.0          # printed PLA: perimeters / 40 % gyroid core (as in verify.py)
+NU = mat.NU
+PRINT_AXIS = {'plates': 1, 'platform': 2, 'brace': 2}       # world axis normal to the layers (plates print flat: Y)
 GP = np.array([-1, 1])/math.sqrt(3)
 NODE_XI = np.array([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], float)
 
@@ -103,10 +108,50 @@ def frame_cells(g, plate=None):
     return plates, platform
 
 
+_FS = {}
+
+
+def solid_fraction(g, mask, axis, fine_fn=None, sub=3, key=None):
+    """Cached by key (the part's name) and the mask, so that a second model of the same frame is quick."""
+    import hashlib
+    ck = (key, g.h, axis, sub, hashlib.md5(np.packbits(mask).tobytes()).hexdigest())
+    if key is None or ck not in _FS:
+        _FS[ck] = _solid_fraction(g, mask, axis, fine_fn, sub)
+    return _FS[ck]
+
+
+def _solid_fraction(g, mask, axis, fine_fn=None, sub=3):
+    """Share of solid print (perimeters, top and bottom layers) in each cell of a part; the rest
+    is infill. The part is sampled on a grid `sub` times finer: fine_fn(points) -> inside, or the
+    cell mask itself when no finer shape is known. Walls: mat.WALL_T from the outline of each
+    layer. Skins: mat.SKIN_T where a layer has no print above or below. axis = print direction."""
+    n = g.n; occ = mask.reshape(n); hf = g.h/sub
+    sub3 = np.indices((sub, sub, sub)).reshape(3, -1).T
+    if fine_fn is None:
+        fine = occ.repeat(sub, 0).repeat(sub, 1).repeat(sub, 2)
+    else:
+        idx = np.argwhere(ndi.binary_dilation(occ, np.ones((3, 3, 3), bool)))        # the part's cells and their neighbours
+        inside = fine_fn(g.o + (idx[:, None, :] + (sub3[None] + 0.5)/sub).reshape(-1, 3)*g.h)
+        fine = np.zeros(n*sub, bool); fi = (idx[:, None, :]*sub + sub3[None]).reshape(-1, 3)
+        fine[fi[:, 0], fi[:, 1], fi[:, 2]] = inside
+    k = max(1, int(round(mat.SKIN_T/hf))); f = np.pad(fine, k)
+    samp = [hf]*3; samp[axis] = 1e6                                                  # distance inside the layer only
+    dist = ndi.distance_transform_edt(f, sampling=samp)                              # to the nearest empty cell centre
+    wall = np.clip((mat.WALL_T + hf - dist)/hf, 0, 1)                                # share of the cell inside the wall band
+    cov = f.copy()
+    for d in range(1, k + 1):
+        cov &= np.roll(f, d, axis) & np.roll(f, -d, axis)                            # print above and below
+    solid = (np.where(cov, wall, 1.0)*f)[k:-k, k:-k, k:-k]
+    blocks = lambda a: a.reshape(n[0], sub, n[1], sub, n[2], sub).sum((1, 3, 5))
+    cnt = blocks(fine.astype(float)); fs = np.where(cnt > 0, blocks(solid)/np.maximum(cnt, 1), 1.0)
+    return fs.ravel()[mask]
+
+
 class Model:
     """parts: dict name -> boolean cell mask. bonds: list of (part_a, part_b, [(x, z)...], r): nodes on the
     contact planes |y| = Y_IN within r of a bolt are shared. Plates must be the first part."""
-    def __init__(s, g, parts, bonds, E_scale=None):
+    def __init__(s, g, parts, bonds, E_scale=None, fine=None, e_infill=None):
+        """fine: dict name -> function(points) -> inside, the part's true shape for the skin model."""
         s.g = g; s.parts = parts; h = g.h
         names = list(parts)
         cells, pid = [], []
@@ -144,18 +189,10 @@ class Model:
         s.enod = inv.reshape(-1, 8); s.nn = len(uk)
         s.nlat = uk//len(names); s.npart = uk % len(names)
         s.xyz = g.node_xyz(s.nlat)
-        # element modulus: skin where a face is free
-        occ = np.zeros(np.prod(g.n), bool); occ[s.cell] = True
-        occ3 = occ.reshape(g.n)
-        ijk = g.ijk[s.cell]; free = np.zeros(len(s.cell), bool)
-        for ax in range(3):
-            for d in (-1, 1):
-                q = ijk.copy(); q[:, ax] += d
-                out = (q[:, ax] < 0) | (q[:, ax] >= g.n[ax])
-                q = np.clip(q, 0, g.n - 1)
-                nb = occ3[q[:, 0], q[:, 1], q[:, 2]] & ~out
-                free |= ~nb | out
-        s.E = np.where(free, E_SKIN, E_CORE)
+        # element modulus: solid print and infill in parallel, by the solid share of the cell
+        s.fs = np.concatenate([solid_fraction(g, parts[n], PRINT_AXIS.get(n, 2), (fine or {}).get(n), key=n) for n in names])
+        s.e_infill = mat.E_INFILL[1] if e_infill is None else e_infill
+        s.E = s.fs*mat.E_WALL + (1 - s.fs)*s.e_infill
         if E_scale:
             for n, f in E_scale.items():
                 s.E[s.pid == names.index(n)] *= f
@@ -209,12 +246,17 @@ def von_mises(m, u, Ecell=None):
     return np.sqrt(0.5*((sx - sy)**2 + (sy - sz)**2 + (sz - sx)**2) + 3*(txy**2 + tyz**2 + tzx**2))
 
 
-RUNS = [('LC1 weight only', ['LC1 weight only'])] + [(n, ['LC1 weight only', n]) for n in CASES if not n.startswith('LC1')]
+RUNS = [(n, with_weight(n)) for n in CASES]
 
 
-def setup(m, kpen=1e8):
-    """Supports and the load node sets."""
-    P, H, K = np.array(fm.P), np.array(fm.H), np.array(fm.K)
+def setup(m, kpen=1e8, k_plunger=None, plunger=(1, -1), pin_at='K', cap=None, k_cap=None):
+    """Supports and the load node sets. k_plunger: stiffness of each plunger support (N/mm; the
+    TPU bushing and what holds the pin), None = rigid. plunger: the sides with a pin engaged.
+    pin_at: 'K' deployed, 'Q' folded (the loads must then be the folded cases of loads.py).
+    cap: unit vector (x, z) of the cap link at the hinge H; it then holds H on both sides along
+    this line (the cap hook, see cap_path.py), rigid or with k_cap N/mm per side."""
+    P, H, K = np.array(fm.P), np.array(fm.H), np.array(fm.K if pin_at == 'K' else fm.Q)
+    rK = fm.BUSH_OD/2 + 2.2 if pin_at == 'K' else fm.PIN_HOLE/2 + 2.6
     h = m.g.h; ylev = m.g.o[1] + np.arange(m.g.n[1] + 1)*h
     for sgn in (1, -1):
         # 608 at P: radial springs on one ring of the pocket wall (pin: tilt free unless tilt=True)
@@ -234,10 +276,15 @@ def setup(m, kpen=1e8):
                 m.__dict__.setdefault('Hring', {})[sgn] = ring
         # plunger pin at K (bushing hole wall, mid thickness): tangential direction about P held
         yk = min((y for y in ylev if fm.Y_IN < sgn*y < fm.Y_OUT), key=lambda y: abs(abs(y) - (fm.Y_IN + fm.Y_OUT)/2))
-        ring = m.nodes_where('plates', lambda q: (np.abs(q[:, 1] - yk) < 1e-6) & (np.hypot(q[:, 0] - K[0], q[:, 2] - K[1]) < fm.BUSH_OD/2 + 2.2))
+        ring = m.nodes_where('plates', lambda q: (np.abs(q[:, 1] - yk) < 1e-6) & (np.hypot(q[:, 0] - K[0], q[:, 2] - K[1]) < rK))
         t = (K - P)/np.linalg.norm(K - P); td = np.array([-t[1], 0, t[0]])
         dofs = (3*ring[:, None] + np.arange(3)).ravel(); w = np.tile(td, len(ring))/len(ring)
-        m.pen.append((dofs, w, kpen))
+        if sgn in plunger:
+            m.pen.append((dofs, w, kpen if k_plunger is None else k_plunger))
+    if cap is not None:
+        for sgn in (1, -1):
+            ring = m.Hring[sgn]; dofs = (3*ring[:, None] + np.arange(3)).ravel()
+            m.pen.append((dofs, np.tile([cap[0], 0, cap[1]], len(ring))/len(ring), kpen if k_cap is None else k_cap))
     # hinge tube: the plates' H rings keep their axial distance
     rl, rr = m.Hring[1], m.Hring[-1]
     m.pen.append((np.r_[3*rl + 1, 3*rr + 1], np.r_[np.full(len(rl), 1/len(rl)), np.full(len(rr), -1/len(rr))], kpen))
@@ -280,7 +327,14 @@ def old_brace_mask(g):
     return fl | strip
 
 
-def build(brace_mask=None, brace_bolts=(), r_bond=7.5, h=3.0, plate=None, tilt=False):
+def fine_shapes(plate=None):
+    """The true shape of the plates and the platform for the skin model (points -> inside)."""
+    cells = lambda q: frame_cells(SimpleNamespace(c=q), plate)
+    return {'plates': lambda q: cells(q)[0], 'platform': lambda q: (lambda a: a[1] & ~a[0])(cells(q))}
+
+
+def build(brace_mask=None, brace_bolts=(), r_bond=7.5, h=3.0, plate=None, tilt=False, e_infill=None, E_scale=None, **support):
+    """support: k_plunger, plunger, pin_at, cap, k_cap (see setup)."""
     g = Grid(h)
     plates, platform = frame_cells(g, plate)
     parts = {'plates': plates, 'platform': platform & ~plates}
@@ -288,9 +342,9 @@ def build(brace_mask=None, brace_bolts=(), r_bond=7.5, h=3.0, plate=None, tilt=F
     if brace_mask is not None:
         parts['brace'] = brace_mask & ~plates & ~platform
         bonds.append(('plates', 'brace', list(brace_bolts), r_bond))
-    m = Model(g, parts, bonds, E_scale=None)
+    m = Model(g, parts, bonds, E_scale=E_scale, fine=fine_shapes(plate), e_infill=e_infill)
     m.tilt = tilt
-    setup(m)
+    setup(m, **support)
     return m
 
 
@@ -303,9 +357,9 @@ def solve_all(m, runs=RUNS):
         gd = grip_disp(m, u)
         vm = von_mises(m, u)
         r = dict(case=name, grip=gd.tolist(), grip_mm=float(np.linalg.norm(gd)))
-        for pn in m.names:
+        for pn in m.names:                                  # 99.5th percentile (member stress) and the cell maximum
             sel = m.pid == m.names.index(pn)
-            r['vm_' + pn] = float(np.percentile(vm[sel], 99.5))
+            r['vm_' + pn] = float(np.percentile(vm[sel], 99.5)); r['vmax_' + pn] = float(vm[sel].max())
         out.append((r, u))
     return out
 
@@ -318,7 +372,7 @@ if __name__ == '__main__':
             g = Grid(3.0)
             m = build(None if mk is None else mk(g), fm.XB_HOLES, tilt=tilt)
             res = solve_all(m)
-            print('%s, bearing tilt %s: %d dofs, %.0fs' % (label, 'held' if tilt else 'free', m.ndof, time.time() - t))
+            print('%s, bearing tilt %s: %d dofs, solid share %.0f %%, %.0fs' % (label, 'held' if tilt else 'free', m.ndof, 100*m.fs.mean(), time.time() - t))
             for r, u in res:
                 print('  %-32s grip %5.2f mm  (%s)  vm %s' % (r['case'], r['grip_mm'], ', '.join('%.2f' % v for v in r['grip']),
                       ' '.join('%s %.1f' % (k[3:], v) for k, v in r.items() if k.startswith('vm_'))))

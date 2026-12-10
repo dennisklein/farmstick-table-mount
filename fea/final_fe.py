@@ -1,11 +1,9 @@
-import numpy as np, sys, json
+"""Side-plate check on the final geometry: mass of the moving unit from the CAD, then the 2D FE
+of the v2 and the optimised plate for both load paths (-> mass_props.json, verify.json, vm_*.png).
+Run hand_calcs.py after it; budget.py (3D, slow) gives the deflection budget."""
+import sys
 sys.path.insert(0,'.'); sys.path.insert(0,'..')
-import foldmount as fm
-import verify as V
-R=[V.analyse('v2',fm.side_plate(+1,optimised=False)),V.analyse('opt',fm.side_plate(+1,optimised=True))]
-json.dump(R,open('verify.json','w'),indent=1)
-for r in R:
-    print(r['label'],'volume %.1f cm3'%r['vol_cm3'])
-    for o in r['res']: print('   %-32s grip %.2f mm  vm %.1f MPa  plunger %.0f N  pivot %.0f N'%(o['case'],o['grip_mm'],o['vm_max'],o['plunger_N'],o['pivot_N']))
-# hanger stress with its loads
-
+import mass_props
+mass_props.write()            # loads.py reads the mass and the centre of gravity from this file
+import verify
+verify.main()
