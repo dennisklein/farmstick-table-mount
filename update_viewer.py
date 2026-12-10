@@ -72,7 +72,7 @@ rep("    D.BB.forEach((b,i)=>ycyl(3,sg*(Y.kn0-25),sg*(Y.kn1+6),b[0],b[1],scene,'
 rep(" [['cap_bridge',[0,0,120]],", " [['cap_bridge',[0,0,120]],['tpu_pad',[0,0,-40],.9],")
 rep(" [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],", " [['side_plate_L',[0,-90,0]],['side_plate_R',[0,90,0]],['bushL',[0,-70,0],.75],['bushR',[0,70,0],.75],")
 rep("const MOVING=['side_plate_L',", "const MOVING=['ins6HL0','ins6HL1','ins6HR0','ins6HR1','ins6PL0','ins6PL1','ins6PR0','ins6PR1','ins6XL0','ins6XL1','ins6XR0','ins6XR1','tpu_pad','bushL','bushR','side_plate_L',")
-rep('''<section class="band" style="padding-top:0"><div class="wrap">
+if 'id="plateGal"' not in s: rep('''<section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel"><h2>Checked, and still open</h2><ol>''', '''<style>
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .gal figure{flex:0 0 min(92%,760px);scroll-snap-align:start;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
