@@ -23,7 +23,7 @@ PLANK_BOTTOM = UNDER - PLANK_H
 
 # ---------------- bearings / fits ----------------
 BRG_OD, BRG_W = 22.0, 7.0
-BRG_FIT = 0.15        # added to pocket diameter (A1 + PETG press fit)
+BRG_FIT = 0.15        # added to pocket diameter (A1 + PLA press fit; tune with fit_coupon)
 BOLT6 = 6.5           # M6 clearance
 BOLT8 = 8.5           # M8 clearance: tube and spacer bores (8.4) are derived from it
 AXLE_HOLE = 8.1       # M8 axle holes in hangers and cap legs: print 8.1, drill 8.0 (no play on the threaded rod)
@@ -172,29 +172,9 @@ def profile_solid(poly, y0, y1, c=1.0, step=0.8, skin=0.0):
     return cq.Workplane().add(body)
 
 
-def chamfer_faces(s, sel, d):
-    try:
-        return s.faces(sel).edges().chamfer(d)
-    except Exception:
-        try:
-            return s.faces(sel).edges().chamfer(d*0.6)
-        except Exception:
-            return s
-
-
 def prism(pts, y0, y1):
     """Polygon in the XZ plane, extruded over Y in [y0, y1]."""
     s = cq.Workplane("XZ").polyline(pts).close().extrude(y1 - y0)
-    bb = s.val().BoundingBox()
-    return s.translate((0, y0 - bb.ymin, 0))
-
-def hexy(x, z, af, y0, y1, vertex_up=None):
-    """Hex prism (nut trap) along Y. vertex_up=+1/-1 puts a corner toward +Z/-Z
-    (the print's up direction) so the trap roof is self-supporting."""
-    w = cq.Workplane("XZ").center(x, z)
-    if vertex_up:
-        w = w.transformed(rotate=(0, 0, 90))
-    s = w.polygon(6, af / math.cos(math.pi / 6)).extrude(y1 - y0)
     bb = s.val().BoundingBox()
     return s.translate((0, y0 - bb.ymin, 0))
 
@@ -214,7 +194,11 @@ def hull2d(pts):
 def circ_pts(c, r, n=48):
     return [(c[0] + r*math.cos(2*math.pi*i/n), c[1] + r*math.sin(2*math.pi*i/n)) for i in range(n)]
 
-def soften(s, r=2.0):
+def soften(s, r=2.0, optional=False):
+    """Round the edges along Y. optional=True: return the solid unrounded if OCC cannot fillet it
+    (only the v2 reference plate, used for the FE comparison, needs that)."""
+    if not optional:
+        return s.edges("|Y").fillet(r)
     try:
         return s.edges("|Y").fillet(r)
     except Exception:
@@ -256,11 +240,7 @@ def desk_bridge():
     x0, x1 = BRIDGE_X
     zb = UNDER - BRIDGE_T
     zc = BRIDGE_BOLTS[0][1] - 14          # cheek bottom
-    s = box(x0, x1, -yc, yc, zb, UNDER)
-    try:
-        s = s.edges("<Z").chamfer(1.5)
-    except Exception:
-        pass
+    s = box(x0, x1, -yc, yc, zb, UNDER).edges("<Z").chamfer(1.5)
     for sg in (1, -1):
         ch = prism([(x0, UNDER), (x1, UNDER), (x1, zc + 6), (x1 - 6, zc), (x0 + 6, zc), (x0, zc + 6)], yo, yc)
         s = s.union(ch if sg > 0 else mirror_y(ch))
@@ -363,7 +343,7 @@ def side_plate(side=+1, optimised=True):
         holes = [h for h in prof["holes"] if abs(_area([tuple(p) for p in h[:-1]])) > 120]   # windows; bolt holes are recut below
         body = profile_solid(_sg.Polygon(prof["exterior"], holes), y0, y1, 1.0)
     else:
-        body = soften(side_plate_solid_v2(y0, y1), 2.5)
+        body = soften(side_plate_solid_v2(y0, y1), 2.5, optional=True)
     for c in (P, H):
         body = body.cut(ycyl(c[0], c[1], (BRG_OD + BRG_FIT)/2, Y_POCKET, y1 + 1))
         body = body.cut(ycyl(c[0], c[1], 8.0, y0 - 1, y1 + 1))
@@ -441,11 +421,7 @@ def cable_clip():
     M_ = cq.Matrix([[n_[0], 0, t_[0], rc*n_[0]], [0, 1, 0, 0], [n_[1], 0, t_[1], rc*n_[1]]])
     ch = cq.Workplane().add(ch.val().transformGeometry(M_))
     s = s.cut(ch)
-    try:
-        s = s.faces(">Y or <Y").edges().chamfer(0.5)
-    except Exception:
-        pass
-    return s
+    return s.faces(">Y or <Y").edges().chamfer(0.5)
 
 
 def inner_spacer():
@@ -646,10 +622,6 @@ def platform():
                 s = s.cut(ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
             else:
                 s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_out - 1, -rib_out + INS6_L + 1))
-    try:
-        s = s.faces(">Z").edges("not(%LINE and |Y)").chamfer(1.2) if False else s
-    except Exception:
-        pass
     # triangle pockets from below in the 6 mm plate (2.4 mm top skin stays), between the ribs
     import shapely.geometry as _sg
     region = _sg.box(x0 + 4, -92 + 4, x1 - 12, 92 - 4)
