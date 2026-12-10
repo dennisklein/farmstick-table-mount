@@ -174,10 +174,10 @@ for sgn in (1, -1):
     rect(ax, sgn*Y.Y_IN, sgn*Y.Y_OUT, -21, 21, '#d6e2ff')
     rect(ax, sgn*Y.Y_POCKET, sgn*Y.Y_OUT, -11, 11, '#bbb', hatch='////')
     rect(ax, sgn*Y.Y_OUT, sgn*Y.Y_KN0, -5.75, 5.75, '#f3d9a6')
-    rect(ax, sgn*(Y.Y_IN-1), sgn*Y.Y_POCKET, -5.75, 5.75, '#f3d9a6')
+    rect(ax, sgn*(Y.Y_IN-1), sgn*(Y.Y_POCKET-(Y.Y_IN-Y.Y_JOINT)), -5.75, 5.75, '#f3d9a6')
 rect(ax, -(Y.Y_IN-1), Y.Y_IN-1, -13, 13, '#e8e8e8')
 ax.add_patch(plt.Rectangle((-82, -4), 164, 8, fc='#9aa1ad', ec=INK, lw=.4))
-for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('race spacer', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M8 axle', -70, 7)]:
+for t, x, y in [('hanger', 64, 33), ('side plate', 51, 24), ('608ZZ', 53.5, -15), ('steel shim', 57.5, -40), ('inner spacer', 47, -48), ('tube', 0, 16), ('M8 axle', -70, 7)]:
     ax.text(x, y, t, fontsize=5.8, ha='center')
 ax.text(0, -58, 'Pivot / cap hinge stack (section along the axle)', fontsize=6.5, ha='center', weight='bold')
 for a, b, tx in [((-Y.Y_KN0-Y.KN_T, 40), (Y.Y_KN0+Y.KN_T, 40), '140')]: dim(ax, a, b, 4, tx, horiz=True)

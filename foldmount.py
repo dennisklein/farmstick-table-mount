@@ -40,7 +40,8 @@ PL_T = 12.0                        # side plate thickness
 Y_IN = GAP / 2                     # 45  plate inner face
 Y_OUT = Y_IN + PL_T                # 57  plate outer face
 Y_POCKET = Y_OUT - BRG_W           # 50  bearing inner face
-RING_T = 1.0                       # race spacer
+RING_T = 1.0                       # race shim: steel DIN 988 8x14x1 between inner race and hanger / cap leg
+Y_JOINT = Y_IN - 0.2               # 44.8  x-brace flanges and platform ribs end here; their bolts pull the plates onto them
 Y_KN0 = Y_OUT + RING_T             # 58  knuckle / cap leg inner face
 KN_T = 12.0                        # hanger knuckle thickness
 CAPLEG_T = 10.0
@@ -344,17 +345,13 @@ def tube():
 
 
 def inner_spacer():
-    """Bridges tube end -> inner race through the plate's 16 mm hole. The M8 axle fills
-    the 608 bore itself, so no sleeve is needed."""
-    L_ = Y_POCKET - (Y_IN - 1)
+    """Bridges tube end -> inner race through the plate's 16 mm hole. 5.8 mm long: the frame
+    bolts pull the plates 0.2 mm in onto the x-brace and the ribs (Y_JOINT), so the inner race
+    lines up with the outer race and the stack has no axial misfit. The M8 axle fills the 608
+    bore itself, so no sleeve is needed."""
+    L_ = (Y_POCKET - (Y_IN - Y_JOINT)) - (Y_IN - 1)
     s = zcyl(0, 0, 5.75, 0, L_)
     return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, L_ + 1))
-
-
-def race_spacer():
-    """1 mm ring between the inner race and the hanger / cap leg (clears the bearing shield)."""
-    s = zcyl(0, 0, 5.75, 0, RING_T)
-    return s.cut(zcyl(0, 0, BOLT8/2 - 0.05, -1, RING_T + 1))
 
 
 CAP_TOP = 12.0
@@ -452,7 +449,7 @@ def xbrace():
     the arm's top edge: the brace prints on it, flanges up, so nothing overhangs."""
     import shapely.geometry as _sg, shapely.affinity as _sa
     d, (ox, oz), tilt = xbrace_frame()
-    yi = Y_IN - 0.2
+    yi = Y_JOINT
     fl = _sg.Polygon(d["flange"]["exterior"], d["flange"]["holes"])
     web = _sg.Polygon(d["web"]["exterior"], d["web"]["holes"])
     out = profile_solid(fl, yi - XB_FL_T, yi, 0.8)
@@ -478,7 +475,7 @@ def platform():
     zt, zb = PLAT_TOP, PLAT_TOP - 6
     x0, x1 = -10.0, 230.0
     s = box(x0, x1, -100, 100, zb, zt)
-    rib_in, rib_out = Y_IN - 0.2 - 8, Y_IN - 0.2
+    rib_in, rib_out = Y_JOINT - 8, Y_JOINT
     for sg in (+1, -1):
         prof = [(x0, zb), (x1, zb), (x1, zb - 10), (55, -284), (x0, -284)]
         r = prism(prof, rib_in, rib_out)
