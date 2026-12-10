@@ -28,11 +28,13 @@ About 61 h and 1.3 kg PLA per mount (rough estimate).
 | 608ZZ bearing | 4 | side plates | [IBB 608ZZ ×20](https://www.amazon.de/dp/B0CFFBVNVM) |
 | M8 threaded rod 8.8, 165 mm | 1 | pivot axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
 | M8 threaded rod 8.8, 160 mm | 1 | cap hinge axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
-| M8 nyloc + washers | 2 + 4 | pivot, hinge | [M8 nyloc ×100](https://www.amazon.de/dp/B07FY7YVDN) · [M8 washers ×100](https://www.amazon.de/dp/B00BMNED5M) |
-| M6×12 socket head (ISO 4762) | 4 | side plates to x-brace (into M6 inserts in the brace flanges; heads sit flush in the plate counterbores) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
-| M6×20 | 4 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M8 nyloc + M8 washer (DIN 125) | 4 + 4 | both ends of both axles | [M8 nyloc ×100](https://www.amazon.de/dp/B07FY7YVDN) · [M8 washers ×100](https://www.amazon.de/dp/B00BMNED5M) |
+| **Steel shim DIN 988, 8 × 14 × 1.0 mm** | 4 | between each 608 inner race and the hanger / cap leg (replaces the printed race spacer) | [DIN 988 shims, pick 8 × 14 × 1.0](https://www.amazon.de/dp/B06WP9SWPY) |
+| M6×12 socket head (ISO 4762) | 4 | side plates to x-brace (into M6 inserts in the brace flanges; head + washer sit in the plate counterbores) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
+| M6×20 | 6 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×25 | 4 | bridge cheeks to hangers (into M6 inserts in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
-| **M6 short heat-set insert, CNC Kitchen "M6 Short Threaded Inserts, M6×6.8" (art. no. TC-M6x6.8)** | 12 | hangers 4, platform ribs 4, x-brace 4. Two packs of 20 cover two mounts | [3DJake](https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts) |
+| **M6 washer DIN 125 (6.4 × 12 × 1.6)** | 14 | under every M6 socket head: x-brace 4, platform 6, bridge bolts 4 | [M6 washers A2 ×100](https://www.amazon.de/dp/B07NWWKGYK) |
+| **M6 short heat-set insert, CNC Kitchen "M6 Short Threaded Inserts, M6×6.8" (art. no. TC-M6x6.8)** | 14 | hangers 4, platform ribs 6, x-brace 4. Two packs of 20 cover two mounts | [3DJake](https://www.3djake.com/cnc-kitchen/m6-short-threaded-inserts) |
 | M6 threaded rod A2, 70 mm + 4 M6 nuts (DIN 934) each | 2 | plunger pins: 2 nuts as the collar, 2 clamp the knob | M6×150 A2 rod (bought); [M6×1000 rod 8.8](https://www.amazon.de/dp/B002ZMV0JQ) is stronger |
 | M6×30 countersunk + M6 wood insert | 6 | desk bridge to tabletop | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) · [M6 wood inserts](https://www.amazon.de/dp/B0C5X7BM2W) |
 | M6 countersunk | 2 | joystick (length after measuring) | [M6 DIN 7991 8.8](https://www.amazon.de/dp/B00ITRUQZU) |
@@ -45,19 +47,25 @@ Use 8.8 steel bolts (not A2 stainless).
 
 Shopping notes (links are plain amazon.de product pages, checked by search only, so confirm size, stock and price on the page):
 - One 1 m M8 rod (8.8) gives the pivot axle (165 mm) and the cap-hinge axle (160 mm) for two mounts. The M8 rod fits the 608 bore directly. One M6×150 rod gives two plunger pins (70 mm each). Cut with a hacksaw and deburr the ends. Grind the pin tip round and file the last 8 mm of thread smooth: it slides in the plate and the TPU bushing. The pins are A2 stainless: fine in normal use (about 70 MPa), but a 300 N lean on the platform can bend a pin (about 400 MPa; A2-70 yields at 450, A2-50 at 210). If a pin bends, cut a new one, or use 8.8 rod.
-- M6×12, M6×20 and M6×25: pick those lengths in the 8.8 assortment. Nuts and washers are in the box.
+- M6×12, M6×20 and M6×25: pick those lengths in the 8.8 assortment (A2-70 stainless also works for these frame bolts). Put a washer under every head.
+- Stainless M8 rod (A2) also works for the axles if it is A2-70: the pivot axle then has a 2.5× margin at the 300 N misuse case (8.8: 3.6×). Unmarked A2 rod can be as weak as A2-50 (1.2×).
+- Axle ends: nylocs, or two plain M8 nuts jammed against each other. The race shims must be steel (not printed): the axle nut force goes through them.
 - Springs: choose the listed variant (wire × OD × length in mm) and compare with the sizes above. Test-fit one before you buy more.
 - Heat-set inserts are not on Amazon. Buy them from CNC Kitchen.
 - Filament: [Extrudr PLA NX2 matte](https://www.amazon.de/dp/B0741C6L41) (about 1.3 kg per mount) and [eSUN TPU 95A](https://www.amazon.de/dp/B07PM2PS12).
 
 ## Assembly
-1. Side plates: M3 insert at the spring spot, press in the 608s, press the TPU bushing into the in-use plunger hole.
-2. Platform ribs: press an M6×6.8 insert into each of the 4 holes from the rib's inner face. X-brace flanges: press an M6×6.8 insert flush into each of the 4 holes from the face that touches the plate. X-brace and platform between the plates (x-brace M6×12 from the outside, heads in the counterbores; platform M6×20 into the inserts).
-3. Cap: inserts in the bridge ends and cap legs, legs to bridge (M3×12), TPU pad flange in under the lip (+ glue).
-4. Cap hinge: 160 mm M8 rod through cap leg, race spacer, bearing, inner spacer, tube, and the same out the other side; nyloc + washer on each end.
-5. Spools (M3) and springs.
-6. Hangers: drill the pin guide (printed 6.1) and the axle hole (printed 8.1) to 6.0 and 8.0 mm; do the same for the axle holes of the cap legs.
-   M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face), pivot stack on the 165 mm M8 rod.
+The axle stacks (inner spacer, tube, inner spacer) go between the plates before the frame is bolted:
+a 26 mm tube does not pass through a plate.
+
+1. Side plates: M3 insert at the spring spot. Press the 608s into the pockets from the outer face (push on the outer ring only, e.g. with a 22 mm socket in a vise). Press the TPU bushing into the in-use plunger hole.
+2. Inserts: an M6×6.8 insert flush into each of the 6 platform rib holes and the 4 x-brace flange holes, always from the face that touches the plate.
+3. Frame: lay the right plate outer face down. Push the two M8 rods through its bearings as guides. On each rod: inner spacer (5.8 mm), tube, inner spacer. Put the left plate on over both rods. Slide the x-brace and the platform in between the plates and bolt them (x-brace 4× M6×12, platform 6× M6×20, a washer under each head). The bolts pull the plates onto the brace and the ribs; the spacer stack then fills the gap between the inner races exactly. Pull the rods out: the stacks stay trapped between the bearings.
+4. Cap: drill the axle holes of the cap legs (printed 8.1) to 8.0 mm. Inserts in the bridge ends and cap legs, legs to bridge (M3×12), TPU pad flange in under the lip (+ glue).
+5. Cap hinge: hold the cap over the hinge, push the 160 mm rod through cap leg, steel shim, the hinge stack, steel shim, cap leg; washer + nyloc on each end.
+6. Spools (M3) and springs.
+7. Hangers: drill the pin guide (printed 6.1) and the axle hole (printed 8.1) to 6.0 and 8.0 mm.
+   M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face). Push the 165 mm rod through hanger, steel shim, the pivot stack, steel shim, hanger; washer + nyloc on each end.
    Plungers: on each 70 mm pin, jam two M6 nuts so that 19 mm of rod sticks out below them (the tip end).
    Put the spring on the long end and push the pin through the housing from the flange side. Screw the housing
    to the hanger with 2× M3×8, the pin through the guide. The pin then sticks out 7 mm from the hanger's inner face.
@@ -65,9 +73,15 @@ Shopping notes (links are plain amazon.de product pages, checked by search only,
    and thread a second nut into the top recess. Set the knob just clear of the housing end (about 0.5 mm,
    a sheet of paper folded twice) and tighten the top nut.
    Drill the folded plunger hole in the side plates to 6.0 mm.
-7. Desk bridge: against the plank, centred on the stick; drill with sheet 2 (1:1), wood inserts, 6× M6.
-8. Lift the unit between the bridge cheeks, close the cap over the edge, bolt each hanger through its cheek (2× M6×25 into the M6 inserts).
-9. Stick onto the platform.
+8. Axle nuts: tighten each pair until the axial play is gone, then 1/8 turn more. Do not tighten them to a torque: the drag of a nyloc alone can be 6 N·m.
+9. Desk bridge: against the plank, centred on the stick; drill with sheet 2 (1:1), wood inserts, 6× M6.
+10. Lift the unit between the bridge cheeks, close the cap over the edge, bolt each hanger through its cheek (2× M6×25 + washer into the M6 inserts).
+11. Stick onto the platform.
+
+Tightening torques (PLA creeps, so a joint loses preload over time):
+- M3 into inserts: 0.3 to 0.4 N·m (a 2.5 mm key, light finger force on the long arm).
+- M6 into inserts, with a washer: 2 to 3 N·m (a 5 mm key, about 25 to 30 N on the end of the long arm).
+- Tighten all M6 bolts again after 1 day and after 2 weeks.
 
 ## Use
 Each plunger has a park position: pull the knob and turn it a quarter turn. It then rests on two lugs and
