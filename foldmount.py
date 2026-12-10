@@ -104,6 +104,17 @@ def tear_y(x, z, r, y0, y1, up=+1):
     return prism(pts, y0, y1)
 
 
+def prism_yz(pts, x0, x1):
+    """Polygon in the YZ plane (points (y, z)), extruded over X in [x0, x1]."""
+    return cq.Workplane("YZ").polyline(pts).close().extrude(x1 - x0).translate((x0, 0, 0))
+
+
+def tear_x(y, z, r, x0, x1, up=+1):
+    """Horizontal hole along X with a 45 deg teardrop roof toward world +Z (up=+1) or -Z (up=-1)."""
+    pts = [(y + r*math.cos(t), z + up*r*math.sin(t)) for t in [math.radians(d) for d in range(135, 360+46, 5)]]
+    return prism_yz(pts + [(y, z + up*r*math.sqrt(2))], x0, x1)
+
+
 def _ring_samples(coords, step):
     """Closed ring resampled at a uniform arc length (about step mm)."""
     import numpy as np, shapely.geometry as _sg
@@ -202,21 +213,34 @@ def mirror_y(s):
 
 # ---------------- parts ----------------
 BRIDGE_BOLTS = [(-158.0, UNDER - 30.0), (-92.0, UNDER - 30.0)]  # hanger -> bridge cheeks, along Y, 30 mm below the tabletop
-CHEEK_T = 13.0                                                   # M6x25 ends flush at the hanger inner face
+BRIDGE_BOLT_L, WASHER6_T = 25.0, 1.6                             # M6x25 DIN 912 + DIN 125 washer under the head
+CHEEK_GAP = 0.6                                                  # cheek inner face to hanger, each side
+CHEEK_Y0 = Y_KN0 + KN_T + CHEEK_GAP                              # cheek inner face (70.6)
+CHEEK_T = BRIDGE_BOLT_L - WASHER6_T - CHEEK_GAP - KN_T           # 10.8: the bolt tip ends flush at the hanger inner face
+CHEEK_Y1 = CHEEK_Y0 + CHEEK_T                                    # cheek outer face (81.4)
+CHEEK_LEAD = 2.0                                                 # 45 deg lead-in on the cheeks' bottom inner edges
 HANGER_TOP = UNDER - 16.0                                        # hanger tops press up against the bridge
 BRIDGE_T = 16.0
 BRIDGE_SCREWS = [(x, y) for x in (-158.0, -122.0, -86.0) for y in (-32.0, 32.0)]
+BRIDGE_X = (-170.0, PLANK_BACK)        # the front face (and the anchor flange) sits against the back of the plank
+# Plank anchor: a flange hangs from the bridge against the plank's back face; 2x M6x25 DIN 912 + DIN 125
+# washer through it into M6x15 screw-in wood inserts in the plank. Takes the tipping moment off the
+# front table screws (review O6). Width limited by the side plates in the fold sweep.
+ANCHOR_T = 10.0                        # flange thickness (X)
+ANCHOR_W = 40.0                        # half width, |y| <= 40
+ANCHOR_BOLTS = [(-22.0, UNDER - 25.0), (22.0, UNDER - 25.0)]   # (y, z) on the plank's back face
+ANCHOR_ZB = UNDER - 35.0               # flange bottom
 
 
 def desk_bridge():
     """Screwed to the tabletop first (against the plank). Two cheeks reach down outside
     the hangers; each hanger bolts to its cheek from the side, 30 mm below the tabletop,
     so a screwdriver fits straight on. Triangle pockets underneath keep it light.
-    Printed table-side down: cheeks and pockets face up."""
+    A flange between the side plates bolts to the back of the plank (optional, see ANCHOR_*).
+    Printed table-side down: cheeks, flange and pockets face up."""
     w = Y_KN0 - 0.3                       # inner region between the hangers
-    yo = Y_KN0 + KN_T + 0.3               # cheek inner face (70.3)
-    yc = yo + CHEEK_T                     # outer face (80.3)
-    x0, x1 = -170.0, PLANK_BACK - 0.5
+    yo, yc = CHEEK_Y0, CHEEK_Y1           # cheek inner / outer face
+    x0, x1 = BRIDGE_X
     zb = UNDER - BRIDGE_T
     zc = BRIDGE_BOLTS[0][1] - 14          # cheek bottom
     s = box(x0, x1, -yc, yc, zb, UNDER)
@@ -257,7 +281,24 @@ def desk_bridge():
     for bx, bz in BRIDGE_BOLTS:     # print up = -Z (part is flipped), so teardrops point -Z
         s = s.cut(tear_y(bx, bz, BOLT6/2, -yc - 1, -yo + 1, up=-1))
         s = s.cut(tear_y(bx, bz, BOLT6/2, yo - 1, yc + 1, up=-1))
+    for sg in (1, -1):                    # 45 deg lead-in on the cheeks' bottom inner edges
+        s = s.cut(prism_yz([(sg*(yo - 0.01), zc - 0.01), (sg*(yo + CHEEK_LEAD), zc - 0.01), (sg*(yo - 0.01), zc + CHEEK_LEAD + 0.01)], x0 - 1, x1 + 1))
+    s = s.union(anchor_flange())
+    for ay, az in ANCHOR_BOLTS:           # print up = -Z
+        s = s.cut(tear_x(ay, az, BOLT6/2, x1 - ANCHOR_T - 1, x1 + 1, up=-1))
     return s
+
+
+def anchor_flange():
+    """Flange under the bridge against the plank's back face, with two gussets per side of the
+    bolts and one in the middle. Walls only: prints upright on the flipped bridge."""
+    x1 = BRIDGE_X[1]; xf = x1 - ANCHOR_T; zb = UNDER - BRIDGE_T; zf = ANCHOR_ZB; c = 6.0
+    f = prism_yz([(-ANCHOR_W, UNDER - 1), (ANCHOR_W, UNDER - 1), (ANCHOR_W, zf + c), (ANCHOR_W - c, zf),
+                  (-ANCHOR_W + c, zf), (-ANCHOR_W, zf + c)], xf, x1)
+    g, gt = 14.0, 5.0                     # gusset leg along the bridge underside / down the flange, thickness
+    for yg in (0.0, ANCHOR_W - gt/2, -ANCHOR_W + gt/2):
+        f = f.union(prism([(xf + 1, UNDER - 1), (xf - g, UNDER - 1), (xf - g, zb), (xf + 1, zb - g)], yg - gt/2, yg + gt/2))
+    return f
 
 
 HANGER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanger_profile.json")
