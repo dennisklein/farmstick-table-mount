@@ -28,8 +28,7 @@ def run():
     # M6 heat-set inserts (CNC Kitchen M6x6.8 short): wall around hole D2 must be >= INS6_W
     hp = json.load(open('hanger_profile.json'))
     hanger = sg.Polygon(hp['exterior'], [h for h in hp['holes'] if abs(fm._area([tuple(q) for q in h[:-1]])) > 120])
-    zb = fm.PLAT_TOP - 6
-    rib = sg.Polygon([(-10.0, zb), (230.0, zb), (230.0, zb - 10), (55, -284), (-10.0, -284)])
+    rib = sg.Polygon(fm.plat_rib_profile()).union(sg.box(fm.PLAT_X[0], fm.PLAT_TOP - fm.PLAT_D, 58.0, fm.PLAT_TOP))   # rib + the slab above it (side view)
     ins = [(f'hanger bolt {i}', hanger, c) for i, c in enumerate(fm.BRIDGE_BOLTS)] + [(f'platform rib {i}', rib, c) for i, c in enumerate(fm.PL_HOLES)]
     xb, _, _ = fm.xbrace_frame()                                        # x-brace flange, brace-local frame
     flange = sg.Polygon(xb['flange']['exterior'], xb['flange']['holes'])

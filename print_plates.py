@@ -10,7 +10,7 @@ S={os.path.basename(f)[:-4]:trimesh.load(f) for f in glob.glob('out/stl/*.stl')}
 PLATES=[
  ('Plate 1 - left side plate + small parts','PLA',['side_plate_L','spool_plate','spool_cap']),
  ('Plate 2 - right side plate + small parts','PLA',['side_plate_R','inner_spacer','inner_spacer','inner_spacer','inner_spacer','spool_plate','spool_cap','pin_knob','pin_knob','cable_clip']),
- ('Plate 3 - platform','PLA',['platform']),
+ ('Plate 3 - platform (252 mm long: no brim, 2 mm from the bed edge)','PLA',['platform'],2.0),
  ('Plate 4 - hangers + desk bridge','PLA',['hanger_L','hanger_R','desk_bridge']),
  ('Plate 5 - cap + x-brace + plunger housings','PLA',['cap_leg_L','cap_leg_R','cap_bridge','xbrace','plunger_housing','plunger_housing']),
  ('Plate 6 - TPU (Flex Medium 98A)','TPU',['tpu_bushing','tpu_bushing','upstop','upstop','lug_pad','lug_pad']),
@@ -27,7 +27,7 @@ def build_items(fn):
 errors=[]
 # every printed part is on a plate, as often as export.py asks for per mount
 qty=json.load(open('out/stl/parts.json')) if os.path.exists('out/stl/parts.json') else {n:None for n in S}
-onplates=collections.Counter(n for _,_,names in PLATES for n in names)
+onplates=collections.Counter(n for p in PLATES for n in p[2])
 for n in sorted(set(qty)|set(onplates)):
     if n not in S: errors.append(f'{n}: on a plate but no out/stl/{n}.stl')
     elif qty.get(n) is not None and onplates[n]!=qty[n]: errors.append(f'{n}: {onplates[n]} on the plates, export.py asks for {qty[n]} per mount')
@@ -36,18 +36,18 @@ if errors: raise SystemExit('PLATE LIST ERROR\n  '+'\n  '.join(errors))
 def footprint(m):
     from shapely.geometry import MultiPoint
     pts=m.vertices[:,:2]; return pts
-def pack(names):
-    """greedy skyline-ish packing of bounding boxes, try both rotations; big first"""
+def pack(names,edge=GAP):
+    """greedy skyline-ish packing of bounding boxes, try both rotations; big first. edge: free border on the bed"""
     items=[]
     for n in names:
         m=S[n].copy(); e=m.extents
         if e[0]>e[1]: m.apply_transform(trimesh.transformations.rotation_matrix(np.pi/2,[0,0,1]))
         b=m.bounds; m.apply_translation([-b[0][0],-b[0][1],-b[0][2]]); items.append((n,m))
     items.sort(key=lambda t:-t[1].extents[0]*t[1].extents[1])
-    placed=[]; free=[(GAP,GAP,BED-GAP,BED-GAP)]
+    placed=[]
     rects=[]
     def fits(x,y,w,h): 
-        if x+w>BED-GAP+1e-6 or y+h>BED-GAP+1e-6: return False
+        if x+w>BED-edge+1e-6 or y+h>BED-edge+1e-6: return False
         for (a,b,c,d) in rects:
             if x<a+c+GAP and a<x+w+GAP and y<b+d+GAP and b<y+h+GAP: return False
         return True
@@ -57,7 +57,7 @@ def pack(names):
             mm=m.copy()
             if rot: mm.apply_transform(trimesh.transformations.rotation_matrix(np.pi/2,[0,0,1])); b=mm.bounds; mm.apply_translation([-b[0][0],-b[0][1],0])
             w,h=mm.extents[0],mm.extents[1]
-            cands=[(GAP,GAP)]+[(a+c+GAP,b) for a,b,c,d in rects]+[(a,b+d+GAP) for a,b,c,d in rects]
+            cands=[(edge,edge)]+[(a+c+GAP,b) for a,b,c,d in rects]+[(a,b+d+GAP) for a,b,c,d in rects]
             for (x,y) in sorted(cands,key=lambda p:(p[1],p[0])):
                 if fits(x,y,w,h):
                     sc=(y+h,x+w)
@@ -69,7 +69,7 @@ def pack(names):
     allb=np.array([m.bounds for _,m in placed]); lo=allb[:,0,:2].min(0); hi=allb[:,1,:2].max(0); off=(BED-(hi-lo))/2-lo
     for _,m in placed: m.apply_translation([off[0],off[1],0])
     return placed
-INFILL={'hanger_L':fm.HANGER_INFILL,'hanger_R':fm.HANGER_INFILL}   # per-part infill where it is not 40 %
+INFILL={'hanger_L':fm.HANGER_INFILL,'hanger_R':fm.HANGER_INFILL,'platform':fm.PLAT_INFILL}   # per-part infill where it is not 40 %
 def analyse(m,infill=0.40):
     n=m.face_normals; c=m.triangles_center; a=m.area_faces
     bed=a[(n[:,2]<-0.99)&(c[:,2]<0.05)].sum()
@@ -79,8 +79,8 @@ def analyse(m,infill=0.40):
     mass=RHO*(shell+infill*(m.volume-shell))/1000
     return dict(bed_mm2=float(bed),overhang_mm2=float(a[over].sum()),height=float(m.extents[2]),mass_g=float(mass),over_faces=over)
 report=[]; COLS=['#1D9E75','#0F6E56','#5DCAA5','#D85A30','#085041','#7F77DD','#BA7517','#378ADD','#993C1D']
-for pi,(title,mat,names) in enumerate(PLATES):
-    placed=pack(names)
+for pi,(title,mat,names,*edge) in enumerate(PLATES):
+    placed=pack(names,*edge)
     fig=plt.figure(figsize=(12,5.6)); ax=fig.add_subplot(121); ax3=fig.add_subplot(122,projection='3d')
     ax.add_patch(plt.Rectangle((0,0),BED,BED,fill=True,color='#2a2d33')); ax.add_patch(plt.Rectangle((0,0),BED,BED,fill=False,color='#888',lw=1))
     # bed tiles as two triangles each: all polygons in the collection must have 3 vertices, because

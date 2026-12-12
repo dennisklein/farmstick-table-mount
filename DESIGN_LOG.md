@@ -335,3 +335,52 @@ Why the mount looks the way it does, in the order the decisions were made.
   gives three quarters of the gain.
 - Only the hanger outline is regenerated: `fea/smooth.py` also rewrites the plate outline, which differs
   by about 40 mm² from the released one; that file was restored.
+
+## Platform for the measured stick base (v9)
+- The user measured the FarmStick base (top view, origin = base centre, N = stick forward = the cable side):
+  8 rubber feet Ø10, 2 mm high, N/E/S/W on r 80, the diagonals on r 85; 2 threaded M6 inserts, about 15 mm deep,
+  at (e, n) = (-25, 78.6) and (25, -78.6): 165 mm apart, 25 mm off the N-S line; mass 850 g. N points toward the
+  table (world -X), E is world +Y (user confirmed both, and the foot height). `STICK_*`, `FEET_EN`, `stick_xy()`.
+- The grip and the hand need 60 mm past the N foot at full N tilt (user, incl. 20 mm for the hand). With the stick
+  centre at x 137.5 that zone reached x -7.5, into the table edge. `STICK_XC` = 153 puts it at x 8, 5 mm in front
+  of the furthest bottom edge in `MOUNTS` (x 3). More is not possible: the platform is then 252 mm long
+  (`PLAT_X` -10 to 242) on the 256 mm A1 bed. The zone is a side-view wedge (`n_tilt_zone()`: full reach from the
+  grip top down to the fingers, then a line to the housing's N edge); `check.py` asserts that no part enters it
+  and that its front stays 3 mm or more in front of every measured table edge. The hinge tube (x 28, z -148 to
+  -122) is below the wedge: the grip turns about a point in the housing and moves little there.
+- Support only the 8 feet and the 2 bolts (user); the FE sets the rest. The platform prints top face down, so it is
+  a top-view truss of one depth: `fea/platform_topo.py` optimises one density per 3 mm column (SIMP, p 3, filter
+  6.6 mm) in a 3D voxel model of the whole frame (both plates, the CAD x-brace, the fixed ribs, supports at P and K).
+  The stick is a rigid body on its feet and bolts (RBE3 over their nodes; `frame3d.setup()` now loads every case
+  this way, also the misuse cases). Objective: the operating cases LC2 to LC5 with the weight, plus LC6 and LC10
+  scaled to 60 N. Fixed: a disc r 9 around each foot and bolt. `fea/platform_outline.py` thresholds the smoothed
+  field at 0.25 (the optimum keeps thin grey members to the outer feet), adds the pads and the slab over the ribs,
+  fairs it and asserts that every pad hangs on members of 6 mm or more.
+- Runs (60 N hand at the grip, 3D frame, the old platform with the stick at 137.5: 1.45 mm):
+  | Platform | Volume | Hand 60 N | Side 40 N | Misuse 300 N |
+  |---|---|---|---|---|
+  | full slab 15 mm, short ribs (x 58) | 685 cm³ | 2.25 mm | 4.1 | 17.8 |
+  | full slab 15 mm, deep ribs to x 55, taper to x 120 | 685 cm³ | 1.56 | 4.0 | 11.8 |
+  | truss 15 mm, 40 % infill | 200 cm³ | 3.2 to 3.5 | 10.7 to 11.7 | 31 to 34 |
+  | **truss 24 mm, 100 % infill (v9)** | 320 cm³ (CAD 370 with ribs) | **1.62 to 1.73** | **4.4 to 4.7** | **12.6 to 13.3** |
+  The deep root matters most: the ribs to the plates' feet (`plat_rib_profile()`, `PLAT_RIB_X`) stay 44 mm deep
+  back to x 55, as before. Depth beats width in a top-view truss (stiffness with the cube of the depth), and narrow
+  members with a 40 % core lose half their stiffness, so the platform prints at 100 % infill (`PLAT_INFILL`;
+  `frame3d.SOLID` gives it no soft core). A 24 mm platform reaches z -264 (the old one -258 at the front, ribs -284
+  as before): the fold sweep finds no contact.
+- Stick seat: foot pockets Ø11.5 × 1.5 (`FOOT_POCKET`): the base hangs `FOOT_SQUEEZE` = 0.5 mm above the platform on
+  its feet, the two M6×16 DIN 912 from below close the gap (8.9 mm of thread in the 15 mm inserts). Heads and washers
+  in Ø13 counterbores, 5 mm under the top. Pocket and counterbore floors are short bridges in the top-down print.
+- Results (`fea/platform_verify.py` -> `platform_verify.json`, infill 250 / 400 MPa for the plates): grip 60 N hand
+  1.73 / 1.62 mm, push 40 N 1.74 / 1.67, side 40 N 4.72 / 4.41 (was 6.96: the truss ties the plates' feet), misuse
+  13.3 / 12.6 (was 12.3). Platform stress at misuse 12 MPa cell maximum, 14.8 MPa on a front corner (allowable 40).
+  Stick bolt tension (rigid base tipping over its feet): 80 N at a 40 N side push, 264 N at 100 N on the grip top.
+- The stick moved 15.5 mm forward and the frame is 54 g heavier (platform 459 g at 100 %; moving unit 1.20 kg): the
+  forces in pins, bearings and axles rise 3 to 5 % (`hand_calcs.json`), e.g. plunger pin at misuse 409 -> 424 MPa.
+  X-brace check (LC4, tilt free): no brace 10.8 mm, v5 brace 5.4, current brace 4.4 (was 14.1 / 8.1 / 7.0).
+  Deflection budget: hand 60 N 1.9 to 2.7 mm (pins carry) and 2.5 to 2.8 mm (cap carries); side push 40 N 5.5 to
+  7.3 mm (was 8.0 to 10.9).
+- Build: the platform is one boolean per group of cuts (notches, rib holes, foot pockets, stick bolts); single cuts in
+  a row, or one cutter for all, leave the spline solid invalid. The slab stops 1 mm in front of the ribs' rear face
+  and the ribs reach 3 mm up into it, so no faces are coplanar.
+- `print_plates.py`: plate 3 has a 2 mm border (the platform is 252 mm long), all other plates 6 mm.

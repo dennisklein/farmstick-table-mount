@@ -4,12 +4,13 @@ cases do not cover; the verification reports them, the optimisations do not use 
 import numpy as np, sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..')); import foldmount as fm
-GRIP_HAND=(137.5,0,-55); GRIP_TOP=(137.5,0,-12); STICK_CG=(137.5,0,-195)
+_XS=fm.STICK_XC                                     # stick centre (measured base, foldmount.py)
+GRIP_HAND=(_XS,0,-55); GRIP_TOP=(_XS,0,-12); STICK_CG=(_XS,0,-195)
 # moving unit (plates, platform, brace, cap, bearings, bolts): mass and centre of gravity from the CAD
 _MP=json.load(open(os.path.join(HERE,'mass_props.json')))['moving']
 FRAME_CG=(_MP['cg'][0],0,_MP['cg'][1])
-W_STICK=0.86*9.81; W_FRAME=_MP['mass_kg']*9.81      # FarmStick 841-858 g
-FRONT=(230,0,-240)                                  # front edge of the platform
+W_STICK=0.85*9.81; W_FRAME=_MP['mass_kg']*9.81      # FarmStick: 850 g (weighed by the user)
+FRONT=(fm.PLAT_X[1],0,-240)                         # front edge of the platform
 CASES={
  'LC1 weight only':            [((0,0,-W_STICK),STICK_CG),((0,0,-W_FRAME),FRAME_CG)],
  'LC2 push forward 40 N':      [((40,0,0),GRIP_HAND)],
@@ -20,10 +21,10 @@ CASES={
 }
 OPER=['LC1 weight only','LC2 push forward 40 N','LC3 pull back 40 N','LC4 side 40 N','LC5 hand resting 60 N down']
 CHECKS={
- 'LC7 hand 60 N down, 80 mm off centre': [((0,0,-60),(137.5,80,-12))],
+ 'LC7 hand 60 N down, 80 mm off centre': [((0,0,-60),(_XS,80,-12))],
  'LC8 lift 60 N up at the grip':         [((0,0,60),GRIP_HAND)],
  'LC9 side 100 N at the grip top':       [((0,100,0),GRIP_TOP)],
- 'LC10 misuse 300 N on a front corner':  [((0,0,-300),(230,100,-240))],
+ 'LC10 misuse 300 N on a front corner':  [((0,0,-300),(fm.PLAT_X[1],fm.PLAT_YW,-240))],
 }
 # folded 140 deg under the desk: the loads are given in the plate's own (deployed) frame, so the
 # same plate model serves; the pin then sits in the folded hole Q. Weight is included.
