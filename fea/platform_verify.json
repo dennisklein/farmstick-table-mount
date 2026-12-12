@@ -1,0 +1,177 @@
+{
+ "infill 250 MPa": {
+  "LC1 weight only": {
+   "grip_mm": 0.23,
+   "vm_platform": 0.1,
+   "vmax_platform": 0.3,
+   "vm_plates": 0.3
+  },
+  "LC2 push forward 40 N": {
+   "grip_mm": 1.8,
+   "vm_platform": 1.2,
+   "vmax_platform": 1.8,
+   "vm_plates": 1.3
+  },
+  "LC3 pull back 40 N": {
+   "grip_mm": 1.39,
+   "vm_platform": 1.0,
+   "vmax_platform": 1.5,
+   "vm_plates": 0.8
+  },
+  "LC4 side 40 N": {
+   "grip_mm": 4.66,
+   "vm_platform": 1.6,
+   "vmax_platform": 2.3,
+   "vm_plates": 2.1
+  },
+  "LC5 hand resting 60 N down": {
+   "grip_mm": 1.78,
+   "vm_platform": 0.9,
+   "vmax_platform": 1.7,
+   "vm_plates": 1.6
+  },
+  "LC6 misuse 300 N on front edge": {
+   "grip_mm": 13.64,
+   "vm_platform": 7.7,
+   "vmax_platform": 11.5,
+   "vm_plates": 10.6
+  },
+  "LC7 hand 60 N down, 80 mm off centre": {
+   "grip_mm": 2.48,
+   "vm_platform": 1.1,
+   "vmax_platform": 2.5,
+   "vm_plates": 2.2
+  },
+  "LC8 lift 60 N up at the grip": {
+   "grip_mm": 1.33,
+   "vm_platform": 0.7,
+   "vmax_platform": 1.1,
+   "vm_plates": 1.1
+  },
+  "LC9 side 100 N at the grip top": {
+   "grip_mm": 13.1,
+   "vm_platform": 4.8,
+   "vmax_platform": 6.4,
+   "vm_plates": 5.8
+  },
+  "LC10 misuse 300 N on a front corner": {
+   "grip_mm": 16.92,
+   "vm_platform": 8.2,
+   "vmax_platform": 15.5,
+   "vm_plates": 13.5
+  },
+  "LC4 side 40 N, to W": {
+   "grip_mm": 4.63,
+   "vm_platform": 1.6,
+   "vmax_platform": 2.4,
+   "vm_plates": 2.0
+  },
+  "LC9 side 100 N at the grip top, to W": {
+   "grip_mm": 13.07,
+   "vm_platform": 4.8,
+   "vmax_platform": 6.5,
+   "vm_plates": 5.7
+  },
+  "LC10 misuse 300 N on a front corner, to W": {
+   "grip_mm": 16.35,
+   "vm_platform": 7.8,
+   "vmax_platform": 15.2,
+   "vm_plates": 13.2
+  }
+ },
+ "infill 400 MPa": {
+  "LC1 weight only": {
+   "grip_mm": 0.21,
+   "vm_platform": 0.1,
+   "vmax_platform": 0.3,
+   "vm_plates": 0.3
+  },
+  "LC2 push forward 40 N": {
+   "grip_mm": 1.73,
+   "vm_platform": 1.2,
+   "vmax_platform": 1.8,
+   "vm_plates": 1.2
+  },
+  "LC3 pull back 40 N": {
+   "grip_mm": 1.35,
+   "vm_platform": 1.0,
+   "vmax_platform": 1.5,
+   "vm_plates": 0.8
+  },
+  "LC4 side 40 N": {
+   "grip_mm": 4.35,
+   "vm_platform": 1.6,
+   "vmax_platform": 2.3,
+   "vm_plates": 2.0
+  },
+  "LC5 hand resting 60 N down": {
+   "grip_mm": 1.67,
+   "vm_platform": 0.9,
+   "vmax_platform": 1.6,
+   "vm_plates": 1.5
+  },
+  "LC6 misuse 300 N on front edge": {
+   "grip_mm": 12.94,
+   "vm_platform": 7.7,
+   "vmax_platform": 11.5,
+   "vm_plates": 10.0
+  },
+  "LC7 hand 60 N down, 80 mm off centre": {
+   "grip_mm": 2.33,
+   "vm_platform": 1.1,
+   "vmax_platform": 2.5,
+   "vm_plates": 2.1
+  },
+  "LC8 lift 60 N up at the grip": {
+   "grip_mm": 1.26,
+   "vm_platform": 0.7,
+   "vmax_platform": 1.1,
+   "vm_plates": 1.0
+  },
+  "LC9 side 100 N at the grip top": {
+   "grip_mm": 12.25,
+   "vm_platform": 4.7,
+   "vmax_platform": 6.3,
+   "vm_plates": 5.6
+  },
+  "LC10 misuse 300 N on a front corner": {
+   "grip_mm": 16.01,
+   "vm_platform": 8.1,
+   "vmax_platform": 15.2,
+   "vm_plates": 12.9
+  },
+  "LC4 side 40 N, to W": {
+   "grip_mm": 4.33,
+   "vm_platform": 1.6,
+   "vmax_platform": 2.4,
+   "vm_plates": 2.0
+  },
+  "LC9 side 100 N at the grip top, to W": {
+   "grip_mm": 12.23,
+   "vm_platform": 4.7,
+   "vmax_platform": 6.5,
+   "vm_plates": 5.6
+  },
+  "LC10 misuse 300 N on a front corner, to W": {
+   "grip_mm": 15.47,
+   "vm_platform": 7.9,
+   "vmax_platform": 14.9,
+   "vm_plates": 12.6
+  }
+ },
+ "stick_bolt_N": {
+  "LC1 weight only": 0.0,
+  "LC2 push forward 40 N": 44.3,
+  "LC3 pull back 40 N": 44.3,
+  "LC4 side 40 N": 80.2,
+  "LC5 hand resting 60 N down": 0.0,
+  "LC6 misuse 300 N on front edge": 13.4,
+  "LC7 hand 60 N down, 80 mm off centre": 0.0,
+  "LC8 lift 60 N up at the grip": 49.2,
+  "LC9 side 100 N at the grip top": 263.7,
+  "LC10 misuse 300 N on a front corner": 83.4,
+  "LC4 side 40 N, to W": 80.2,
+  "LC9 side 100 N at the grip top, to W": 263.7,
+  "LC10 misuse 300 N on a front corner, to W": 120.2
+ }
+}
