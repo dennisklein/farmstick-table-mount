@@ -13,9 +13,11 @@ records why things are the way they are (read it before changing the mechanism).
   plank, top 4-10 mm shorter; left mount bottom 41-47 mm, top 8-10 mm shorter. The model shows the right mount
   (`EDGE_TOP_X`, `EDGE_BOT_X`); only the TPU pad differs per mount (`tpu_pad(mount=)`, plate 9).
 - The cap hook is the main load path in use (the user's choice); the plunger pins are the backup.
-- Joystick: Thrustmaster SimTask FarmStick, 230 H × 190 W × 185 D mm, about 0.85 kg,
-  M6 holes underneath, probably 2× M6 50 mm apart (Thrustmaster base family; **not measured yet**). USB cable at the rear of the base.
-  The platform has a cross of M6 slots as a placeholder; update `platform()` once measured.
+- Joystick: Thrustmaster SimTask FarmStick, 230 H × 190 W × 185 D mm, 850 g (weighed). Base measured by the user
+  (`STICK_*`, `FEET_EN` in `foldmount.py`; stick frame: N = stick forward = cable side = toward the table = world -X,
+  E = world +Y): 8 rubber feet Ø10 × 2 high, N/E/S/W on r 80, diagonals on r 85; 2 threaded M6 inserts (15 mm deep)
+  165 mm apart, 25 mm off the N-S line (N insert to the W). Full N tilt needs 60 mm past the N foot (incl. the hand):
+  `n_tilt_zone()`, checked in `check.py`. The platform supports only the feet and the 2 bolts; the rest comes from the FE.
 - Behaviour: stick sits **low** (grip top about level with the tabletop), in front of the
   table edge. A cap clips over the table edge when in use. Folds back under the desk.
   Folded state must be held. Cap has end stops and a spring that holds it clipped.
@@ -36,6 +38,7 @@ records why things are the way they are (read it before changing the mechanism).
 |---|---|
 | `foldmount.py` | All parametric geometry. Dimensions at the top. World frame: X forward (toward the user), Y sideways, Z up; origin = at tabletop height, 48 mm in front of the plank (the bottom front edge), centred on the mount. `build_all()` returns the assembly (deployed). |
 | `plate_profile.json`, `hanger_profile.json` | Outlines of the topology-optimised side plate and hanger (post-processed: stop pads, clearance cuts). Read by `side_plate()` and `hanger()`. The hanger is solid since v8 (`HANGER_SOLID`, window closed in `fea/smooth.py`) and prints at 100 % infill (`HANGER_INFILL`). Made for the table in `outline_table.json`; `holecheck.py` stops if `foldmount.py` has another table. |
+| `platform_profile.json` | Top-view outline of the platform truss (world x, y), from `fea/platform_topo.py` + `fea/platform_outline.py`; read by `platform()` and `fea/frame3d.py`. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
 | `capcheck.py` | Cap and deploy stop in 2D (fast): cap rest angle, contact point and the friction the hook needs for tabletops 38.5-41 mm and the live edge ±3 mm, spring chain length/force/torque over the cap travel, deploy-stop angle. Exits 1 on a broken limit. Run by `make check`. |
@@ -45,7 +48,7 @@ records why things are the way they are (read it before changing the mechanism).
 | `drawings.py` | Six-sheet A4 drawing set (PDF + PNGs) in `out/drawings/`, incl. a 1:1 drilling template. |
 | `update_viewer.py` | Packs `asm/*.stl` + plate/drawing PNGs into `viewer/` and patches the page text. |
 | `viewer/index.html` | The interactive 3D page (three.js r128 from cdnjs). Published to GitHub Pages by `.github/workflows/pages.yml`: https://dennisklein.github.io/farmstick-table-mount/ |
-| `fea/` | Load cases (`loads.py`), 2D plane-stress FE (`fe2d.py`), SIMP topology optimisation (`topopt.py`, `hanger_opt.py`), outline extraction (`extract.py`), post-processing (`postprocess.py`: stop pads, clearance cuts), smoothing (`smooth.py`: removes grid squiggles, fills slits, restores bosses and keep-outs; `fairing.py`: corner rounding shared with the brace), verification for both load paths, pins and cap hook (`verify.py`, `final_fe.py`, `hand_calcs.py`, `cap_path.py`, `hanger_fe.py`), material data (`materials.py`), mass of the moving unit from the CAD (`mass_props.py`), deflection budget (`budget.py`). `joint_features.py`: local plate features added after the smoothing (rounded stop notches, corner gusset, neck, solid foot under the platform bolts); adds material only, safe to rerun. X-brace: 3D voxel FE of the whole frame (`frame3d.py`), 3D SIMP for the side load with bolted joints (`brace_topo3d.py` -> `brace_topo3d_bolts_h3.npz`), outlines (`brace_outline.py`), check vs no brace and the v5 brace (`brace_verify.py` -> `brace_verify.json`). |
+| `fea/` | Load cases (`loads.py`), 2D plane-stress FE (`fe2d.py`), SIMP topology optimisation (`topopt.py`, `hanger_opt.py`), outline extraction (`extract.py`), post-processing (`postprocess.py`: stop pads, clearance cuts), smoothing (`smooth.py`: removes grid squiggles, fills slits, restores bosses and keep-outs; `fairing.py`: corner rounding shared with the brace), verification for both load paths, pins and cap hook (`verify.py`, `final_fe.py`, `hand_calcs.py`, `cap_path.py`, `hanger_fe.py`), platform truss: 2.5D topology optimisation in the 3D frame model (`platform_topo.py`, slow, about 80 min), outline (`platform_outline.py`), check (`platform_verify.py` -> `platform_verify.json`, read by `hand_calcs.py`), material data (`materials.py`), mass of the moving unit from the CAD (`mass_props.py`), deflection budget (`budget.py`). `joint_features.py`: local plate features added after the smoothing (rounded stop notches, corner gusset, neck, solid foot under the platform bolts); adds material only, safe to rerun. X-brace: 3D voxel FE of the whole frame (`frame3d.py`), 3D SIMP for the side load with bolted joints (`brace_topo3d.py` -> `brace_topo3d_bolts_h3.npz`), outlines (`brace_outline.py`), check vs no brace and the v5 brace (`brace_verify.py` -> `brace_verify.json`). |
 | `release/` | Last generated STLs, plate 3MFs and drawings, committed so the user can print without running anything. |
 
 ## Commands
@@ -63,6 +66,8 @@ make fea-topo   # NEW topology optimisation -> new plate/hanger outlines (moves 
 make brace      # x-brace outlines from the stored 3D density field + 3D frame check (about 10 min)
 cd fea && python3 budget.py   # deflection budget, 12 runs of the 3D frame model (about 10 min; --reuse keeps the 3D runs)
 make brace-topo # re-run the 3D x-brace optimisation (slow, about 40 min), then make brace
+cd fea && python3 platform_topo.py 320 40 && python3 platform_outline.py   # NEW platform truss (slow, about 80 min); only on purpose
+cd fea && python3 platform_verify.py      # 3D FE of the platform, all load cases (about 2 min)
 ```
 
 Build time: `profile_solid()` turns each ring of an organic profile into one closed spline and
@@ -80,13 +85,14 @@ spline solids; measure volume on the exported mesh.
 2. `make export`: every part `wt=True fits=True`.
 3. `make plates`: no new red (overhang) areas beyond chamfer steps, the pad lip, nut-trap bridges.
 4. If the side plate or hanger outline changed: `make fea`
-   and compare with `fea/verify.json` and `fea/hand_calcs.json` (truss plate alone, 60 N hand: 0.9 mm at the
-   grip when the pins carry, 0.5 mm when the cap carries; 300 N misuse: member stress 11.5 / 11.1 MPa, hot
-   spot 19.1 / 18.5 MPa on the 0.5 mm mesh). Each part must hold for both load paths (pins, cap hook).
+   and compare with `fea/verify.json` and `fea/hand_calcs.json` (truss plate alone, 60 N hand: 1.0 mm at the
+   grip when the pins carry, 0.5 mm when the cap carries; 300 N misuse: member stress 12.1 / 11.7 MPa, hot
+   spot 20.2 / 19.6 MPa on the 0.5 mm mesh). Each part must hold for both load paths (pins, cap hook).
    If the x-brace, the plate or the platform changed: `make brace` and compare `fea/brace_verify.json`
-   (side load LC4, bearing tilt free: 7.0 mm grip sway; v5 brace 8.1, no brace 14.1), then
-   `cd fea && python3 budget.py` and compare `fea/budget.json` (60 N hand: 1.7 to 2.6 mm at the grip with
-   the whole load path; 40 N side push: 8.0 to 10.9 mm).
+   (side load LC4, bearing tilt free: 4.4 mm grip sway; v5 brace 5.4, no brace 10.8), then
+   `cd fea && python3 budget.py` and compare `fea/budget.json` (60 N hand: 1.9 to 2.8 mm at the grip with
+   the whole load path; 40 N side push: 5.5 to 7.3 mm). If the platform changed: `cd fea && python3 platform_verify.py`
+   (60 N hand 1.62 to 1.73 mm, side 40 N 4.4 to 4.7, misuse stress at most 14.8 MPa), then `make fea`.
 5. `make viewer`, then test the page headlessly (CDN is blocked in some sandboxes: copy
    `three.min.js` and `OrbitControls.js` from `npm i three@0.128.0` next to a test copy).
 
@@ -106,12 +112,10 @@ spline solids; measure volume on the exported mesh.
 
 ## Open items
 
-- Measure the FarmStick hole pattern; redo `platform()` slots into real holes; reprint only the platform.
 - Print `fit_coupon` first; tune `BRG_FIT`, `INS3_D`, `INS6_D`, `PIN_HOLE`, `BOLT8` from it.
-- Stick hole pattern: probably 2× M6, 50 mm apart (not measured). The slot cross takes both directions.
 - Cap springs are bought: 1.0 × 8 × 35, two in series per side (`SPR_*`). Rate and initial tension are estimates: hang a
   known weight on one chain and correct `SPR_RATE`, `SPR_FI`, `SPR_FREE`, then run `python3 capcheck.py`.
 - Plunger springs: 0.8 × 10 × 20 (bought); the chamber (`PLG_CH`) assumes a solid length ≤ 9 mm.
 - Print one plunger set (housing, knob) early and test the park position and the 6.0 mm drilled guide.
-- Optional: a stick-specific adapter once the real base is known (the stand-in proxy in `stick_proxy()` is only an envelope).
+- `stick_proxy()` is an envelope around the measured base (footprint from photos, about 184 × 175); the grip is upright.
 - Mass/time estimates in `print_plates.py` are rough; replace with Bambu Studio numbers when sliced.
