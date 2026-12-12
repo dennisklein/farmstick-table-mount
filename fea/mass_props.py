@@ -31,7 +31,8 @@ def compute():
         fn = os.path.join(tmp, k + '.stl'); cq.exporters.export(parts[k], fn, tolerance=0.05, angularTolerance=0.1)
         m = trimesh.load(fn)
         shell = min(m.volume, m.area*1.7)                    # as in print_plates.py
-        g = (RHO_TPU*m.volume if k == 'tpu_pad' else RHO*(shell + 0.40*(m.volume - shell)))/1000
+        infill = fm.PLAT_INFILL if k == 'platform' else 0.40
+        g = (RHO_TPU*m.volume if k == 'tpu_pad' else RHO*(shell + infill*(m.volume - shell)))/1000
         out['parts'][k] = dict(mass_g=round(float(g), 1), cg=[round(float(m.center_mass[0]), 1), round(float(m.center_mass[2]), 1)])
     for n, g, c in hardware(fm):
         out['hardware'].append(dict(name=n, mass_g=round(g, 1), cg=[round(c[0], 1), round(c[1], 1)]))
