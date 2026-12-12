@@ -4,34 +4,34 @@
   "voxels_cm3": 0,
   "cases": {
    "LC1 weight only": {
-    "grip_mm": 0.19,
+    "grip_mm": 0.21,
     "vm_plates": 0.3,
     "vm_platform": 0.1
    },
    "LC2 push forward 40 N": {
-    "grip_mm": 1.64,
+    "grip_mm": 1.69,
     "vm_plates": 1.2,
-    "vm_platform": 1.4
+    "vm_platform": 1.2
    },
    "LC3 pull back 40 N": {
-    "grip_mm": 1.31,
+    "grip_mm": 1.32,
     "vm_plates": 0.8,
-    "vm_platform": 1.3
-   },
-   "LC4 side 40 N": {
-    "grip_mm": 14.13,
-    "vm_plates": 4.4,
-    "vm_platform": 2.2
-   },
-   "LC5 hand resting 60 N down": {
-    "grip_mm": 1.45,
-    "vm_plates": 1.5,
     "vm_platform": 1.0
    },
+   "LC4 side 40 N": {
+    "grip_mm": 10.75,
+    "vm_plates": 4.1,
+    "vm_platform": 2.3
+   },
+   "LC5 hand resting 60 N down": {
+    "grip_mm": 1.64,
+    "vm_plates": 1.6,
+    "vm_platform": 0.9
+   },
    "LC6 misuse 300 N on front edge": {
-    "grip_mm": 12.35,
-    "vm_plates": 9.9,
-    "vm_platform": 9.0
+    "grip_mm": 12.65,
+    "vm_plates": 10.1,
+    "vm_platform": 7.6
    }
   }
  },
@@ -40,40 +40,40 @@
   "voxels_cm3": 22.4,
   "cases": {
    "LC1 weight only": {
-    "grip_mm": 0.19,
+    "grip_mm": 0.21,
     "vm_plates": 0.3,
     "vm_platform": 0.1,
     "vm_brace": 0.1
    },
    "LC2 push forward 40 N": {
-    "grip_mm": 1.64,
+    "grip_mm": 1.67,
     "vm_plates": 1.2,
-    "vm_platform": 1.4,
+    "vm_platform": 1.2,
     "vm_brace": 0.3
    },
    "LC3 pull back 40 N": {
-    "grip_mm": 1.3,
+    "grip_mm": 1.31,
     "vm_plates": 0.8,
-    "vm_platform": 1.3,
+    "vm_platform": 1.0,
     "vm_brace": 0.2
    },
    "LC4 side 40 N": {
-    "grip_mm": 8.13,
-    "vm_plates": 2.5,
-    "vm_platform": 1.9,
-    "vm_brace": 7.0
+    "grip_mm": 5.44,
+    "vm_plates": 2.2,
+    "vm_platform": 1.6,
+    "vm_brace": 6.3
    },
    "LC5 hand resting 60 N down": {
-    "grip_mm": 1.44,
-    "vm_plates": 1.5,
-    "vm_platform": 1.0,
+    "grip_mm": 1.63,
+    "vm_plates": 1.6,
+    "vm_platform": 0.9,
     "vm_brace": 0.4
    },
    "LC6 misuse 300 N on front edge": {
-    "grip_mm": 12.27,
-    "vm_plates": 9.9,
-    "vm_platform": 9.0,
-    "vm_brace": 2.3
+    "grip_mm": 12.55,
+    "vm_plates": 10.1,
+    "vm_platform": 7.6,
+    "vm_brace": 2.4
    }
   }
  },
@@ -82,39 +82,39 @@
   "voxels_cm3": 16.5,
   "cases": {
    "LC1 weight only": {
-    "grip_mm": 0.19,
+    "grip_mm": 0.21,
     "vm_plates": 0.3,
     "vm_platform": 0.1,
     "vm_brace": 0.1
    },
    "LC2 push forward 40 N": {
-    "grip_mm": 1.64,
+    "grip_mm": 1.68,
     "vm_plates": 1.2,
-    "vm_platform": 1.4,
+    "vm_platform": 1.2,
     "vm_brace": 0.3
    },
    "LC3 pull back 40 N": {
     "grip_mm": 1.31,
     "vm_plates": 0.8,
-    "vm_platform": 1.3,
+    "vm_platform": 1.0,
     "vm_brace": 0.2
    },
    "LC4 side 40 N": {
-    "grip_mm": 6.96,
-    "vm_plates": 2.4,
-    "vm_platform": 1.8,
-    "vm_brace": 4.1
+    "grip_mm": 4.41,
+    "vm_plates": 2.0,
+    "vm_platform": 1.6,
+    "vm_brace": 3.6
    },
    "LC5 hand resting 60 N down": {
-    "grip_mm": 1.45,
-    "vm_plates": 1.5,
-    "vm_platform": 1.0,
-    "vm_brace": 0.4
+    "grip_mm": 1.63,
+    "vm_plates": 1.6,
+    "vm_platform": 0.9,
+    "vm_brace": 0.5
    },
    "LC6 misuse 300 N on front edge": {
-    "grip_mm": 12.3,
-    "vm_plates": 9.9,
-    "vm_platform": 9.0,
+    "grip_mm": 12.58,
+    "vm_plates": 10.2,
+    "vm_platform": 7.6,
     "vm_brace": 2.8
    }
   }
@@ -124,34 +124,34 @@
   "voxels_cm3": 0,
   "cases": {
    "LC1 weight only": {
-    "grip_mm": 0.18,
-    "vm_plates": 0.2,
+    "grip_mm": 0.2,
+    "vm_plates": 0.3,
     "vm_platform": 0.1
    },
    "LC2 push forward 40 N": {
-    "grip_mm": 1.63,
+    "grip_mm": 1.66,
     "vm_plates": 1.2,
-    "vm_platform": 1.4
+    "vm_platform": 1.2
    },
    "LC3 pull back 40 N": {
     "grip_mm": 1.31,
     "vm_plates": 0.8,
-    "vm_platform": 1.3
+    "vm_platform": 1.0
    },
    "LC4 side 40 N": {
-    "grip_mm": 7.35,
-    "vm_plates": 2.6,
+    "grip_mm": 5.1,
+    "vm_plates": 2.3,
     "vm_platform": 1.7
    },
    "LC5 hand resting 60 N down": {
-    "grip_mm": 1.41,
-    "vm_plates": 1.4,
-    "vm_platform": 1.0
+    "grip_mm": 1.58,
+    "vm_plates": 1.5,
+    "vm_platform": 0.9
    },
    "LC6 misuse 300 N on front edge": {
-    "grip_mm": 12.12,
-    "vm_plates": 10.0,
-    "vm_platform": 9.1
+    "grip_mm": 12.35,
+    "vm_plates": 10.2,
+    "vm_platform": 7.7
    }
   }
  },
@@ -160,40 +160,40 @@
   "voxels_cm3": 22.4,
   "cases": {
    "LC1 weight only": {
-    "grip_mm": 0.18,
-    "vm_plates": 0.2,
+    "grip_mm": 0.2,
+    "vm_plates": 0.3,
     "vm_platform": 0.1,
     "vm_brace": 0.1
    },
    "LC2 push forward 40 N": {
-    "grip_mm": 1.62,
+    "grip_mm": 1.66,
     "vm_plates": 1.2,
-    "vm_platform": 1.4,
+    "vm_platform": 1.2,
     "vm_brace": 0.3
    },
    "LC3 pull back 40 N": {
     "grip_mm": 1.31,
     "vm_plates": 0.8,
-    "vm_platform": 1.3,
+    "vm_platform": 1.0,
     "vm_brace": 0.2
    },
    "LC4 side 40 N": {
-    "grip_mm": 6.56,
-    "vm_plates": 2.3,
-    "vm_platform": 1.7,
-    "vm_brace": 3.4
+    "grip_mm": 4.3,
+    "vm_plates": 2.0,
+    "vm_platform": 1.6,
+    "vm_brace": 3.3
    },
    "LC5 hand resting 60 N down": {
-    "grip_mm": 1.4,
-    "vm_plates": 1.4,
-    "vm_platform": 1.0,
+    "grip_mm": 1.57,
+    "vm_plates": 1.5,
+    "vm_platform": 0.9,
     "vm_brace": 0.4
    },
    "LC6 misuse 300 N on front edge": {
-    "grip_mm": 12.05,
-    "vm_plates": 10.0,
-    "vm_platform": 9.1,
-    "vm_brace": 2.7
+    "grip_mm": 12.27,
+    "vm_plates": 10.2,
+    "vm_platform": 7.7,
+    "vm_brace": 2.8
    }
   }
  },
@@ -202,40 +202,40 @@
   "voxels_cm3": 16.5,
   "cases": {
    "LC1 weight only": {
-    "grip_mm": 0.18,
-    "vm_plates": 0.2,
+    "grip_mm": 0.2,
+    "vm_plates": 0.3,
     "vm_platform": 0.1,
     "vm_brace": 0.1
    },
    "LC2 push forward 40 N": {
-    "grip_mm": 1.62,
+    "grip_mm": 1.66,
     "vm_plates": 1.2,
-    "vm_platform": 1.4,
-    "vm_brace": 0.3
+    "vm_platform": 1.2,
+    "vm_brace": 0.4
    },
    "LC3 pull back 40 N": {
     "grip_mm": 1.31,
     "vm_plates": 0.8,
-    "vm_platform": 1.3,
+    "vm_platform": 1.0,
     "vm_brace": 0.2
    },
    "LC4 side 40 N": {
-    "grip_mm": 6.19,
-    "vm_plates": 2.3,
-    "vm_platform": 1.7,
-    "vm_brace": 2.6
+    "grip_mm": 3.92,
+    "vm_plates": 1.9,
+    "vm_platform": 1.5,
+    "vm_brace": 2.5
    },
    "LC5 hand resting 60 N down": {
-    "grip_mm": 1.4,
-    "vm_plates": 1.4,
-    "vm_platform": 1.0,
+    "grip_mm": 1.57,
+    "vm_plates": 1.5,
+    "vm_platform": 0.9,
     "vm_brace": 0.5
    },
    "LC6 misuse 300 N on front edge": {
-    "grip_mm": 12.07,
-    "vm_plates": 10.0,
-    "vm_platform": 9.1,
-    "vm_brace": 3.0
+    "grip_mm": 12.29,
+    "vm_plates": 10.2,
+    "vm_platform": 7.7,
+    "vm_brace": 3.2
    }
   }
  }

@@ -126,14 +126,13 @@ def bolt_max(n,s=+1): return max(np.linalg.norm(f) for f in bolt_forces(*plate_l
 bf5=max(bolt_max(n,s) for n in OPER for s in (1,-1)); bf6=bolt_max(MIS)
 t,ml=pla(bf6/(6*RIB))
 row('both','Platform M6 bolt, bearing in the rib',bf5/(6*RIB),bf6/(6*RIB),'MPa',T('{0} bolts per side, {1} mm rib; bolt force: {2} / {3} N',len(fm.PL_HOLES),RIB,round(bf5),round(bf6)),t,ml)
-# platform beam: 300 N at x=230, root at x~45 (outside the notch)
-Mr=300*(230-45)   # Nmm, both sides together
-# section at root: 6 mm plate 200 wide + 2 inner ribs RIB x(~30) + 2 edge ribs 8x12  (z measured down from platform top)
-zs=[(200*6,3.0),(2*RIB*30,6+15),(2*8*12,6+6)]
-A_=sum(a for a,_ in zs); zc=sum(a*z for a,z in zs)/A_
-I=200*6**3/12+200*6*(3-zc)**2+2*(RIB*30**3/12+RIB*30*(21-zc)**2)+2*(8*12**3/12+8*12*(12-zc)**2)
-sig=Mr*(36-zc)/I; t,ml=pla(sig)
-row('both','Platform ribs, bending at root',sig*60/300,sig,'MPa',T('60 N hand / 300 N misuse at the front edge'),t,ml)
+# platform truss: 3D frame FE (platform_verify.py), the stick on its feet and bolts; infill low (worst)
+pv=json.load(open('platform_verify.json')); pk=min((k for k in pv if k.startswith('infill')),key=lambda k:float(k.split()[1]))
+pvo=max(pv[pk][n]['vmax_platform'] for n in OPER); pvm=pv[pk][MIS]['vmax_platform']; t,ml=pla(pvm)
+row('both','Platform truss, stress (3D FE)',pvo,pvm,'MPa',T('cell maximum; the stick bears on its 8 feet and 2 bolts; 99.5th percentile at misuse {0} MPa',pv[pk][MIS]['vm_platform']),t,ml)
+# stick bolts: M6 into the stick's threaded inserts, tension from the tipping moment about the feet
+sb=pv['stick_bolt_N']; sbo=max(sb[n] for n in OPER); sbm=max(sb[n] for n in sb if n.startswith(('LC6','LC9','LC10')))
+row('both','Stick bolt M6, tension',sbo,sbm,'N',T('worst of side 100 N at the grip top and the misuse cases; M6x{0} into the {1} mm inserts',fm.STICK_SCREW,fm.STICK_M6_DEPTH),T('M6 8.8 holds about 10 kN; the stick insert is the limit (not known)'),None)
 t,ml=pla(max(ver['fine'][k][MIS]['vm_max'] for k in ('pins','cap')))
 hot=max((ver['fine'][k][MIS]['spots'][0] for k in ('pins','cap')),key=lambda q:q['vm'])
 row('both','Side plate, hot spot (FE, 0.5 mm mesh)',max(ver['fine'][k]['LC5 hand resting 60 N down']['vm_max'] for k in ('pins','cap')),hot['vm'],'MPa',
