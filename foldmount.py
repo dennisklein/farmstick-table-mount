@@ -94,7 +94,47 @@ PIN_L = PLG_L + KNOB_GAP + KNOB_H - PIN_TIP      # 70: pin length, cut from M6 r
 ARM_Z = (P[1] - 12, P[1] + 12)     # arm band  -147..-123
 UP_X = (3.0, 27.0)                 # front upright band (in front of table edge)
 PLAT_TOP = -240.0                  # top of joystick platform
-STICK_X0 = 45.0                    # rear of joystick base on platform
+
+# ---------------- FarmStick base (measured by the user) ----------------
+# Stick frame, top view, origin = centre of the base plate: n = stick forward ("N", the side of the
+# USB cable) = toward the table = world -X; e = "E" = world +Y. stick_xy() maps it to the world.
+STICK_XC = 153.0                   # base centre, world X: the hand at full N tilt clears the table edge (STICK_N_REACH)
+FOOT_D, FOOT_H = 10.0, 2.0         # rubber feet: diameter (measured), height under the base (ASSUMED, not measured)
+FEET_EN = [(80*math.sin(math.radians(a)), 80*math.cos(math.radians(a))) for a in (0, 90, 180, 270)] + \
+          [(85*math.sin(math.radians(a)), 85*math.cos(math.radians(a))) for a in (45, 135, 225, 315)]   # N/E/S/W r 80, diagonals r 85
+STICK_M6_EN = [(-25.0, 78.6), (25.0, -78.6)]   # threaded M6 inserts (e, n): 165 c-c, 25 off the N-S line; about 15 mm thread
+STICK_M6_DEPTH = 15.0
+STICK_N_REACH = 60.0               # grip + hand at full N tilt: 60 mm past the N foot (incl. 20 mm for the hand)
+STICK_BASE = (184.0, 175.0)        # base plate footprint W (E-W) x D (N-S), from the photos (approximate)
+
+
+def stick_xy(e, n):
+    """Stick frame (e, n) -> world (x, y)."""
+    return (STICK_XC - n, e)
+
+
+STICK_FEET = [stick_xy(e, n) for e, n in FEET_EN]
+STICK_BOLTS = [stick_xy(e, n) for e, n in STICK_M6_EN]
+STICK_X0 = STICK_XC - STICK_BASE[1]/2   # N (rear) edge of the base on the platform
+
+# ---------------- platform (truss from fea/platform_topo.py) ----------------
+PLAT_D = 24.0                      # platform depth below PLAT_TOP (a top-view truss, one depth; stiffness grows with its cube)
+PLAT_X = (-10.0, 242.0)            # platform extent in X (rear: in the plates' foot; front: past the S foot pad)
+PLAT_YW = 92.0                     # half width of the design space
+PLAT_INFILL = 1.0                  # print the platform at 100 % infill: its members are narrow, a 40 % core would halve their stiffness
+PLAT_RIB_X = (55.0, 95.0)          # ribs: full depth (to z -284) back to x 55, then a taper that meets the platform underside at x 95
+PLAT_PAD_R = 9.0                   # solid disc around each foot and each stick bolt
+FOOT_SQUEEZE = 0.5                 # the base hangs this far above the platform on its feet; the stick bolts close the gap
+FOOT_POCKET = (11.5, FOOT_H - FOOT_SQUEEZE)   # foot seat: diameter, depth (locates the base on its feet)
+STICK_CB = (13.0, 5.0)             # counterbore from below for the M6 socket head + washer: diameter, material left under the top
+STICK_SCREW = 16.0                 # M6 x 16 DIN 912: 5 clamp + 1.6 washer + 0.5 gap leaves 8.9 mm in the 15 mm insert
+PLAT_PROFILE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'platform_profile.json')
+
+
+def plat_rib_profile():
+    """Side view (x, z) of the two ribs under the platform that bolt to the plates' feet (PL_HOLES)."""
+    zb = PLAT_TOP - PLAT_D + 3.0       # 3 mm up into the platform (no coplanar faces in the union)
+    return [(PLAT_X[0], zb), (PLAT_RIB_X[1], zb), (PLAT_RIB_X[1], zb - 3.0), (PLAT_RIB_X[0], -284.0), (PLAT_X[0], -284.0)]
 
 _th = math.radians(FOLD)
 Q = (P[0] + Q_R, P[1])                                            # on plate
@@ -636,81 +676,47 @@ def xbrace():
     return out.rotate((0, 0, 0), (0, 1, 0), -tilt).translate((ox, 0, oz))
 
 
-STICK_CH, STICK_SKIN, STICK_YS = 13.0, 3.0, 29.0   # screw seat channel width, skin under the top, Y slot half length
-CABLE_NOTCH = (12.0, 15.0)                         # rear cable notch: width, depth in X
-PLAT_R = 9.0                                       # plan corner radius
+def platform_outline():
+    """Top-view outline (x, y) of the platform truss (from fea/platform_topo.py, platform_outline.py)."""
+    import shapely.geometry as _sg
+    d = json.load(open(PLAT_PROFILE_FILE))
+    return _sg.Polygon(d["exterior"], d["holes"])
 
 
 def platform():
-    zt, zb = PLAT_TOP, PLAT_TOP - 6
-    x0, x1 = -10.0, 230.0
-    s = box(x0, x1, -100, 100, zb, zt)
+    """Platform under the stick: a top-view truss of depth PLAT_D whose layout comes from the 3D
+    topology optimisation (fea/platform_topo.py), solid pads under the 8 rubber feet (seat pockets)
+    and the 2 stick bolts (M6 x 16 from below, head and washer in a counterbore), and two ribs that
+    bolt to the plates' feet. Prints top face down: every wall is vertical."""
+    import shapely.affinity as _sa
+    zt, zb = PLAT_TOP, PLAT_TOP - PLAT_D
+    s = profile_solid(_sa.scale(platform_outline(), 1, -1, origin=(0, 0)), zb, zt, 1.0)
+    s = s.rotate((0, 0, 0), (1, 0, 0), 90)
     rib_in, rib_out = Y_JOINT - RIB_T, Y_JOINT
-    for sg in (+1, -1):
-        prof = [(x0, zb), (x1, zb), (x1, zb - 10), (55, -284), (x0, -284)]
-        r = prism(prof, rib_in, rib_out)
-        if sg < 0:
-            r = mirror_y(r)
-        s = s.union(r)
-        s = s.union(box(SKIRT_X0, x1, 92 if sg > 0 else -100, 100 if sg > 0 else -92, zb - 12, zb))   # edge skirt: starts in front of the plates, so the rib inserts can be melted in straight from outside
-    s = s.union(box(x1 - 8, x1, -100, 100, zb - 12, zb))
-    for xr in (95.0, 175.0):
-        s = s.union(box(xr - 4, xr + 4, -100, 100, zb - 10, zb))
+    r = prism(plat_rib_profile(), rib_in, rib_out)
+    s = s.union(r.union(mirror_y(r)))
+    # cuts in four groups, one boolean per group (single cuts in a row, or one cutter for all, leave
+    # the spline solid invalid)
+    notch, pl, feet, bolts = [], [], [], []
     for sg in (+1, -1):     # notches where the side plates pass
         y_a, y_b = (Y_IN - 0.4, Y_OUT + 0.6) if sg > 0 else (-Y_OUT - 0.6, -Y_IN + 0.4)
-        s = s.cut(box(x0 - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
-        for (hx, hz) in PL_HOLES:
-            s = s.cut(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))
-            # M6 insert melted in from the rib's outer face (the plate side), depth L + 1, leaving a
-            # 1.2 mm floor at the inner face; the bolt pulls the insert onto the plate (as at the x-brace)
-            if sg > 0:
-                s = s.cut(ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
-            else:
-                s = s.cut(ycyl(hx, hz, INS6_D/2, -rib_out - 1, -rib_out + INS6_L + 1))
-    # triangle pockets from below in the 6 mm plate (2.4 mm top skin stays), between the ribs
-    import shapely.geometry as _sg
-    region = _sg.box(x0 + 4, -92 + 4, x1 - 12, 92 - 4)
-    for ry in (rib_in, -rib_out):
-        region = region.difference(_sg.box(x0, ry - 3, x1, ry + (rib_out - rib_in) + 3))
-    for xr in (95.0, 175.0):
-        region = region.difference(_sg.box(xr - 7, -100, xr + 7, 100))
-    region = region.difference(_sg.box(x0 - 1, -61, 45, 61))                         # plate-to-rib zone stays solid
-    xc0 = STICK_X0 + 92.5
-    region = region.difference(_sg.box(52, -9, 222, 9)).difference(_sg.box(xc0 - 9, -36, xc0 + 9, 36))  # slots
-    side, rib = 30.0, 4.0
-    hgt = side*math.sqrt(3)/2
-    for i in range(-8, 9):
-        for j in range(-1, 10):
-            up = (i + j) % 2 == 0
-            cxp = x0 + 10 + j*hgt
-            cyp = i*side/2
-            tri = [(cxp - hgt/3, cyp - side/2), (cxp - hgt/3, cyp + side/2), (cxp + 2*hgt/3, cyp)] if up else \
-                  [(cxp + hgt/3, cyp - side/2), (cxp + hgt/3, cyp + side/2), (cxp - 2*hgt/3, cyp)]
-            t = _sg.Polygon(tri).buffer(-rib/2, join_style=2).intersection(region)
-            for g_ in ([t] if t.geom_type == "Polygon" else list(getattr(t, "geoms", []))):
-                g_ = g_.buffer(-1).buffer(1)
-                if g_.is_empty or g_.geom_type != "Polygon" or g_.area < 60: continue
-                pk = cq.Workplane("XY").polyline(list(g_.exterior.coords)[:-1]).close().extrude(3.6).translate((0, 0, zb - 0.01))
-                s = s.cut(pk)
-    # stick mounting: cross of slots (hole spacing unknown until the stick arrives)
-    xc = STICK_X0 + 92.5
-    def slot(xa, ya, xb, yb, w, z0, z1):
-        sk = cq.Workplane("XY").moveTo(xa, ya).lineTo(xb, yb).close()
-        L_ = math.hypot(xb - xa, yb - ya)
-        sl = cq.Workplane("XY").slot2D(L_ + w, w, math.degrees(math.atan2(yb - ya, xb - xa))).extrude(z1 - z0)
-        return sl.translate(((xa + xb)/2, (ya + yb)/2, z0))
-    # Research (medium confidence): 2x M6 50 apart about the base centre, orientation unknown;
-    # xc +- 25 on the X slot and y +- 25 on the Y slot both fit. Seat for DIN 912 + DIN 125 washer
-    # (OD 12) from below: STICK_CH wide channel up to STICK_SKIN under the top face.
-    zc = zt - STICK_SKIN
-    for (xa, ya, xb, yb) in ((62, 0, 212, 0), (xc, -STICK_YS, xc, STICK_YS)):
-        s = s.cut(slot(xa, ya, xb, yb, BOLT6, zb - 20, zt + 1))
-        s = s.cut(slot(xa, ya, xb, yb, STICK_CH, zb - 20, zc))
-    # cable: open U-notch in the rear edge on the centre line; the cable drops off between the plates
-    w_, d_ = CABLE_NOTCH
-    s = s.cut(slot(x0 - 1, 0, x0 + d_ - w_/2, 0, w_, zb - 20, zt + 1))
-    # plan corners rounded (first layer lifts on sharp corners)
-    s = s.intersect(box(x0, x1, -100, 100, -400, 0).edges("|Z").fillet(PLAT_R))
+        notch.append(box(PLAT_X[0] - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
+    for (hx, hz) in PL_HOLES:
+        pl.append(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))          # through both ribs
+        # M6 insert melted in from the rib's outer face (the plate side), leaving a floor at the
+        # inner face; the bolt pulls the insert onto the plate (as at the x-brace)
+        pl.append(ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
+        pl.append(ycyl(hx, hz, INS6_D/2, -rib_out - 1, -rib_out + INS6_L + 1))
+    for (fx, fy) in STICK_FEET:                       # foot seats
+        feet.append(zcyl(fx, fy, FOOT_POCKET[0]/2, zt - FOOT_POCKET[1], zt + 1))
+    for (bx, by) in STICK_BOLTS:                      # stick bolts: M6 x 16 from below, head + washer in a counterbore
+        bolts.append(zcyl(bx, by, BOLT6/2, zb - 1, zt + 1))
+        bolts.append(zcyl(bx, by, STICK_CB[0]/2, zb - 1, zt - STICK_CB[1]))
+    for grp in (notch, pl, feet, bolts):
+        c = grp[0]
+        for k in grp[1:]:
+            c = c.union(k)
+        s = s.cut(c)
     return s
 
 
@@ -913,13 +919,28 @@ def table_proxy():
     return t, p
 
 def stick_proxy():
-    """Rough FarmStick envelope: 230 H x 190 W x 185 D."""
-    x0, x1 = STICK_X0, STICK_X0 + 185
-    xc = (x0 + x1) / 2
-    b = box(x0, x1, -95, 95, PLAT_TOP, PLAT_TOP + 75)
-    g = zcyl(xc, 0, 20, PLAT_TOP + 75, PLAT_TOP + 180)
+    """FarmStick envelope from the measured base: base plate on its feet (STICK_BASE), housing
+    190 x 185 up to 75 mm, grip to 230 mm. The grip is upright; the N tilt zone is checked in check.py."""
+    xc = STICK_XC
+    z0 = PLAT_TOP + FOOT_SQUEEZE
+    w, d = STICK_BASE
+    b = box(xc - d/2, xc + d/2, -w/2, w/2, z0, z0 + 12).edges("|Z").fillet(25)
+    b = b.union(box(xc - 92.5, xc + 92.5, -95, 95, z0 + 12, z0 + 75).edges("|Z").fillet(30))
+    for (fx, fy) in STICK_FEET:
+        b = b.union(zcyl(fx, fy, FOOT_D/2, PLAT_TOP - FOOT_POCKET[1], z0 + 1))
+    g = zcyl(xc, 0, 20, z0 + 75, PLAT_TOP + 180)
     h = box(xc - 22, xc + 22, -28, 28, PLAT_TOP + 170, PLAT_TOP + 230)
     return b.union(g).union(h)
+
+
+def n_tilt_zone():
+    """Space the grip and the hand need at full N tilt (toward the table), side view: STICK_N_REACH
+    past the N foot's outer edge from the grip top (PLAT_TOP + 228) down to the fingers (48 mm
+    lower), then a straight line to the housing's N edge on its top (the grip turns about a
+    point in the housing, so it moves less further down). As wide as a hand (|y| < 45)."""
+    xr = STICK_XC - 80 - FOOT_D/2 - STICK_N_REACH
+    xn, zh, zg = STICK_XC - 92.5, PLAT_TOP + 75, PLAT_TOP + 228
+    return prism([(xr, zg), (xn, zg), (xn, zh), (xr, zg - 48)], -45, 45)
 
 
 import functools
