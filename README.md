@@ -43,7 +43,7 @@ Do not start with the 140 h for two mounts. Print in steps:
 | M8 threaded rod 8.8, 165 mm | 1 | pivot axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
 | M8 threaded rod 8.8, 160 mm | 1 | cap hinge axle | [M8×1000 rod 8.8](https://www.amazon.de/dp/B07X4KKG3V) |
 | M8 nyloc + M8 washer (DIN 125) | 4 + 4 | both ends of both axles | [M8 nyloc ×100](https://www.amazon.de/dp/B07FY7YVDN) · [M8 washers ×100](https://www.amazon.de/dp/B00BMNED5M) |
-| **Steel shim DIN 988, 8 × 14 × 1.0 mm** | 4 | between each 608 inner race and the hanger / cap leg (replaces the printed race spacer) | [DIN 988 shims, pick 8 × 14 × 1.0](https://www.amazon.de/dp/B06WP9SWPY) |
+| **Steel shim DIN 988, 8 × 14 × 0.8 mm** | 4 | between each 608 inner race and the hanger / cap leg (replaces the printed race spacer) | [DIN 988 shims, pick 8 × 14 × 0.8](https://www.amazon.de/dp/B06WP9SWPY) |
 | M6×12 socket head (ISO 4762) | 4 | side plates to x-brace (into M6 inserts in the brace flanges; head + washer sit in the plate counterbores) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×20 | 6 | platform to side plates (into M6 inserts in the ribs) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
 | M6×25 | 4 | bridge cheeks to hangers (into M6 inserts in the hangers) | [M6 8.8 assortment](https://www.amazon.de/dp/B085HY74CF) |
@@ -83,9 +83,9 @@ a 26 mm tube does not pass through a plate.
    and the side-plate spool. The cap closes with about 7 N of spring force per side.
 7. Hangers: drill the pin guide (printed 6.1) and the axle hole (printed 8.1) to 6.0 and 8.0 mm.
    M3 inserts, M6×6.8 insert in each bridge-bolt hole (inner face). Push the 165 mm rod through hanger, steel shim, the pivot stack, steel shim, hanger; washer + nyloc on each end.
-   Plungers: on each 70 mm pin, jam two M6 nuts so that 19 mm of rod sticks out below them (the tip end).
+   Plungers: on each 70 mm pin, jam two M6 nuts so that 18.8 mm of rod sticks out below them (the tip end).
    Put the spring on the long end and push the pin through the housing from the flange side. Screw the housing
-   to the hanger with 2× M3×8, the pin through the guide. The pin then sticks out 7 mm from the hanger's inner face.
+   to the hanger with 2× M3×8, the pin through the guide. The pin then sticks out 6.8 mm from the hanger's inner face.
    Thread an M6 nut onto the outer end, slide the knob on (nut in the underside pocket, slots over the lugs),
    and thread a second nut into the top recess. Set the knob just clear of the housing end (about 0.5 mm,
    a sheet of paper folded twice) and tighten the top nut.
