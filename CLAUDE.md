@@ -26,7 +26,7 @@ records why things are the way they are (read it before changing the mechanism).
 - Load path (user decision): the **cap hook is the designed load path** for downward loads, the plunger pins are the backup. The pad pressure must sit near the table's front edge (`fea/cap_path.py` gives the friction the hook needs from the CAD sections; keep it below about 0.25, TPU on wood has 0.4 to 0.8).
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
   (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU: Extrudr Flex Medium (98A) for the grip pad, bushings and bumpers.
-- Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). The rods they bought are A2 stainless without a class mark (M8×200, M6×150 for the plunger pins): the analysis gives margins for A2-50 and A2-70 (`fea/materials.py`). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.0, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), including the x-brace flanges (M6×12 from outside, heads flush in plate counterbores `XB_CB`).
+- Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). The rods they bought are A2 stainless without a class mark (M8×200, M6×150 for the plunger pins): the analysis gives margins for A2-50 and A2-70 (`fea/materials.py`). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.1 from the coupon, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), including the x-brace flanges (M6×12 from outside, heads flush in plate counterbores `XB_CB`).
   Joints use 608ZZ bearings (they have a stock). Race spacers are steel shims DIN 988 8×14×1 (`RING_T`); a DIN 125 washer goes under every M6 head (`WASHER6`). Springs, shims and washers are the other purchases.
 - They like: triangle/truss look, chamfers, parts that look designed, easy assembly
   (the moving unit is built on the bench and lifted onto a desk bridge).
@@ -112,7 +112,7 @@ spline solids; measure volume on the exported mesh.
 
 ## Open items
 
-- Print `fit_coupon` first; tune `BRG_FIT`, `INS3_D`, `INS6_D`, `PIN_HOLE`, `BOLT8` from it.
+- `fit_coupon` printed: `BRG_FIT` 0.05, `INS6_D` 8.1, `INS3_D` 4.1, `PIN_HOLE` 6.0, `AXLE_HOLE` 8.1 confirmed. Open: bushing seat (`BUSH_OD`), test with a printed TPU bushing.
 - Cap springs are bought: 1.0 × 8 × 35, two in series per side (`SPR_*`). Rate and initial tension are estimates: hang a
   known weight on one chain and correct `SPR_RATE`, `SPR_FI`, `SPR_FREE`, then run `python3 capcheck.py`.
 - Plunger springs: 0.8 × 10 × 20 (bought); the chamber (`PLG_CH`) assumes a solid length ≤ 9 mm.
