@@ -71,6 +71,7 @@ SPR_FI = (3.0, 6.0)                # initial tension range, N
 SPR_FLIM = 20.0                    # keep the force below this (rated 24.5 N)
 SPR_MAX = SPR_FREE + (SPR_FLIM - SPR_FI[0]) / SPR_RATE   # longest allowed chain, mm
 BUSH_OD, BUSH_ID = 10.0, 6.0          # TPU bushing in the deployed plunger hole
+BUSH_FIT = 0.0                        # added to the seat diameter: from fit_coupon (was 0.1)
 BUSH_L = PL_T - 2.0                   # blind seat from the outer face: a 2 mm floor stops the pin pushing the bushing through
 BUSH_FLOOR_D = 7.0                    # hole in the floor (pin tip clearance)
 PIN_HOLE = 6.0                     # plunger pin holes in the side plate (pin = M6 bolt)
@@ -403,7 +404,7 @@ def side_plate(side=+1, optimised=True):
     # held without rattle and the frame can give a little against the spring-loaded cap.
     body = body.cut(ycyl(Q[0], Q[1], PIN_HOLE/2, y0 - 1, y1 + 1))
     body = body.cut(cq.Workplane().add(cq.Solid.makeCone(PIN_HOLE/2 + PIN_CONE, PIN_HOLE/2, PIN_CONE, cq.Vector(Q[0], y1 + 0.01, Q[1]), cq.Vector(0, -1, 0))))
-    body = body.cut(ycyl(K[0], K[1], BUSH_OD/2 + 0.05, y1 - BUSH_L, y1 + 1))      # blind bushing seat (outer face prints up)
+    body = body.cut(ycyl(K[0], K[1], (BUSH_OD + BUSH_FIT)/2, y1 - BUSH_L, y1 + 1))      # blind bushing seat (outer face prints up)
     body = body.cut(ycyl(K[0], K[1], BUSH_FLOOR_D/2, y0 - 1, y1))
     for c in XB_HOLES + PL_HOLES:
         body = body.cut(ycyl(c[0], c[1], BOLT6/2, y0 - 1, y1 + 1))
@@ -873,7 +874,7 @@ def coupon_rows():
     return [('608 pocket', [-30, 0, 30], 0.0, v(BRG_OD + BRG_FIT, 0.1), BRG_W, 16.0),
             ('M6 insert', [-38, -22, -6], -26.0, v(INS6_D, 0.15), INS6_L + 1.0, None),
             ('M3 insert', [12, 24, 36], -26.0, v(INS3_D, 0.1), INS3_DEPTH, None),
-            ('bushing seat', [-38, -22, -6], -44.0, v(BUSH_OD + 0.1, 0.1), COUPON_T - 2.0, BUSH_FLOOR_D),
+            ('bushing seat', [-38, -22, -6], -44.0, v(BUSH_OD + BUSH_FIT, 0.1), COUPON_T - 2.0, BUSH_FLOOR_D),
             ('pin hole', [12, 24, 36], -44.0, v(PIN_HOLE, 0.1), None, None),
             ('M8 axle', [-24, -8, 8], -61.0, v(BOLT8 - 0.2, 0.2), None, None)]
 
