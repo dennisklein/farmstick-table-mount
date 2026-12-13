@@ -48,7 +48,7 @@ PL_T = 12.0                        # side plate thickness
 Y_IN = GAP / 2                     # 45  plate inner face
 Y_OUT = Y_IN + PL_T                # 57  plate outer face
 Y_POCKET = Y_OUT - BRG_W           # 50  bearing inner face
-RING_T = 1.0                       # race shim: steel DIN 988 8x14x1 between inner race and hanger / cap leg
+RING_T = 0.8                       # race shim: steel DIN 988 8x14x0.8 between inner race and hanger / cap leg
 Y_JOINT = Y_IN - 0.2               # 44.8  x-brace flanges and platform ribs end here; their bolts pull the plates onto them
 Y_KN0 = Y_OUT + RING_T             # 58  knuckle / cap leg inner face
 KN_T = 12.0                        # hanger knuckle thickness
@@ -79,7 +79,7 @@ PL_INS = [(PL_INS_R*math.cos(math.radians(a)), PL_INS_R*math.sin(math.radians(a)
 FOLD = 140.0                       # folded angle (deg)
 Q_R = 55.0                         # radius of the plunger holes from the pivot (longer = less force, less play)
 # Plunger (local axis z, outward from the hanger's outer face; z = 0 on that face). See plunger_housing().
-PIN_ENG = 6.0                      # pin engagement in the side plate, incl. the entry cone (pin sticks out RING_T + PIN_ENG = 7 mm from the hanger)
+PIN_ENG = 6.0                      # pin engagement in the side plate, incl. the entry cone (pin sticks out RING_T + PIN_ENG = 6.8 mm from the hanger)
 PIN_CONE = 1.5                     # 45 deg entry cone on the plunger holes in the side plate
 PIN_TIP = -(KN_T + RING_T + PIN_ENG)  # -19: pin tip, engaged
 PLG_COLLAR = 2 * 5.2               # two jammed M6 nuts on the pin; they rest on the hanger face when engaged

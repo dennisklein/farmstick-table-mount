@@ -24,7 +24,7 @@
     "name": "spool_cap",
     "bed_mm2": 55,
     "overhang_mm2": 0,
-    "height": 8.0,
+    "height": 8.2,
     "mass_g": 0.4
    }
   ],
@@ -104,7 +104,7 @@
     "name": "spool_cap",
     "bed_mm2": 55,
     "overhang_mm2": 0,
-    "height": 8.0,
+    "height": 8.2,
     "mass_g": 0.4
    }
   ],
@@ -130,16 +130,16 @@
  {
   "plate": "Plate 4 - hangers + desk bridge",
   "material": "PLA",
-  "mass_g": 533,
+  "mass_g": 532,
   "hours": 24.2,
   "max_height": 44.0,
   "parts": [
    {
     "name": "desk_bridge",
-    "bed_mm2": 15430,
+    "bed_mm2": 15391,
     "overhang_mm2": 10,
     "height": 44.0,
-    "mass_g": 230.7
+    "mass_g": 230.3
    },
    {
     "name": "hanger_L",
@@ -169,22 +169,22 @@
     "name": "cap_leg_L",
     "bed_mm2": 4930,
     "overhang_mm2": 55,
-    "height": 18.0,
+    "height": 17.8,
     "mass_g": 49.2
    },
    {
     "name": "cap_leg_R",
     "bed_mm2": 4930,
     "overhang_mm2": 55,
-    "height": 18.0,
+    "height": 17.8,
     "mass_g": 49.2
    },
    {
     "name": "cap_bridge",
-    "bed_mm2": 7616,
+    "bed_mm2": 7590,
     "overhang_mm2": 3,
     "height": 15.0,
-    "mass_g": 82.7
+    "mass_g": 82.4
    },
    {
     "name": "xbrace",

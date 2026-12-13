@@ -27,7 +27,7 @@ records why things are the way they are (read it before changing the mechanism).
 - Printer: Bambu Lab A1 (256 × 256 × 256 mm). Material: Extrudr PLA NX2 matte
   (E about 2.6 GPa, tensile 47 MPa on the datasheet). TPU: Extrudr Flex Medium (98A) for the grip pad, bushings and bumpers.
 - Hardware: **M3 (they own an assortment with heat-set inserts) and M6**, plus **M8 threaded rod as the pivot and cap-hinge axles** (fits the 608 bore directly, `BOLT8`; the user approved this exception). The rods they bought are A2 stainless without a class mark (M8×200, M6×150 for the plunger pins): the analysis gives margins for A2-50 and A2-70 (`fea/materials.py`). M3 inserts are CNC Kitchen M3×5.7 standard (hole D2 4.1 from the coupon, depth 6.7, min. wall 1.6, `INS3_*`). M6 joints in printed parts use CNC Kitchen M6×6.8 short heat-set inserts (hole D2 8.1, min. wall 3.3, `INS6_*`), including the x-brace flanges (M6×12 from outside, heads flush in plate counterbores `XB_CB`).
-  Joints use 608ZZ bearings (they have a stock). Race spacers are steel shims DIN 988 8×14×1 (`RING_T`); a DIN 125 washer goes under every M6 head (`WASHER6`). Springs, shims and washers are the other purchases.
+  Joints use 608ZZ bearings (they have a stock). Race spacers are steel shims DIN 988 8×14×0.8 (`RING_T`); a DIN 125 washer goes under every M6 head (`WASHER6`). Springs, shims and washers are the other purchases.
 - They like: triangle/truss look, chamfers, parts that look designed, easy assembly
   (the moving unit is built on the bench and lifted onto a desk bridge).
 - Communication: they read on a phone; keep answers short, show visuals.
