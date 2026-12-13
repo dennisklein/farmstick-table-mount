@@ -112,7 +112,7 @@ spline solids; measure volume on the exported mesh.
 
 ## Open items
 
-- `fit_coupon` printed: `BRG_FIT` 0.05, `INS6_D` 8.1, `INS3_D` 4.1, `PIN_HOLE` 6.0, `AXLE_HOLE` 8.1 confirmed. Open: bushing seat (`BUSH_OD`), test with a printed TPU bushing.
+- `fit_coupon` printed: `BRG_FIT` 0.05, `INS6_D` 8.1, `INS3_D` 4.1, `PIN_HOLE` 6.0, `AXLE_HOLE` 8.1 confirmed. `BUSH_FIT` 0.0 (bushing seat).
 - Cap springs are bought: 1.0 × 8 × 35, two in series per side (`SPR_*`). Rate and initial tension are estimates: hang a
   known weight on one chain and correct `SPR_RATE`, `SPR_FI`, `SPR_FREE`, then run `python3 capcheck.py`.
 - Plunger springs: 0.8 × 10 × 20 (bought); the chamber (`PLG_CH`) assumes a solid length ≤ 9 mm.
