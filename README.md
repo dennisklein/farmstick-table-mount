@@ -32,6 +32,7 @@ Do not start with the 140 h for two mounts. Print in steps:
    M6 insert and M3 insert (`INS6_D` step 0.15, `INS3_D` step 0.1), bushing seat and pin hole (step 0.1),
    M8 axle hole (step 0.2). Press in a 608, melt in one insert of each size, push in a pin, a printed bushing and an M8 rod.
    Set the values that fit best at the top of `foldmount.py` and run `make release`.
+   Done for the 608 pocket, both inserts, the pin hole and the M8 axle hole; the bushing seat is not tested yet.
 2. One side plate, one hanger, one plunger set: check the bearing fit, the pin and the park position.
 3. The rest. The platform fits the measured stick base (8 feet, 2 M6 inserts, see below).
 

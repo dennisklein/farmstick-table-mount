@@ -31,12 +31,12 @@ PLANK_BOTTOM = UNDER - PLANK_H
 
 # ---------------- bearings / fits ----------------
 BRG_OD, BRG_W = 22.0, 7.0
-BRG_FIT = 0.15        # added to pocket diameter (A1 + PLA press fit; tune with fit_coupon)
+BRG_FIT = 0.05        # added to pocket diameter: A1 + PLA press fit, from fit_coupon (tight, PLA relaxes)
 BOLT6 = 6.5           # M6 clearance
 BOLT8 = 8.5           # M8 clearance: tube and spacer bores (8.4) are derived from it
 AXLE_HOLE = 8.1       # M8 axle holes in hangers and cap legs: print 8.1, drill 8.0 (no play on the threaded rod)
 NUT6_AF, NUT6_T = 10.2, 5.2
-INS3_D, INS3_L, INS3_W = 4.0, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2, length, min. wall
+INS3_D, INS3_L, INS3_W = 4.1, 5.7, 1.6   # CNC Kitchen M3x5.7 standard insert: hole D2 (4.0) + 0.1 from fit_coupon, length, min. wall
 INS3_DEPTH = INS3_L + 1.0                # hole depth: insert length + 1 mm
 INS6_D, INS6_L, INS6_W = 8.1, 6.8, 3.3   # CNC Kitchen M6x6.8 short insert: hole D2, length, min. wall
 PIN6 = 6.4            # M6 clearance (lock pin, plunger housing end, knob)
@@ -73,7 +73,7 @@ SPR_MAX = SPR_FREE + (SPR_FLIM - SPR_FI[0]) / SPR_RATE   # longest allowed chain
 BUSH_OD, BUSH_ID = 10.0, 6.0          # TPU bushing in the deployed plunger hole
 BUSH_L = PL_T - 2.0                   # blind seat from the outer face: a 2 mm floor stops the pin pushing the bushing through
 BUSH_FLOOR_D = 7.0                    # hole in the floor (pin tip clearance)
-PIN_HOLE = 6.1                     # plunger pin holes in the side plate (pin = M6 bolt)
+PIN_HOLE = 6.0                     # plunger pin holes in the side plate (pin = M6 bolt)
 PL_INS_R = 14.5                    # M3 inserts for the plunger housing: radius around K, outside the housing body
 PL_INS = [(PL_INS_R*math.cos(math.radians(a)), PL_INS_R*math.sin(math.radians(a))) for a in (45, 135)]   # (dx, dz) from K
 FOLD = 140.0                       # folded angle (deg)

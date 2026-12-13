@@ -8,7 +8,7 @@
   "parts": [
    {
     "name": "side_plate_L",
-    "bed_mm2": 11995,
+    "bed_mm2": 11996,
     "overhang_mm2": 0,
     "height": 12.0,
     "mass_g": 132.5
@@ -39,7 +39,7 @@
   "parts": [
    {
     "name": "side_plate_R",
-    "bed_mm2": 11995,
+    "bed_mm2": 11996,
     "overhang_mm2": 0,
     "height": 12.0,
     "mass_g": 132.5
@@ -143,15 +143,15 @@
    },
    {
     "name": "hanger_L",
-    "bed_mm2": 9794,
-    "overhang_mm2": 25,
+    "bed_mm2": 9793,
+    "overhang_mm2": 26,
     "height": 12.0,
     "mass_g": 151.0
    },
    {
     "name": "hanger_R",
-    "bed_mm2": 9794,
-    "overhang_mm2": 25,
+    "bed_mm2": 9793,
+    "overhang_mm2": 26,
     "height": 12.0,
     "mass_g": 151.0
    }
@@ -295,7 +295,7 @@
   "parts": [
    {
     "name": "fit_coupon",
-    "bed_mm2": 7501,
+    "bed_mm2": 7503,
     "overhang_mm2": 0,
     "height": 10.0,
     "mass_g": 63.8
