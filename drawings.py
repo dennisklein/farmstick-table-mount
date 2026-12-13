@@ -93,7 +93,8 @@ dim(ax, (P[0], 0), (0, 0), 25, f'{-P[0]:.0f}', horiz=True)
 dim(ax, (-250, 0), (-250, P[1]), 0, f'{-P[1]:.0f}', horiz=False)
 dim(ax, (0, 0), (H[0], 0), 12, f'{H[0]:.0f}', horiz=True)
 dim(ax, (260, 0), (260, fm.PLAT_TOP), 0, f'{-fm.PLAT_TOP:.0f}', horiz=False)
-dim(ax, (fm.STICK_X0, fm.PLAT_TOP), (fm.STICK_X0+185, fm.PLAT_TOP), -55, '185 (FarmStick)', horiz=True)
+dim(ax, (fm.STICK_X0, fm.PLAT_TOP), (fm.STICK_X0+fm.STICK_BASE[1], fm.PLAT_TOP), -55, f'{fm.STICK_BASE[1]:.0f} (FarmStick base)', horiz=True)
+dim(ax, (0, fm.PLAT_TOP), (fm.STICK_XC, fm.PLAT_TOP), -70, f'{fm.STICK_XC:.0f} stick centre', horiz=True)
 ax.plot([P[0], K[0]], [P[1], K[1]], lw=.3, color=BLUE); ax.text((P[0]+K[0])/2-4, (P[1]+K[1])/2-2, 'R55', fontsize=6, color=BLUE, ha='right')
 ax.text(P[0]-60, P[1]-150, f'fold {fm.FOLD:.0f}°', fontsize=6.5, color='#555')
 table(fr, 14, 196, [['Key positions (from datum)', 'X', 'Z'], ['P pivot', f'{P[0]:.0f}', f'{P[1]:.0f}'], ['H cap hinge', f'{H[0]:.0f}', f'{H[1]:.0f}'],
@@ -170,18 +171,22 @@ dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176
 table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
 sheets.append(('hanger_capleg', fig))
 # ---------------- sheet 5: platform ----------------
-fig, fr = sheet('Platform, top view', '1:1.25', 5, N, f'Top face down. Slots 6.5 thru, {fm.STICK_CH:g} wide channel below, {fm.STICK_SKIN:g} mm skin (M6 SHCS + washer). Cable notch {fm.CABLE_NOTCH[0]:g} × {fm.CABLE_NOTCH[1]:g}. Ribs dashed.')
-ax = scaled_view(fig, 120, 112, .8, (-14, 234), (-104, 104))
+fig, fr = sheet('Platform, top view', '1:1.25', 5, N, f'Top face down, {fm.PLAT_D:g} deep, 100 % infill. Feet Ø{fm.FOOT_POCKET[0]:g} × {fm.FOOT_POCKET[1]:g}. Bolts Ø6.5, Ø{fm.STICK_CB[0]:g} cbore below. Ribs dashed.')
+ax = scaled_view(fig, 120, 112, .8, (-14, 246), (-100, 100))
 pl = 'asm/platform.stl'
-draw(ax, section(pl, [0, 0, fm.PLAT_TOP-1], [0, 0, 1], axes=(0, 1)), lw=.6)
-draw(ax, section(pl, [0, 0, fm.PLAT_TOP-12], [0, 0, 1], axes=(0, 1)), lw=.3, ls='--', color='#777')
-xc = fm.STICK_X0+92.5
-dim(ax, (-10, 100), (230, 100), 8, '240', horiz=True); dim(ax, (230, -100), (230, 100), -8, '200', horiz=False)
-dim(ax, (62, 0), (212, 0), -22, '150 slot (6.5)', horiz=True); dim(ax, (xc, -fm.STICK_YS), (xc, fm.STICK_YS), 22, f'{2*fm.STICK_YS:g} slot', horiz=False)
-dim(ax, (-10, -100), (xc, -100), -10, f'{xc+10:.1f}', horiz=True)
-ax.add_patch(plt.Rectangle((fm.STICK_X0, -95), 185, 190, fill=False, lw=.4, ls=':', color='#7F77DD')); ax.text(fm.STICK_X0+2, 88, 'FarmStick base 185 × 190', fontsize=5.5, color='#7F77DD')
-for b in fm.PL_HOLES: pass
-fr.text(222, 60, f'Bolted to both side plates with\n3× M6×20 + washer per side through the {fm.RIB_T:g} mm ribs\n(teardrop holes, M6 heat-set inserts Ø8.1 × 6.8\npressed in from the rib outer face, the plate side).', fontsize=6)
+draw(ax, section(pl, [0, 0, fm.PLAT_TOP-0.5], [0, 0, 1], axes=(0, 1)), lw=.6)
+draw(ax, section(pl, [0, 0, fm.PLAT_TOP-fm.PLAT_D-5], [0, 0, 1], axes=(0, 1)), lw=.3, ls='--', color='#777')
+xc = fm.STICK_XC; x0, x1 = fm.PLAT_X
+dim(ax, (x0, 96), (x1, 96), 4, f'{x1-x0:.0f}', horiz=True)
+dim(ax, (x0, -96), (xc, -96), -4, f'{xc-x0:.0f}', horiz=True)
+(bnx, bny), (bsx, bsy) = fm.STICK_BOLTS
+dim(ax, (bnx, bny), (bsx, bny), -14, f'{bsx-bnx:.1f}', horiz=True); dim(ax, (bsx, bny), (bsx, bsy), 14, f'{bsy-bny:.0f}', horiz=False)
+for c in fm.STICK_FEET: ax.add_patch(plt.Circle(c, fm.FOOT_D/2, fill=False, lw=.4, ls=':', color='#7F77DD'))
+ax.add_patch(plt.Circle((xc, 0), 80, fill=False, lw=.3, ls=':', color='#7F77DD')); ax.add_patch(plt.Circle((xc, 0), 85, fill=False, lw=.3, ls=':', color='#7F77DD'))
+ax.text(xc - 78, 70, 'FarmStick feet: r 80 (N/E/S/W), r 85 (diagonals)', fontsize=5.5, color='#7F77DD')
+ax.text(fm.STICK_X0 - 30, 4, 'N (cable,\nto the table)', fontsize=5.5, color='#7F77DD')
+fr.text(222, 60, f'Bolted to both side plates with\n3× M6×20 + washer per side through the {fm.RIB_T:g} mm ribs\n(teardrop holes, M6 heat-set inserts Ø8.1 × 6.8\npressed in from the rib outer face, the plate side).\n'
+                 f'Stick: 2× M6×{fm.STICK_SCREW:g} DIN 912 + washer from below\ninto the base\'s threaded inserts.', fontsize=6)
 sheets.append(('platform', fig))
 # ---------------- sheet 6: sections ----------------
 fig, fr = sheet('Sections: pivot stack, plunger, TPU pad lip', '1:1 / 4:1', 6, N, 'Schematic sections from the CAD parameters.')

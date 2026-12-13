@@ -1,10 +1,10 @@
-"""3D voxel FE of the moving frame: both side plates, the platform (plate + ribs) and a brace.
+"""3D voxel FE of the moving frame: both side plates, the platform (truss + ribs) and a brace.
 Parts touch only where they are bolted: their nodes are shared in a disc around each bolt on
 the contact face; elsewhere they are free to separate (conservative).
 Supports, per plate: the 608 at P is a pin (radial springs on one ring of the pocket wall,
 mean axial position held, tilt free); the plunger pin holds K in the tangential direction;
 the hinge tube ties the two plates axially at H. Loads come from the stick footprint on the
-platform (RBE3 spread of force and moment), LC6 from the platform's front edge.
+stick's 8 feet and 2 bolts on the platform (RBE3 spread of force and moment).
 Grid h = 3 mm (4 cells through a 12 mm plate). Units N, mm, MPa.
 Material: each cell gets the modulus of its mix of solid print and infill. The solid share comes
 from the real print: 2.2 mm of perimeters around the outline of every layer and 1 mm of top and
@@ -20,6 +20,7 @@ import shapely.geometry as sg
 
 NU = mat.NU
 PRINT_AXIS = {'plates': 1, 'platform': 2, 'brace': 2}       # world axis normal to the layers (plates print flat: Y)
+SOLID = {'platform': fm.PLAT_INFILL}                          # parts printed at 100 % infill: no soft core
 GP = np.array([-1, 1])/math.sqrt(3)
 NODE_XI = np.array([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], float)
 
@@ -57,7 +58,7 @@ def ke_h8(h):
 
 
 class Grid:
-    def __init__(s, h=3.0, x0=-150.0, x1=231.0, y0=-102.0, y1=102.0, z0=-291.0, z1=-111.0):
+    def __init__(s, h=3.0, x0=-150.0, x1=249.0, y0=-102.0, y1=102.0, z0=-291.0, z1=-111.0):
         s.h = h; s.o = np.array([x0, y0, z0])
         s.n = np.array([int(round((x1 - x0)/h)), int(round((y1 - y0)/h)), int(round((z1 - z0)/h))])
         ii, jj, kk = np.meshgrid(*[np.arange(m) for m in s.n], indexing='ij')
@@ -89,6 +90,38 @@ def plate_profile():
     return sg.Polygon(d['exterior'], [h for h in d['holes'] if sg.Polygon(h).area > 120])
 
 
+def platform_profile():
+    """Top-view outline of the platform truss; the whole design box while there is none yet."""
+    if not os.path.exists(fm.PLAT_PROFILE_FILE):
+        return sg.box(fm.PLAT_X[0], -fm.PLAT_YW, fm.PLAT_X[1], fm.PLAT_YW)
+    d = json.load(open(fm.PLAT_PROFILE_FILE))
+    return sg.Polygon(d['exterior'], d['holes'])
+
+
+def platform_ribs(x, y, z):
+    """The two ribs under the platform that bolt to the plates (fixed, not from the optimisation)."""
+    ay = np.abs(y)
+    return in_poly(sg.Polygon(fm.plat_rib_profile()), np.c_[x, z]) & (ay > fm.Y_JOINT - fm.RIB_T) & (ay < fm.Y_JOINT)
+
+
+def platform_cells(x, y, z, poly=None):
+    """Platform: the truss outline (top view) over the depth PLAT_D, plus the ribs."""
+    poly = poly or platform_profile()
+    zt = fm.PLAT_TOP; zb = zt - fm.PLAT_D
+    return (in_poly(poly, np.c_[x, y]) & (z > zb) & (z < zt)) | platform_ribs(x, y, z)
+
+
+def stick_contact(q, r_foot=None, r_bolt=6.5):
+    """Nodes (top face of the platform) where the stick's base bears: its 8 feet and its 2 bolts."""
+    r_foot = r_foot or fm.FOOT_D/2 + 0.6
+    s = np.zeros(len(q), bool)
+    for (fx, fy) in fm.STICK_FEET:
+        s |= np.hypot(q[:, 0] - fx, q[:, 1] - fy) <= r_foot
+    for (bx, by) in fm.STICK_BOLTS:
+        s |= np.hypot(q[:, 0] - bx, q[:, 1] - by) <= r_bolt
+    return s
+
+
 def frame_cells(g, plate=None):
     """Boolean masks (over g.c) of the side plates and the platform."""
     plate = plate or plate_profile()
@@ -97,14 +130,7 @@ def frame_cells(g, plate=None):
     dP = np.hypot(x - fm.P[0], z - fm.P[1]); dH = np.hypot(x - fm.H[0], z - fm.H[1]); dK = np.hypot(x - fm.K[0], z - fm.K[1])
     bore = (dP < 8) | (dH < 8) | (dK < fm.BUSH_OD/2) | (((dP < 11.1) | (dH < 11.1)) & (ay > fm.Y_POCKET))
     plates = inp & (ay > fm.Y_IN) & (ay < fm.Y_OUT) & ~bore
-    zb, zt = fm.PLAT_TOP - 6, fm.PLAT_TOP
-    rib_in = fm.Y_JOINT - fm.RIB_T
-    top = (x > -10) & (x < 230) & (ay < 100) & (z > zb) & (z < zt) & ~((x < 41) & (ay > fm.Y_IN - 0.4) & (ay < fm.Y_OUT + 0.6))
-    ribp = sg.Polygon([(-10, zb), (230, zb), (230, zb - 10), (55, -284), (-10, -284)])
-    ribs = in_poly(ribp, xz) & (ay > rib_in) & (ay < fm.Y_JOINT)
-    edge = (x > fm.SKIRT_X0) & (x < 230) & (ay > 92) & (ay < 100) & (z > zb - 12) & (z < zb)
-    cross = ((np.abs(x - 95) < 4) | (np.abs(x - 175) < 4) | ((x > 222) & (x < 230))) & (ay < 100) & (z > zb - 10) & (z < zb)
-    platform = top | ribs | edge | cross
+    platform = platform_cells(x, y, z) & ~((x < 41) & (ay > fm.Y_IN - 0.4) & (ay < fm.Y_OUT + 0.6))
     return plates, platform
 
 
@@ -190,7 +216,8 @@ class Model:
         s.nlat = uk//len(names); s.npart = uk % len(names)
         s.xyz = g.node_xyz(s.nlat)
         # element modulus: solid print and infill in parallel, by the solid share of the cell
-        s.fs = np.concatenate([solid_fraction(g, parts[n], PRINT_AXIS.get(n, 2), (fine or {}).get(n), key=n) for n in names])
+        s.fs = np.concatenate([np.ones(parts[n].sum()) if SOLID.get(n, 0) >= 0.99 else
+                               solid_fraction(g, parts[n], PRINT_AXIS.get(n, 2), (fine or {}).get(n), key=n) for n in names])
         s.e_infill = mat.E_INFILL[1] if e_infill is None else e_infill
         s.E = s.fs*mat.E_WALL + (1 - s.fs)*s.e_infill
         if E_scale:
@@ -289,8 +316,10 @@ def setup(m, kpen=1e8, k_plunger=None, plunger=(1, -1), pin_at='K', cap=None, k_
     rl, rr = m.Hring[1], m.Hring[-1]
     m.pen.append((np.r_[3*rl + 1, 3*rr + 1], np.r_[np.full(len(rl), 1/len(rl)), np.full(len(rr), -1/len(rr))], kpen))
     zt = fm.PLAT_TOP
-    m.foot = m.nodes_where('platform', lambda q: (np.abs(q[:, 2] - zt) < 1e-6) & (q[:, 0] >= fm.STICK_X0) & (q[:, 0] <= fm.STICK_X0 + 185) & (np.abs(q[:, 1]) <= 95))
-    m.front = m.nodes_where('platform', lambda q: (np.abs(q[:, 2] - zt) < 1e-6) & (q[:, 0] >= 224))
+    # the stick bears on its 8 feet and its 2 bolts (rigid base: RBE3 over these nodes); a load on the
+    # platform's front edge (misuse) reaches the platform the same way, the stick sits on it
+    m.foot = m.nodes_where('platform', lambda q: (np.abs(q[:, 2] - zt) < 1e-6) & stick_contact(q))
+    m.front = m.foot
 
 
 def load_vector(m, names):

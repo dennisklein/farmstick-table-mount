@@ -66,6 +66,12 @@ if __name__=='__main__':
     print("deployed, cap 0..30:")
     for a in range(0,31,5):
         h=hits(0,a); print(" cap",a,h); need(not h,f'deployed, cap {a}: {h}')
+    print("stick at full N tilt (grip + hand, fm.n_tilt_zone) vs every other part, deployed, cap 0:")
+    zf='/tmp/n_tilt_zone.stl'; cq.exporters.export(fm.n_tilt_zone(), zf); Z=trimesh.load(zf)
+    h=[f"{k}:{v:.0f}" for k,m in moving(0,0)+[(f,M[f]) for f in fixed] if k not in ('stick','platform') for v in [vol(Z,m)] if v>1]
+    print(" ",h); need(not h,f'the stick at full N tilt hits {h}')
+    xr=fm.STICK_XC-80-fm.FOOT_D/2-fm.STICK_N_REACH; eb=max(v['bot'][1] for v in fm.MOUNTS.values())
+    print("  N reach at x %.1f, table bottom edge at most x %.1f (MOUNTS): clear %.1f mm"%(xr,eb,xr-eb)); need(xr-eb>=3,f'N reach {xr:.1f} is less than 3 mm in front of the table edge {eb:.1f}')
     print("fold with cap open:")
     for th in range(10,141,10):
         h=hits(th,fm.CAP_OPEN); print(" fold",th,h); need(not h,f'fold {th}, cap open: {h}')
