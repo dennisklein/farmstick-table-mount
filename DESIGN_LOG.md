@@ -416,3 +416,7 @@ Why the mount looks the way it does, in the order the decisions were made.
   251 / 277 N at 100 N on the grip top (was 264 N both ways).
   Deflection budget (`fea/budget.py`): hand 60 N 2.0 to 2.7 mm (pins carry), 2.6 to 2.9 (cap carries), as
   before; side push 40 N 5.3 to 7.1 mm (was 5.4 to 7.2).
+- `headcheck.py` (in `make check`): every screw and bolt as a 3D solid on `asm/*.stl`: head + washer + a
+  straight key column free of material, shank hole open through every printed part, heads on the frame
+  clear the fixed parts in the fold sweep (0 to 140°, head only: the x-brace heads are flush in their
+  counterbores). It finds both faults above.

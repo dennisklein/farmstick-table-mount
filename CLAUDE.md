@@ -41,6 +41,7 @@ records why things are the way they are (read it before changing the mechanism).
 | `platform_profile.json` | Top-view outline of the platform truss (world x, y), from `fea/platform_topo.py` + `fea/platform_outline.py`; read by `platform()` and `fea/frame3d.py`. |
 | `xbrace_profile.json` | X-brace outlines (web in top view, flange in side view) in the brace's local frame, with its tilted top plane. From `fea/brace_outline.py`; read by `xbrace()`. |
 | `holecheck.py` | Every side-plate hole vs every other hole, the outline and the windows (≥ 2.5 mm wall); wall around every M3 and M6 insert (hangers, platform ribs, x-brace flanges, ...). Run by `make check`. |
+| `headcheck.py` | 3D check of every screw and bolt on `asm/*.stl`: head + washer + straight key access free of material, shank hole open through every printed part (finds holes a boolean lost), heads on the frame clear the fixed parts in the fold sweep. Run by `make check` after `check.py`. New fasteners go into its `fasteners()`. |
 | `capcheck.py` | Cap and deploy stop in 2D (fast): cap rest angle, contact point and the friction the hook needs for tabletops 38.5-41 mm and the live edge ±3 mm, spring chain length/force/torque over the cap travel, deploy-stop angle. Exits 1 on a broken limit. Run by `make check`. |
 | `check.py` | Mechanism check: fold sweep 0–140° with cap open (knobs and pins parked), cap travel, end stops, snap-over on deploy, pins engaged at 0° and 140°, spring lengths. Also exports `asm/*.stl` (assembly pose) used by the other scripts. |
 | `export.py` | Print-oriented STLs in `out/stl/` (+ STEP assembly in `out/`). Reports bed fit. |
@@ -79,7 +80,7 @@ spline solids; measure volume on the exported mesh.
 
 ## Verification (do this after any geometry change)
 
-1. `make check` (also runs on each pull request: `.github/workflows/check.yml`). Both scripts exit 1 on failure. `holecheck.py` must end with ALL OK. Expected from `check.py`: no `fold N [...]` lines with the cap open; the only cap-closed
+1. `make check` (also runs on each pull request: `.github/workflows/check.yml`). The scripts exit 1 on failure. `holecheck.py` and `headcheck.py` must end with ALL OK. Expected from `check.py`: no `fold N [...]` lines with the cap open; the only cap-closed
    hit is at fold 10° (the user holds the cap open there; the table edge opens it on the
    way up). End stops: overlap 0 at cap -5°, -2°, 0° and 30°, > 0 at 33° and at -6.5° (PLA lug on the plate at about -5.8°; the 1 mm TPU strip `LUG_PAD` on its bottom face touches at about -3.5°). These expectations are assertions in `check.py`.
 2. `make export`: every part `wt=True fits=True`.
