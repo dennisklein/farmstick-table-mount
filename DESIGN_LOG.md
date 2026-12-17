@@ -420,3 +420,28 @@ Why the mount looks the way it does, in the order the decisions were made.
   straight key column free of material, shank hole open through every printed part, heads on the frame
   clear the fixed parts in the fold sweep (0 to 140°, head only: the x-brace heads are flush in their
   counterbores). It finds both faults above.
+
+## Platform re-optimised for the measured feet (v9.2)
+
+- The v9.1 outline was still the v9 optimum: its solid pads sat at the old E/W feet, the moved feet only
+  landed on the ring (user). `fea/platform_topo.py 320 40` again with `FEET_EW_N` (35 iterations, then
+  `RESUME=1` for the last 5; compliance 3753, change 0.035 at the end), then `platform_outline.py`.
+- New layout: the ring through the 8 feet stays, plus a diagonal from the W rib (x 60, y -40) to the
+  E foot and the S stick bolt (x 231, y 25); the stick's bolts sit point-symmetric, so the truss does too.
+  The member from the SE foot to the E foot is grey in the field (density 0.06 to 0.4): at the old
+  threshold 0.25 it ended as a stub, so `THR` is now 0.2 and the ring stays closed. Outline 156 cm²
+  (was 144), slab 374 cm³; moving unit 1.23 kg (was 1.20, `mass_props.json`).
+- `fea/platform_verify.py`, infill 250 / 400 MPa: grip 60 N hand 1.73 / 1.62 mm (was 1.78 / 1.67), side 40 N
+  4.47 / 4.17 to E and 4.45 / 4.16 to W (was 4.57 / 4.27), misuse 13.1 / 12.4, front corner 15.5 / 14.6 (E),
+  16.1 / 15.2 (W). Platform stress at most 15.4 MPa (front corner, W).
+  Deflection budget: hand 60 N 1.9 to 2.7 mm (pins carry), 2.5 to 2.8 (cap carries); side push 40 N 5.2 to
+  6.9 mm (was 5.3 to 7.1). 2D plate FE (`make fea`) within 3 % of before.
+- X-brace bolts: `frame3d.bond_forces()` sums the brace's element forces on the bonded discs (the moment
+  a bonded disc carries is left out). Worst bolt: 49 N tension, 37 N shear at a 40 N side push; 128 / 92 N
+  at 100 N on the grip top (misuse at most 80 / 91 N). In `platform_verify.json`.
+- Counterbore floors under M6 heads (`hand_calcs.py`, user question): the washer bears on the ring between
+  the hole and its OD (80 mm²). Stick bolt, 5 mm floor: 3.5 MPa at 277 N, punching shear 1.5 MPa. X-brace,
+  3.9 mm floor in the plate: 1.6 MPa from the tension, 3.9 MPa from the shear on the shank (6 × 3.9 mm).
+  Both about 10× below 40 MPa. The limit is the preload: README's 2 to 3 N·m give about 1.7 to 2.5 kN,
+  21 to 31 MPa on the ring; a full M6 torque (10 N·m) would crush any PLA floor. The rib's two-diameter
+  hole holds the insert, not a head: its 1.2 mm floor carries no load.

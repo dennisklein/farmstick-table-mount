@@ -13,7 +13,7 @@ from skimage import measure
 from fairing import fair, largest
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'platform_topo.npz'
-THR = 0.25                     # density threshold of the smoothed field (the optimum keeps grey members toward the outer feet)
+THR = 0.2                      # density threshold of the smoothed field (keeps the grey members toward the outer feet; 0.25 left the SE-E member as a stub)
 MIN_W = 6.0                    # thinnest member
 PAD = max(fm.PLAT_PAD_R, fm.STICK_CB[0]/2 + 2.5)   # pad radius: >= 2.5 mm wall round the counterbore
 
