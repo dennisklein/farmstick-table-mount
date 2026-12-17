@@ -113,16 +113,16 @@
  {
   "plate": "Plate 3 - platform (252 mm long: no brim, 2 mm from the bed edge)",
   "material": "PLA",
-  "mass_g": 456,
-  "hours": 20.7,
+  "mass_g": 490,
+  "hours": 22.3,
   "max_height": 44.0,
   "parts": [
    {
     "name": "platform",
-    "bed_mm2": 13072,
-    "overhang_mm2": 269,
+    "bed_mm2": 14007,
+    "overhang_mm2": 295,
     "height": 44.0,
-    "mass_g": 456.2
+    "mass_g": 490.5
    }
   ],
   "img": "plate_3.png"
