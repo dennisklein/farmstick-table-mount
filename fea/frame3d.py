@@ -255,6 +255,25 @@ def rbe3(m, nodes, F, M, ref):
     return np.asarray(F, float)/len(nodes) + np.cross(w, d)
 
 
+def bond_forces(m, u, part, pts, r):
+    """Force (N) the plates put on `part` through each bonded disc (bolt), from the part's own element
+    forces at the shared nodes (no other load acts there). Returns [((x, z), side, (fx, fy, fz))];
+    side = +1 / -1 for the plate at +Y / -Y. The disc is bonded, so it also carries a moment that a
+    real bolted joint takes by prying; that moment is not in these forces."""
+    pi, pp = m.names.index(part), m.names.index('plates')
+    sel = m.pid == pi
+    fe = (u[m.edof[sel]] @ m.KE.T)*m.E[sel, None]
+    f = np.zeros(m.ndof); np.add.at(f, m.edof[sel].ravel(), fe.ravel())
+    own = np.zeros(m.nn, bool); own[m.enod[sel].ravel()] = True
+    out = []
+    for (bx, bz) in pts:
+        for sgn in (1, -1):
+            x, y, z = m.xyz.T
+            nd = np.where(own & (m.npart == pp) & (np.abs(y - sgn*fm.Y_IN) < 1e-6) & (np.hypot(x - bx, z - bz) <= r + 1e-6))[0]
+            out.append(((bx, bz), sgn, f[3*nd[:, None] + np.arange(3)].sum(0)))
+    return out
+
+
 def rigid_fit(m, nodes, u):
     """Least-squares rigid motion (t, w) of a node set; returns centre, t, w."""
     r = m.xyz[nodes]; c = r.mean(0); d = r - c; U = u[3*nodes[:, None] + np.arange(3)]

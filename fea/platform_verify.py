@@ -1,7 +1,8 @@
 """3D frame check of the platform truss (frame3d.py, 3 mm voxels) with the CAD x-brace: every
 load case of loads.py (deployed), bearing tilt free, infill modulus low and high. The stick
 bears on its 8 feet and 2 bolts. Also the stick bolts: tension from the tipping moment about
-the feet (hand calculation). Writes platform_verify.json (read by hand_calcs.py)."""
+the feet (hand calculation); and the force in each x-brace bolt (frame3d.bond_forces).
+Writes platform_verify.json (read by hand_calcs.py)."""
 import sys, os, json, time, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import frame3d as F
@@ -65,9 +66,17 @@ def run():
         key = 'infill %g MPa' % ei
         out[key] = {r['case']: dict(grip_mm=round(r['grip_mm'], 2), vm_platform=round(r['vm_platform'], 1), vmax_platform=round(r['vmax_platform'], 1),
                                     vm_plates=round(r['vm_plates'], 1)) for r, u in res}
+        # x-brace bolts: tension (the plate pulls the flange outward, along the bolt) and shear, worst bolt
+        xb = {}
+        for r, u in res:
+            fs = F.bond_forces(m, u, 'brace', fm.XB_HOLES, 7.5)
+            xb[r['case']] = dict(tension=round(max(max(sg*f[1], 0.0) for _, sg, f in fs), 1),
+                                 shear=round(max(math.hypot(f[0], f[2]) for _, _, f in fs), 1))
+        out[key + ' x-brace bolts N'] = xb
         print('%s: %d dofs, %.0f s' % (key, m.ndof, time.time() - t))
         for r, u in res:
-            print('   %-40s grip %5.2f mm   platform %4.1f (max %4.1f) MPa   plates %4.1f' % (r['case'], r['grip_mm'], r['vm_platform'], r['vmax_platform'], r['vm_plates']))
+            print('   %-40s grip %5.2f mm   platform %4.1f (max %4.1f) MPa   plates %4.1f   x-brace bolt %5.0f / %5.0f N (tension / shear)' %
+                  (r['case'], r['grip_mm'], r['vm_platform'], r['vmax_platform'], r['vm_plates'], xb[r['case']]['tension'], xb[r['case']]['shear']))
     out['stick_bolt_N'] = {n: round(float(bolt_tension(names)), 1) for n, names in runs}
     out['stick_bolt_N'].update({n + ', to W': round(float(bolt_tension(with_weight(n), True)), 1) for n in MIRRORED})
     print('stick bolt tension (N):', out['stick_bolt_N'])

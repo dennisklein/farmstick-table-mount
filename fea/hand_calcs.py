@@ -127,12 +127,25 @@ bf5=max(bolt_max(n,s) for n in OPER for s in (1,-1)); bf6=bolt_max(MIS)
 t,ml=pla(bf6/(6*RIB))
 row('both','Platform M6 bolt, bearing in the rib',bf5/(6*RIB),bf6/(6*RIB),'MPa',T('{0} bolts per side, {1} mm rib; bolt force: {2} / {3} N',len(fm.PL_HOLES),RIB,round(bf5),round(bf6)),t,ml)
 # platform truss: 3D frame FE (platform_verify.py), the stick on its feet and bolts; infill low (worst)
-pv=json.load(open('platform_verify.json')); pk=min((k for k in pv if k.startswith('infill')),key=lambda k:float(k.split()[1]))
+pv=json.load(open('platform_verify.json')); pk=min((k for k in pv if k.startswith('infill') and k.endswith('MPa')),key=lambda k:float(k.split()[1]))
 pvo=max(pv[pk][n]['vmax_platform'] for n in OPER+['LC4 side 40 N, to W']); pvm=max(pv[pk][n]['vmax_platform'] for n in pv[pk] if n.startswith(('LC6','LC10'))); t,ml=pla(pvm)   # misuse: front edge and both corners
 row('both','Platform truss, stress (3D FE)',pvo,pvm,'MPa',T('cell maximum, misuse on the front edge or a front corner (E or W); the stick bears on its 8 feet and 2 bolts'),t,ml)
 # stick bolts: M6 into the stick's threaded inserts, tension from the tipping moment about the feet
 sb=pv['stick_bolt_N']; sbo=max(sb[n] for n in OPER); sbm=max(sb[n] for n in sb if n.startswith(('LC6','LC9','LC10')))
 row('both','Stick bolt M6, tension',sbo,sbm,'N',T('worst of side 100 N at the grip top and the misuse cases; M6x{0} into the {1} mm inserts',fm.STICK_SCREW,fm.STICK_M6_DEPTH),T('M6 8.8 holds about 10 kN; the stick insert is the limit (not known)'),None)
+# counterbore floors under M6 heads: the DIN 125 washer bears on the ring between the hole and the washer OD;
+# the shank bears on the floor's depth only (the head's counterbore is clear). Preload is not counted: it is set
+# by the tightening torque (README: 2 to 3 N m, about 1.7 to 2.5 kN, 21 to 31 MPa on the ring).
+A_W=math.pi/4*(fm.WASHER6[0]**2-fm.BOLT6**2)
+t,ml=pla(sbm/A_W)
+row('both','Stick bolt, counterbore floor under the washer',sbo/A_W,sbm/A_W,'MPa',T('{0} mm floor, washer ring {1} mm2; punching shear {2} MPa at misuse',fm.STICK_CB[1],round(A_W),r1(sbm/(math.pi*fm.WASHER6[0]*fm.STICK_CB[1]))),t,ml)
+xbk=[k for k in pv if k.endswith('x-brace bolts N')]
+xbt=lambda ns,q: max(pv[k][n][q] for k in xbk for n in ns)
+xo_t,xm_t=xbt(OPER+['LC4 side 40 N, to W'],'tension'),xbt([n for n in pv[pk] if n.startswith(('LC6','LC9','LC10'))],'tension')
+xo_s,xm_s=xbt(OPER+['LC4 side 40 N, to W'],'shear'),xbt([n for n in pv[pk] if n.startswith(('LC6','LC9','LC10'))],'shear')
+XF=fm.PL_T-fm.XB_CB[1]                                                     # counterbore floor in the side plate
+xo,xm=max(xo_t/A_W,xo_s/(6*XF)),max(xm_t/A_W,xm_s/(6*XF)); t,ml=pla(xm)
+row('both','X-brace M6 bolt, counterbore floor in the side plate',xo,xm,'MPa',T('{0} mm floor; bolt tension {1} / {2} N on the washer ring, shear {3} / {4} N on the shank (3D FE, worst bolt, side 100 N at the grip top and misuse)',r1(XF),round(xo_t),round(xm_t),round(xo_s),round(xm_s)),t,ml)
 t,ml=pla(max(ver['fine'][k][MIS]['vm_max'] for k in ('pins','cap')))
 hot=max((ver['fine'][k][MIS]['spots'][0] for k in ('pins','cap')),key=lambda q:q['vm'])
 row('both','Side plate, hot spot (FE, 0.5 mm mesh)',max(ver['fine'][k]['LC5 hand resting 60 N down']['vm_max'] for k in ('pins','cap')),hot['vm'],'MPa',
