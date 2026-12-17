@@ -1,7 +1,7 @@
 """Platform outline (top view) from the topology optimisation (platform_topo.py).
 
 Smooth and threshold the column density, add the solid pads (feet, stick bolts) with room for
-the foot pockets and the bolt counterbores, keep it inside the design space (plate notches,
+the bolt counterbores, keep it inside the design space (plate notches,
 PLAT_X, PLAT_YW), then fair it like the plate (fairing.fair) so the CAD can loft it with
 chamfers. Output: ../platform_profile.json (world x, y)."""
 import json, sys, os, numpy as np
@@ -15,7 +15,7 @@ from fairing import fair, largest
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'platform_topo.npz'
 THR = 0.25                     # density threshold of the smoothed field (the optimum keeps grey members toward the outer feet)
 MIN_W = 6.0                    # thinnest member
-PAD = max(fm.PLAT_PAD_R, fm.STICK_CB[0]/2 + 2.5, fm.FOOT_POCKET[0]/2 + 3.0)   # pad radius: >= 2.5 mm wall round the counterbore
+PAD = max(fm.PLAT_PAD_R, fm.STICK_CB[0]/2 + 2.5)   # pad radius: >= 2.5 mm wall round the counterbore
 
 
 def contour(img, o, h, Z=4, sigma=1.5, thr=THR):

@@ -15,7 +15,7 @@ records why things are the way they are (read it before changing the mechanism).
 - The cap hook is the main load path in use (the user's choice); the plunger pins are the backup.
 - Joystick: Thrustmaster SimTask FarmStick, 230 H × 190 W × 185 D mm, 850 g (weighed). Base measured by the user
   (`STICK_*`, `FEET_EN` in `foldmount.py`; stick frame: N = stick forward = cable side = toward the table = world -X,
-  E = world +Y): 8 rubber feet Ø10 × 2 high, N/E/S/W on r 80, diagonals on r 85; 2 threaded M6 inserts (15 mm deep)
+  E = world +Y): 8 rubber feet Ø10 × 2 high, N/S on r 80, E/W 80 out and 15 to N (`FEET_EW_N`), diagonals on r 85, on a flat platform top; 2 threaded M6 inserts (15 mm deep)
   165 mm apart, 25 mm off the N-S line (N insert to the W). Full N tilt needs 60 mm past the N foot (incl. the hand):
   `n_tilt_zone()`, checked in `check.py`. The platform supports only the feet and the 2 bolts; the rest comes from the FE.
 - Behaviour: stick sits **low** (grip top about level with the tabletop), in front of the
@@ -91,8 +91,8 @@ spline solids; measure volume on the exported mesh.
    If the x-brace, the plate or the platform changed: `make brace` and compare `fea/brace_verify.json`
    (side load LC4, bearing tilt free: 4.4 mm grip sway; v5 brace 5.4, no brace 10.8), then
    `cd fea && python3 budget.py` and compare `fea/budget.json` (60 N hand: 2.0 to 2.9 mm at the grip with
-   the whole load path; 40 N side push: 5.4 to 7.2 mm). If the platform changed: `cd fea && python3 platform_verify.py`
-   (60 N hand 1.67 to 1.78 mm, side 40 N to E or W 4.3 to 4.7, misuse stress at most 15.5 MPa), then `make fea`.
+   the whole load path; 40 N side push: 5.3 to 7.1 mm). If the platform changed: `cd fea && python3 platform_verify.py`
+   (60 N hand 1.67 to 1.78 mm, side 40 N to E or W 4.2 to 4.6, misuse stress at most 15.5 MPa), then `make fea`.
 5. `make viewer`, then test the page headlessly (CDN is blocked in some sandboxes: copy
    `three.min.js` and `OrbitControls.js` from `npm i three@0.128.0` next to a test copy).
 

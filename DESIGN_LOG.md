@@ -405,3 +405,14 @@ Why the mount looks the way it does, in the order the decisions were made.
   slivers are left between them. The front screw row is 6 mm closer to the rear row: front table screw
   tension at misuse 694 -> 729 N (`hand_calcs.json`); the anchor flange is the main path for that moment.
   The drilling template (sheet 2) follows `BRIDGE_SCREWS`: S5, S6 are new positions.
+- Stick seat: the test fit showed the stick mounts well on its feet; the foot pockets are gone, the top is
+  flat (user). The base stands on its 2 mm feet: the M6×16 DIN 912 now engage about 7.4 mm in the 15 mm
+  inserts (was 8.9).
+- E and W feet: the test fit shows them 15 mm to N of the E-W line (`FEET_EW_N`): now at stick (±80, 15),
+  world (138, ±80). They sit on the existing truss outline (6 mm inside its edge), so the outline stays.
+  `fea/platform_verify.py` with the new feet: grip 60 N hand 1.78 / 1.67 mm (same), side 40 N 4.57 / 4.27 to E,
+  4.55 / 4.25 to W (was 4.66 / 4.35), misuse 13.7 / 13.0, front corner 16.8 / 15.9 (E), 16.2 / 15.4 (W);
+  platform stress at most 15.5 MPa (front corner, E). Stick bolt tension 76 N at a 40 N side push (84 N to W),
+  251 / 277 N at 100 N on the grip top (was 264 N both ways).
+  Deflection budget (`fea/budget.py`): hand 60 N 2.0 to 2.7 mm (pins carry), 2.6 to 2.9 (cap carries), as
+  before; side push 40 N 5.3 to 7.1 mm (was 5.4 to 7.2).

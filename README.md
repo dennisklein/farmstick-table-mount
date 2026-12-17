@@ -98,9 +98,8 @@ a 26 mm tube does not pass through a plate.
 11. Deploy stop: put double-sided tape on the top of each `upstop` bumper. Set a bumper on the top edge of each
     side plate, below the plank, with its front end 1 mm behind the front face of the plank. Pull the knobs and push the stick up until the bumpers
     press on the plank. Then the frame stops 2° past the in-use position and the pins drop in.
-12. Stick onto the platform: set its 8 rubber feet into the pockets, cable side (N) toward the table. Bolt it with
-    2× M6×16 and washers from below into the stick's threaded inserts. The base hangs 0.5 mm above the platform on its feet;
-    the bolts close that gap. Run the USB cable from the stick's table side back between the side plates and press it
+12. Stick onto the platform: stand it on its 8 rubber feet on the flat top, cable side (N) toward the table. Bolt it with
+    2× M6×16 and washers from below into the stick's threaded inserts (about 7 mm of thread engaged). Run the USB cable from the stick's table side back between the side plates and press it
     into the clip on the pivot tube. The cable passes the pivot on its axis, so folding does not pull on it.
 
 Tightening torques (PLA creeps, so a joint loses preload over time):
@@ -124,8 +123,8 @@ Tightening torques (PLA creeps, so a joint loses preload over time):
   17 mm further back (`make check` prints it). If you can, put the left mount where its top edge sits furthest forward. Test your table: put the
   printed pad, land down, with a weight on a loose board of the same wood (or on the tabletop with the desk tilted), and tilt it until it slides.
   It must hold to at least 17° (0.3). If it slides earlier (wax or oil finish), keep both plunger pins in when you use the stick.
-- The stick base is measured (`STICK_*` in `foldmount.py`): 8 rubber feet Ø10, 2 mm high (N/E/S/W on r 80 mm, the diagonals on
-  r 85 mm), 2 threaded M6 inserts 165 mm apart (25 mm each side of the N-S line), 850 g. N is the cable side, toward the table.
+- The stick base is measured (`STICK_*` in `foldmount.py`): 8 rubber feet Ø10, 2 mm high (N/S on r 80 mm, E/W 80 mm out and 15 mm to N,
+  the diagonals on r 85 mm), 2 threaded M6 inserts 165 mm apart (25 mm each side of the N-S line), 850 g. N is the cable side, toward the table.
   At full N tilt the grip and the hand need 60 mm past the N foot: the stick centre sits 153 mm in front of the table's bottom
   edge, so that zone stays 5 mm in front of the edge (`make check` checks it).
 

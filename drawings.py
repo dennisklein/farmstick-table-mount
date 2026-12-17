@@ -171,7 +171,7 @@ dim(ax2, (-45, 12), (27, 12), 8, None, horiz=True); dim(ax2, (27, 12), (27, -176
 table(fr, 150, 76, [['Cap leg (from datum)', 'X', 'Z', '']] + [[t, f'{c[0]:.1f}', f'{c[1]:.1f}', d] for t, c, d in cf], [24, 12, 12, 44], fs=5.3)
 sheets.append(('hanger_capleg', fig))
 # ---------------- sheet 5: platform ----------------
-fig, fr = sheet('Platform, top view', '1:1.25', 5, N, f'Top face down, {fm.PLAT_D:g} deep, 100 % infill. Feet Ø{fm.FOOT_POCKET[0]:g} × {fm.FOOT_POCKET[1]:g}. Bolts Ø6.5, Ø{fm.STICK_CB[0]:g} cbore below. Ribs dashed.')
+fig, fr = sheet('Platform, top view', '1:1.25', 5, N, f'Top face down, {fm.PLAT_D:g} deep, 100 % infill. Flat top for the feet. Bolts Ø6.5, Ø{fm.STICK_CB[0]:g} cbore below. Ribs dashed.')
 ax = scaled_view(fig, 120, 112, .8, (-14, 246), (-100, 100))
 pl = 'asm/platform.stl'
 draw(ax, section(pl, [0, 0, fm.PLAT_TOP-0.5], [0, 0, 1], axes=(0, 1)), lw=.6)
