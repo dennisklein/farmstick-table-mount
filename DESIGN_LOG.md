@@ -389,3 +389,34 @@ Why the mount looks the way it does, in the order the decisions were made.
   a row, or one cutter for all, leave the spline solid invalid. The slab stops 1 mm in front of the ribs' rear face
   and the ribs reach 3 mm up into it, so no faces are coplanar.
 - `print_plates.py`: plate 3 has a 2 mm border (the platform is 252 mm long), all other plates 6 mm.
+
+## Screw holes after the first test prints (v9.1)
+- Platform rib holes (`PL_HOLES`): the printed platform had none. The cutter group for the rib holes went
+  into one boolean after the ribs were joined to the spline slab; OCC returned a valid solid without the
+  holes, and no check looked at the platform's holes in 3D. Now the rib holes are cut from the slab and from
+  the rib prisms before the union (`platform()`); the holes at z -254 sit in the slab, the holes at z -276 in
+  the ribs, so no hole face meets the 3 mm overlap of the two. The M6 teardrop goes through each rib only (it
+  used to run across the whole platform at mid depth, through truss members). Side plate and hanger are
+  unchanged (the user's test fit was good).
+- Desk bridge S5, S6: the anchor flange (rear face x -84) and its end gussets (|y| 35 to 40) were joined
+  after the countersinks were cut, so they filled the seats of the front screws at (-86, ±32). The front pair
+  moved to (-92, ±27): countersink 1.7 mm from the flange and from the gussets; the countersinks are cut
+  after the flange. The triangle pockets stay 2 mm off the flange and the gussets (`ANCHOR_GUSSET*`), so no
+  slivers are left between them. The front screw row is 6 mm closer to the rear row: front table screw
+  tension at misuse 694 -> 729 N (`hand_calcs.json`); the anchor flange is the main path for that moment.
+  The drilling template (sheet 2) follows `BRIDGE_SCREWS`: S5, S6 are new positions.
+- Stick seat: the test fit showed the stick mounts well on its feet; the foot pockets are gone, the top is
+  flat (user). The base stands on its 2 mm feet: the M6×16 DIN 912 now engage about 7.4 mm in the 15 mm
+  inserts (was 8.9).
+- E and W feet: the test fit shows them 15 mm to N of the E-W line (`FEET_EW_N`): now at stick (±80, 15),
+  world (138, ±80). They sit on the existing truss outline (6 mm inside its edge), so the outline stays.
+  `fea/platform_verify.py` with the new feet: grip 60 N hand 1.78 / 1.67 mm (same), side 40 N 4.57 / 4.27 to E,
+  4.55 / 4.25 to W (was 4.66 / 4.35), misuse 13.7 / 13.0, front corner 16.8 / 15.9 (E), 16.2 / 15.4 (W);
+  platform stress at most 15.5 MPa (front corner, E). Stick bolt tension 76 N at a 40 N side push (84 N to W),
+  251 / 277 N at 100 N on the grip top (was 264 N both ways).
+  Deflection budget (`fea/budget.py`): hand 60 N 2.0 to 2.7 mm (pins carry), 2.6 to 2.9 (cap carries), as
+  before; side push 40 N 5.3 to 7.1 mm (was 5.4 to 7.2).
+- `headcheck.py` (in `make check`): every screw and bolt as a 3D solid on `asm/*.stl`: head + washer + a
+  straight key column free of material, shank hole open through every printed part, heads on the frame
+  clear the fixed parts in the fold sweep (0 to 140°, head only: the x-brace heads are flush in their
+  counterbores). It finds both faults above.
