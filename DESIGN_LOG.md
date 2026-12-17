@@ -389,3 +389,12 @@ Why the mount looks the way it does, in the order the decisions were made.
   a row, or one cutter for all, leave the spline solid invalid. The slab stops 1 mm in front of the ribs' rear face
   and the ribs reach 3 mm up into it, so no faces are coplanar.
 - `print_plates.py`: plate 3 has a 2 mm border (the platform is 252 mm long), all other plates 6 mm.
+
+## Screw holes after the first test prints (v9.1)
+- Platform rib holes (`PL_HOLES`): the printed platform had none. The cutter group for the rib holes went
+  into one boolean after the ribs were joined to the spline slab; OCC returned a valid solid without the
+  holes, and no check looked at the platform's holes in 3D. Now the rib holes are cut from the slab and from
+  the rib prisms before the union (`platform()`); the holes at z -254 sit in the slab, the holes at z -276 in
+  the ribs, so no hole face meets the 3 mm overlap of the two. The M6 teardrop goes through each rib only (it
+  used to run across the whole platform at mid depth, through truss members). Side plate and hanger are
+  unchanged (the user's test fit was good).

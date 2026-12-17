@@ -694,26 +694,32 @@ def platform():
     s = profile_solid(_sa.scale(platform_outline(), 1, -1, origin=(0, 0)), zb, zt, 1.0)
     s = s.rotate((0, 0, 0), (1, 0, 0), 90)
     rib_in, rib_out = Y_JOINT - RIB_T, Y_JOINT
+    # bolt holes to the plates (PL_HOLES): cut from the slab and from the ribs before the union (a cut
+    # after the union left the joined spline solid without them). M6 teardrop through each rib; M6
+    # insert melted in from the rib's outer face (the plate side), floor at the inner face; the bolt
+    # pulls the insert onto the plate (as at the x-brace)
+    pl = None
+    for (hx, hz) in PL_HOLES:
+        for sg in (+1, -1):
+            c = tear_y(hx, hz, BOLT6/2, rib_in - 1, rib_out + 1, up=-1).union(
+                ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
+            c = c if sg > 0 else mirror_y(c)
+            pl = c if pl is None else pl.union(c)
+    s = s.cut(pl)
     r = prism(plat_rib_profile(), rib_in, rib_out)
-    s = s.union(r.union(mirror_y(r)))
-    # cuts in four groups, one boolean per group (single cuts in a row, or one cutter for all, leave
-    # the spline solid invalid)
-    notch, pl, feet, bolts = [], [], [], []
+    s = s.union(r.union(mirror_y(r)).cut(pl))
+    # the other cuts in three groups, one boolean per group (single cuts in a row, or one cutter for
+    # all, leave the spline solid invalid)
+    notch, feet, bolts = [], [], []
     for sg in (+1, -1):     # notches where the side plates pass
         y_a, y_b = (Y_IN - 0.4, Y_OUT + 0.6) if sg > 0 else (-Y_OUT - 0.6, -Y_IN + 0.4)
         notch.append(box(PLAT_X[0] - 1, 41.0, y_a, y_b, zb - 1, zt + 1))
-    for (hx, hz) in PL_HOLES:
-        pl.append(tear_y(hx, hz, BOLT6/2, -60, 60, up=-1))          # through both ribs
-        # M6 insert melted in from the rib's outer face (the plate side), leaving a floor at the
-        # inner face; the bolt pulls the insert onto the plate (as at the x-brace)
-        pl.append(ycyl(hx, hz, INS6_D/2, rib_out - INS6_L - 1, rib_out + 1))
-        pl.append(ycyl(hx, hz, INS6_D/2, -rib_out - 1, -rib_out + INS6_L + 1))
     for (fx, fy) in STICK_FEET:                       # foot seats
         feet.append(zcyl(fx, fy, FOOT_POCKET[0]/2, zt - FOOT_POCKET[1], zt + 1))
     for (bx, by) in STICK_BOLTS:                      # stick bolts: M6 x 16 from below, head + washer in a counterbore
         bolts.append(zcyl(bx, by, BOLT6/2, zb - 1, zt + 1))
         bolts.append(zcyl(bx, by, STICK_CB[0]/2, zb - 1, zt - STICK_CB[1]))
-    for grp in (notch, pl, feet, bolts):
+    for grp in (notch, feet, bolts):
         c = grp[0]
         for k in grp[1:]:
             c = c.union(k)
