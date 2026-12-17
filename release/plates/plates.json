@@ -113,16 +113,16 @@
  {
   "plate": "Plate 3 - platform (252 mm long: no brim, 2 mm from the bed edge)",
   "material": "PLA",
-  "mass_g": 458,
-  "hours": 20.8,
+  "mass_g": 456,
+  "hours": 20.7,
   "max_height": 44.0,
   "parts": [
    {
     "name": "platform",
-    "bed_mm2": 12242,
-    "overhang_mm2": 901,
+    "bed_mm2": 13072,
+    "overhang_mm2": 269,
     "height": 44.0,
-    "mass_g": 457.9
+    "mass_g": 456.2
    }
   ],
   "img": "plate_3.png"
@@ -137,9 +137,9 @@
    {
     "name": "desk_bridge",
     "bed_mm2": 15391,
-    "overhang_mm2": 10,
+    "overhang_mm2": 0,
     "height": 44.0,
-    "mass_g": 230.3
+    "mass_g": 229.8
    },
    {
     "name": "hanger_L",
