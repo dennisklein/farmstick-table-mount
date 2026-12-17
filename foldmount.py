@@ -267,7 +267,9 @@ CHEEK_Y1 = CHEEK_Y0 + CHEEK_T                                    # cheek outer f
 CHEEK_LEAD = 2.0                                                 # 45 deg lead-in on the cheeks' bottom inner edges
 HANGER_TOP = UNDER - 16.0                                        # hanger tops press up against the bridge
 BRIDGE_T = 16.0
-BRIDGE_SCREWS = [(x, y) for x in (-158.0, -122.0, -86.0) for y in (-32.0, 32.0)]
+# S1-S4 on a grid; S5, S6 (front row) sit 8 mm behind the anchor flange's rear face and inside its end
+# gussets, so the countersunk heads and the driver have room
+BRIDGE_SCREWS = [(x, y) for x in (-158.0, -122.0) for y in (-32.0, 32.0)] + [(-92.0, -27.0), (-92.0, 27.0)]
 BRIDGE_X = (-170.0, PLANK_BACK)        # the front face (and the anchor flange) sits against the back of the plank
 # Plank anchor: a flange hangs from the bridge against the plank's back face; 2x M6x25 DIN 912 + DIN 125
 # washer through it into M6x15 screw-in wood inserts in the plank. Takes the tipping moment off the
@@ -276,6 +278,8 @@ ANCHOR_T = 10.0                        # flange thickness (X)
 ANCHOR_W = 40.0                        # half width, |y| <= 40
 ANCHOR_BOLTS = [(-22.0, UNDER - 25.0), (22.0, UNDER - 25.0)]   # (y, z) on the plank's back face
 ANCHOR_ZB = UNDER - 35.0               # flange bottom
+ANCHOR_GUSSET = (14.0, 5.0)            # gusset leg along the bridge underside / down the flange, thickness
+ANCHOR_GUSSET_Y = (0.0, ANCHOR_W - ANCHOR_GUSSET[1]/2, -ANCHOR_W + ANCHOR_GUSSET[1]/2)   # one in the middle, one at each end
 
 
 def desk_bridge():
@@ -307,7 +311,9 @@ def desk_bridge():
                   [(cxp + hgt/3, cyp - side/2), (cxp + hgt/3, cyp + side/2), (cxp - 2*hgt/3, cyp)]
             t = _sg.Polygon(tri).buffer(-rib/2)
             if t.is_empty: continue
-            t = t.intersection(_sg.box(x0 + 6, -w + 8, x1 - 6, w - 8))
+            t = t.intersection(_sg.box(x0 + 6, -w + 8, x1 - ANCHOR_T - 2, w - 8))   # not under the anchor flange
+            for yg in ANCHOR_GUSSET_Y:                                               # nor under its gussets
+                t = t.difference(_sg.box(x1 - ANCHOR_T - ANCHOR_GUSSET[0] - 2, yg - ANCHOR_GUSSET[1]/2 - 2, x1, yg + ANCHOR_GUSSET[1]/2 + 2))
             for kx, ky in keep:
                 t = t.difference(_sg.Point(kx, ky).buffer(9))
             if t.is_empty or t.area < 40: continue
@@ -317,9 +323,6 @@ def desk_bridge():
                 if g_.is_empty or g_.geom_type != "Polygon": continue
                 pk = cq.Workplane("XY").polyline(list(g_.exterior.coords)[:-1]).close().extrude(BRIDGE_T - 6).translate((0, 0, zb - 0.01))
                 s = s.cut(pk)
-    for x, y in BRIDGE_SCREWS:
-        s = s.cut(zcyl(x, y, BOLT6/2, zb - 1, UNDER + 1))
-        s = s.cut(cq.Workplane().add(cq.Solid.makeCone(6.3, 3.25, 3.1, cq.Vector(x, y, zb - 0.01), cq.Vector(0, 0, 1))))
     for bx, bz in BRIDGE_BOLTS:     # print up = -Z (part is flipped), so teardrops point -Z
         s = s.cut(tear_y(bx, bz, BOLT6/2, -yc - 1, -yo + 1, up=-1))
         s = s.cut(tear_y(bx, bz, BOLT6/2, yo - 1, yc + 1, up=-1))
@@ -328,6 +331,9 @@ def desk_bridge():
     s = s.union(anchor_flange())
     for ay, az in ANCHOR_BOLTS:           # print up = -Z
         s = s.cut(tear_x(ay, az, BOLT6/2, x1 - ANCHOR_T - 1, x1 + 1, up=-1))
+    for x, y in BRIDGE_SCREWS:            # after the flange: nothing may fill a countersink
+        s = s.cut(zcyl(x, y, BOLT6/2, zb - 1, UNDER + 1))
+        s = s.cut(cq.Workplane().add(cq.Solid.makeCone(6.3, 3.25, 3.1, cq.Vector(x, y, zb - 0.01), cq.Vector(0, 0, 1))))
     return s
 
 
@@ -337,8 +343,8 @@ def anchor_flange():
     x1 = BRIDGE_X[1]; xf = x1 - ANCHOR_T; zb = UNDER - BRIDGE_T; zf = ANCHOR_ZB; c = 6.0
     f = prism_yz([(-ANCHOR_W, UNDER - 1), (ANCHOR_W, UNDER - 1), (ANCHOR_W, zf + c), (ANCHOR_W - c, zf),
                   (-ANCHOR_W + c, zf), (-ANCHOR_W, zf + c)], xf, x1)
-    g, gt = 14.0, 5.0                     # gusset leg along the bridge underside / down the flange, thickness
-    for yg in (0.0, ANCHOR_W - gt/2, -ANCHOR_W + gt/2):
+    g, gt = ANCHOR_GUSSET
+    for yg in ANCHOR_GUSSET_Y:
         f = f.union(prism([(xf + 1, UNDER - 1), (xf - g, UNDER - 1), (xf - g, zb), (xf + 1, zb - g)], yg - gt/2, yg + gt/2))
     return f
 

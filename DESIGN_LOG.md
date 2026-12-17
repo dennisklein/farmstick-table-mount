@@ -398,3 +398,10 @@ Why the mount looks the way it does, in the order the decisions were made.
   the ribs, so no hole face meets the 3 mm overlap of the two. The M6 teardrop goes through each rib only (it
   used to run across the whole platform at mid depth, through truss members). Side plate and hanger are
   unchanged (the user's test fit was good).
+- Desk bridge S5, S6: the anchor flange (rear face x -84) and its end gussets (|y| 35 to 40) were joined
+  after the countersinks were cut, so they filled the seats of the front screws at (-86, ±32). The front pair
+  moved to (-92, ±27): countersink 1.7 mm from the flange and from the gussets; the countersinks are cut
+  after the flange. The triangle pockets stay 2 mm off the flange and the gussets (`ANCHOR_GUSSET*`), so no
+  slivers are left between them. The front screw row is 6 mm closer to the rear row: front table screw
+  tension at misuse 694 -> 729 N (`hand_calcs.json`); the anchor flange is the main path for that moment.
+  The drilling template (sheet 2) follows `BRIDGE_SCREWS`: S5, S6 are new positions.
